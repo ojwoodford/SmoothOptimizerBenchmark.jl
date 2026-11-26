@@ -17,6 +17,8 @@ jobs:
   test:
     name: Julia ${{ matrix.version }} - ${{ matrix.threads }} thread(s) - ${{ matrix.test_args || 'all groups' }} - ${{ matrix.os }} - ${{ matrix.arch }} - ${{ github.event_name }}
     runs-on: ${{ matrix.os }}
+    # Nightly is informational: its failures (often in dependencies, on an unreleased Julia) do not fail the run
+    continue-on-error: ${{ matrix.version == 'nightly' }}
     strategy:
       fail-fast: false
       matrix:
@@ -33,7 +35,8 @@ jobs:
         test_args:
           - ''          # every test group (test/runtests.jl)
         include:
-          # Only the thread-dependent test group runs on 4 threads (rules.md 30)
+          # The threaded paths are only taken with more than one thread: on 4 threads, only the thread-dependent test
+          # group runs (rules.md 30)
           - version: '1.10'
             os: ubuntu-latest
             arch: x64
@@ -54,11 +57,17 @@ jobs:
           arch: ${{ matrix.arch }}
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
+        continue-on-error: ${{ matrix.version == 'nightly' }}
       - uses: julia-actions/julia-runtest@v1
+        continue-on-error: ${{ matrix.version == 'nightly' }}
         with:
           test_args: ${{ matrix.test_args }}
+      # Nightly's coverage is not uploaded: a partial or differently counted run would change the merged figure
       - uses: julia-actions/julia-processcoverage@v1
+        if: matrix.version != 'nightly'
       - uses: codecov/codecov-action@v7
+        if: matrix.version != 'nightly'
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: false
+          slug: ojwoodford/SmoothOptimizerBenchmark.jl
