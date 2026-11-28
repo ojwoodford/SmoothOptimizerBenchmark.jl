@@ -231,6 +231,45 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
         rm(root; recursive=true, force=true)
     end
 
+    # M2: the column "Follows the recommendation", and the section of what the recommender returned, from the data files
+    SB = SmoothOptimizerBenchmark
+    r1 = SB.CaseRecommendation(:hessian, :none, :dense, :cholesky, :newton, Float64, [:F_a, :RS_b, :RS_b, :L_c, :I_d], 0.0125)
+    r2 = SB.CaseRecommendation(:jacobian, :none, :dense, :qr, :levenbergmarquardt, Float64, Symbol[], 0.5)
+    mk(recs, errs, followed) = ProblemScalingBenchmarkResult("Multilateration", :small_dense, "Dimension d", Any[2, 3], SingleSizeBenchmarkResult[],
+        Dict{Any, SB.CaseRecommendation}(recs), Dict{Any, String}(errs), Dict{Tuple{Any, String}, String}(followed))
+    yes_both = mk([2 => r1, 3 => r1], [], [(2, "MadNLP") => "yes: a", (3, "MadNLP") => "yes: a", (2, "Ipopt") => "no: no counterpart: x",
+        (3, "Ipopt") => "no: no counterpart: x", (2, "NonlinearSolve (LM)") => "no: too small", (3, "NonlinearSolve (LM)") => "yes: b"])
+    @test follows_cell("MadNLP", [yes_both]) == "yes: linear solve"
+    @test follows_cell("Ipopt", [yes_both]) == "no: no counterpart: x"
+    @test follows_cell("NonlinearSolve (LM)", [yes_both]) == "partly: its default at 2 (too small)"
+    @test follows_cell("SecondOrderOptimization", [yes_both]) == "yes: it runs the recommendation"
+    @test follows_cell("Optim (Newton)", [yes_both]) == "not recorded in this data file"
+    other = mk([2 => r2], [3 => "recommendoptimizer threw: X"], [])
+    sec = recommendations_section(yes_both, other)
+    @test occursin("## What the recommender returned", sec)
+    @test occursin("| 2 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.0125 | `levenbergmarquardt` · `jacobian`", sec)
+    @test occursin("| none: recommendoptimizer threw: X | ", sec)
+    @test occursin("The two tables' recommendations differ at 2.", sec)
+    @test occursin("Only `SecondOrderOptimization` can follow a `Float32` recommendation", sec)
+    @test !occursin("differ at", recommendations_section(yes_both, yes_both))
+    @test occursin("written before the recommendations were recorded", recommendations_section(empty_result("Multilateration", :small_dense), nothing))
+    pg = generate_problem_markdown(yes_both, "multilateration"; single_threaded=other)
+    @test occursin("| Row | Model | Stopping criteria given | Follows the recommendation |", pg)
+    @test occursin("| `Ipopt` | `JuMP` | ", pg) && occursin(" | no: no counterpart: x |", pg)
+    @test isempty(page_checks(pg))
+    # The features page's section, generated from the mapping, is appended once and then replaced in place
+    fdir = mktempdir()
+    fpath = joinpath(fdir, "features.md")
+    write(fpath, "# Package Features\n\n## Modelling packages\n\ntext\n")
+    write_following_section(fpath)
+    once = read(fpath, String)
+    @test occursin(FOLLOWING_BEGIN, once) && occursin("## Following the recommendation", once)
+    @test occursin("| QR of `J`, dense | no: no counterpart: ", once)
+    @test occursin("yes: LeastSquaresOptim.QR()", once) && occursin("yes: linear_solver = CHOLMODSolver", once)
+    write_following_section(fpath)
+    @test read(fpath, String) == once
+    rm(fdir; recursive=true, force=true)
+
     # The committed pages pass checks 2 to 6: this fails if the generator is changed and the pages are not regenerated
     for slug in CANONICAL_PROBLEM_SLUGS
         committed = read(joinpath(PAGES_ROOT, "docs", "src", "problems", "$(slug).md"), String)

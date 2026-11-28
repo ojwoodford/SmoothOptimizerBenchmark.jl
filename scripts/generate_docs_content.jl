@@ -194,7 +194,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 
 $(pairing_table())
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page has a table of its rows with the model each runs on. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The benchmark chooses no configuration itself.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page has a table of its rows with the model each runs on. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each page says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 $(stopping_table())
@@ -228,6 +228,9 @@ $(HOLDS_FIXED)
         write(io, index_md)
     end
 
+    # The features page's section on following the recommendation, from the mapping (M1)
+    write_following_section(joinpath(docs_dir, "features.md"))
+
     # 2. Generate per-problem pages
     for res in ordered_results
         slug = problem_slug(res.problem)
@@ -244,21 +247,22 @@ const UNBUILT_NOTES = Dict(
     "affine_alignment" => "The `JuMP` model is built up to ``n = $(SmoothOptimizerBenchmark.AFFINE_JUMP_MAX_N)`` and not above: its build took 16 s at ``n = 12``, 189 s at ``n = 16`` and over 300 s at ``n = 20`` (measured 2026-11-19), so at ``n = 20`` and above the rows that run on it (CaNNOLeS, Ipopt, JSOSolvers, MadNLP) are `skipped`, with that reason in the data.")
 
 """
-    rows_section(problem_name, slug) -> String
+    rows_section(problem_name, slug; tables) -> String
 
 The section of a problem page that says which model each row runs on (the pairing, IND1) and which stopping criteria
 its package is given (IND5), from the problem's own definition at its smallest size, and how the SecondOrderOptimization
-row is configured (D1).
+row is configured (D1). The column "Follows the recommendation" is read from the data files of `tables` (the
+multi-threaded and single-threaded results; `follows_cell`).
 """
 # A problem whose sweep is the condition number at one fixed size (CN11, CN12)
 is_conditioning_sweep(prob) = startswith(prob.size_metric_name, "Condition Number")
 
-function rows_section(problem_name::AbstractString, slug::AbstractString)
+function rows_section(problem_name::AbstractString, slug::AbstractString; tables=ProblemScalingBenchmarkResult[])
     prob = registered_problem(problem_name)
     models = prob.generate_models(first(prob.default_sizes))
     rows = map(prob.compatible_optimizers) do o
         m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
-        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) |"
+        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_cell(o.name, tables)) |"
     end
     every = is_conditioning_sweep(prob) ? "condition number" : "size"
     soo_line = "The `SecondOrderOptimization` row runs, at each $(every), exactly what NLLSModel's `recommendoptimizer` " *
@@ -269,14 +273,94 @@ function rows_section(problem_name::AbstractString, slug::AbstractString)
 
 Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the overview). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
-| Row | Model | Stopping criteria given |
-|:---|:---|:---|
+| Row | Model | Stopping criteria given | Follows the recommendation |
+|:---|:---|:---|:---|
 $(join(rows, "\n"))
 
 $(soo_line)$(unbuilt)
 
 ---
 """
+end
+
+
+# The column "Follows the recommendation" of a row (M2), from the data files' "Linear Solve Followed" sections: "yes: linear
+# solve" where the row followed at every size of every table, "no: <why>" where at none, else "partly", with the sizes at
+# which it ran its default and why. The SecondOrderOptimization row runs the recommendation itself
+function follows_cell(row::AbstractString, tables)
+    SmoothOptimizerBenchmark.row_package(row) == "SecondOrderOptimization" && return "yes: it runs the recommendation"
+    entries = [(t, sz, v) for t in tables for ((sz, r), v) in t.followed if r == row]
+    isempty(entries) && return "not recorded in this data file"
+    no = filter(e -> startswith(e[3], "no: "), entries)
+    isempty(no) && return "yes: linear solve"
+    whys = unique(replace(e[3], r"^no: " => "") for e in no)
+    length(no) == length(entries) && return "no: " * join(whys, "; ")
+    at = join(unique(string(e[2]) for e in sort(no; by=e -> string(e[2]))), ", ")
+    return "partly: its default at $(at) ($(join(whys, "; ")))"
+end
+
+# A recommendation in a few words, for a page
+rec_words(r) = "`$(r.iterator)` · `$(r.formulation)` · `$(r.reduction)` · `$(r.storage)` · `$(r.linsolver)` · `$(r.precision)`"
+
+# The section of a problem page with what the recommender returned at each case of each table (M2, S2)
+function recommendations_section(res::ProblemScalingBenchmarkResult, single_threaded)
+    tables = single_threaded === nothing ? [("Multi-threaded", res)] : [("Multi-threaded", res), ("Single-threaded", single_threaded)]
+    has_any = any(t -> !isempty(t[2].recommendations) || !isempty(t[2].recommendation_errors), tables)
+    head = """
+## What the recommender returned
+
+At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" above). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+"""
+    has_any || return head * "\nThis data file was written before the recommendations were recorded.\n\n---\n"
+    sizes = res.sizes
+    hdr = "| $(res.size_metric_name) |" * join([" $(n): iterator · formulation · reduction · storage · linear solver · precision | $(n): seconds |" for (n, _) in tables])
+    sep = "|:---|" * join([":---|---:|" for _ in tables])
+    cell(t, sz) = haskey(t.recommendations, sz) ? "$(rec_words(t.recommendations[sz])) | $(@sprintf("%.3g", t.recommendations[sz].seconds))" :
+        haskey(t.recommendation_errors, sz) ? "none: $(t.recommendation_errors[sz]) | " : "not recorded | "
+    lines = ["| $(sz) | " * join([cell(t, sz) for (_, t) in tables], " | ") * " |" for sz in sizes]
+    differ = [sz for sz in sizes if length(tables) == 2 && all(t -> haskey(t[2].recommendations, sz), tables) &&
+        SmoothOptimizerBenchmark.recommendation_settings(tables[1][2].recommendations[sz]) != SmoothOptimizerBenchmark.recommendation_settings(tables[2][2].recommendations[sz])]
+    note = isempty(differ) ? "" : "\nThe two tables' recommendations differ at $(join(string.(differ), ", ")).\n"
+    return head * "\n" * hdr * "\n" * sep * "\n" * join(lines, "\n") * "\n" * note * "\nOnly `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.\n\n---\n"
+end
+
+
+# The section of docs/src/features.md that says which option each package's row runs to follow a recommended linear solve
+# (M1, M2), generated from `follow` on the smallest dense and sparse Rosenbrock models (M0's), between two markers
+const FOLLOWING_BEGIN = "<!-- following: generated by scripts/generate_docs_content.jl -->"
+const FOLLOWING_END = "<!-- following: end -->"
+function following_section()
+    SB = SmoothOptimizerBenchmark
+    sa(p) = only(filter(m -> startswith(m.name, "Standalone"), p.generate_models(last(filter(n -> n > 16, p.default_sizes)))))
+    dense, sparse = sa(create_rosenbrock_dense_problem()), sa(create_rosenbrock_sparse_problem())
+    rec(f, l, st) = SB.CaseRecommendation(f, :none, st, l, :levenbergmarquardt, Float64, Symbol[], 0.0)
+    cases = (("QR of `J`", :jacobian, :qr), ("Cholesky (Hessian, or `JᵀJ` from `J`)", :hessian, :cholesky), ("LDLᵀ", :hessian, :ldl))
+    pkgs = ("CaNNOLeS", "Ipopt", "JSOSolvers", "LeastSquaresOptim", "MadNLP", "Manopt", "NonlinearSolve", "Optim")
+    rows = String[]
+    for (label, f, l) in cases, (kind, m) in (("dense", dense), ("sparse", sparse))
+        push!(rows, "| $(label), $(kind) | " * join([replace(SB.follow_cell(p, m, rec(f, l, Symbol(kind))), "|" => "/") for p in pkgs], " | ") * " |")
+    end
+    return """
+$(FOLLOWING_BEGIN)
+## Following the recommendation
+
+On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returns for the case. Every other row follows the recommended linear solve where its package offers it as an option on the model the row is given, and otherwise runs its default; the iterator is not followed (each package has a row per method), and reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. This table is generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem page says, row by row, whether it followed.
+
+| Recommended linear solve | $(join(pkgs, " | ")) |
+|:---|$(join(fill(":---", length(pkgs)), "|"))|
+$(join(rows, "\n"))
+$(FOLLOWING_END)
+"""
+end
+
+# docs/src/features.md with its following section replaced by (or, the first time, appended as) `following_section()`
+function write_following_section(path)
+    text = read(path, String)
+    sec = following_section()
+    i, j = findfirst(FOLLOWING_BEGIN, text), findfirst(FOLLOWING_END, text)
+    new = i === nothing ? rstrip(text) * "\n\n" * sec : text[1:first(i)-1] * rstrip(sec) * text[last(j)+1:end]
+    write(path, new)
+    return path
 end
 
 # Problem-specific text, placed under a problem page's rows section
@@ -840,7 +924,8 @@ $(DERIVATIVES_NOTES[slug])
 $(PROBLEM_DESCRIPTIONS[slug])
 ---
 
-$(rows_section(res.problem, slug))
+$(rows_section(res.problem, slug; tables = single_threaded === nothing ? [res] : [res, single_threaded]))
+$(recommendations_section(res, single_threaded))
 $(get(PROBLEM_NOTES, slug, ""))
 $(phase1_section)
 ---

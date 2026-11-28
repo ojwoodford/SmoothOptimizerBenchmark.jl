@@ -127,6 +127,18 @@ const MODEL_ROWS = ["`BundleAdjustmentModel`", "JuMP model (`MathOptNLSModel`)",
 @testset "The features page: every cell has a state and its evidence (FP3)" begin
     text = read(joinpath(FEATURES_ROOT, "docs", "src", "features.md"), String)
     sections = page_sections(split(text, '\n'))
+    # M2: the section on following the recommendation, generated from the benchmark's mapping, comes last when present;
+    # its table has a row per recommended linear solve and storage, and a cell per package that says yes or no
+    following = filter(s -> first(s) == "Following the recommendation", sections)
+    @test length(following) <= 1
+    for (_, subs) in following
+        @test last(sections) === only(following)
+        t = only([t for (_, lines) in subs for (t, _) in tables_in(lines)])
+        body = [row_cells(l) for l in t[3:end]]
+        @test length(body) == 6
+        @test all(row -> all(c -> startswith(c, "yes: ") || startswith(c, "no: "), row[2:end]), body)
+    end
+    sections = filter(s -> first(s) != "Following the recommendation", sections)
 
     # 1. The three sections, in order, each with exactly one feature table; the first two with a key table
     @test first.(sections) == ["Modelling packages", "Optimizers", "Which optimizer accepts which model"]
