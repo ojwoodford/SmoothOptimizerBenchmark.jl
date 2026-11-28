@@ -50,22 +50,46 @@ The size is fixed: the counts are the same at every ``\kappa``. The work per ite
 
 Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the overview). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
-| Row | Model | Stopping criteria given |
-|:---|:---|:---|
-| `CaNNOLeS` | `JuMP` | gradient |
-| `Ipopt` | `JuMP` | gradient, step |
-| `JSOSolvers (tron)` | `JuMP` | gradient |
-| `JSOSolvers (trunk)` | `JuMP` | gradient |
-| `LeastSquaresOptim (Dogleg)` | `Standalone` | gradient, step, relative cost change |
-| `LeastSquaresOptim (LM)` | `Standalone` | gradient, step, relative cost change |
-| `MadNLP` | `JuMP` | gradient |
-| `NonlinearSolve (LM)` | `Standalone` | its own defaults |
-| `NonlinearSolve (TrustRegion)` | `Standalone` | its own defaults |
-| `Optim (Newton)` | `Standalone` | gradient, step, relative cost change |
-| `Optim (NewtonTrustRegion)` | `Standalone` | gradient, step, relative cost change |
-| `SecondOrderOptimization` | `NLLSModel` | gradient, step, relative cost change |
+| Row | Model | Stopping criteria given | Follows the recommendation |
+|:---|:---|:---|:---|
+| `CaNNOLeS` | `JuMP` | gradient | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| `Ipopt` | `JuMP` | gradient, step | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| `JSOSolvers (tron)` | `JuMP` | gradient | no: no counterpart: trunk and tron are matrix-free |
+| `JSOSolvers (trunk)` | `JuMP` | gradient | no: no counterpart: trunk and tron are matrix-free |
+| `LeastSquaresOptim (Dogleg)` | `Standalone` | gradient, step, relative cost change | yes: linear solve |
+| `LeastSquaresOptim (LM)` | `Standalone` | gradient, step, relative cost change | yes: linear solve |
+| `MadNLP` | `JuMP` | gradient | partly: its default at 1.0e10, 1.0e11, 1.0e12, 1.0e7, 1.0e8, 1.0e9 (MadNLP has no QR) |
+| `NonlinearSolve (LM)` | `Standalone` | its own defaults | yes: linear solve |
+| `NonlinearSolve (TrustRegion)` | `Standalone` | its own defaults | yes: linear solve |
+| `Optim (Newton)` | `Standalone` | gradient, step, relative cost change | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| `Optim (NewtonTrustRegion)` | `Standalone` | gradient, step, relative cost change | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| `SecondOrderOptimization` | `NLLSModel` | gradient, step, relative cost change | yes: it runs the recommendation |
 
-The `SecondOrderOptimization` row runs `iterator = :levenbergmarquardt`, `linsolver = :qr`, `formulation = :jacobian`, `reduction = :none`, `storage = :dense`: the configuration NLLSModel's `recommendoptimizer` chose for this problem at the last value of its sweep, Condition Number κ = 1.0e12, with one thread (then fixed in the problem's code, the same at every value of the sweep).
+The `SecondOrderOptimization` row runs, at each condition number, exactly what NLLSModel's `recommendoptimizer` returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code.
+
+---
+
+## What the recommender returned
+
+At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" above). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+
+| Condition Number κ | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
+|:---|:---|---:|:---|---:|
+| 1.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00233 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00773 |
+| 10.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00231 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00792 |
+| 100.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00226 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00792 |
+| 1000.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00226 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00779 |
+| 10000.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00226 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0078 |
+| 100000.0 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00225 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00771 |
+| 1.0e6 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00227 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0077 |
+| 1.0e7 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.349 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0514 |
+| 1.0e8 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00306 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00858 |
+| 1.0e9 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0313 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0328 |
+| 1.0e10 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00336 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00837 |
+| 1.0e11 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00325 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00836 |
+| 1.0e12 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00334 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00836 |
+
+Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
 ---
 
@@ -125,6 +149,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e12`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **313.33 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (1/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **6.23 ms** (4 iterations, final cost `1.74e-29`).
+- **Model Efficiency**: At Condition Number κ = `1.0e12`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **307.71 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (1/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **6.46 ms** (4 iterations, final cost `1.74e-29`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

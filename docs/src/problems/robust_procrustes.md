@@ -51,12 +51,34 @@ The size is the dimension, ``d``. The rotation's degrees of freedom grow as ``d^
 
 Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the overview). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
-| Row | Model | Stopping criteria given |
-|:---|:---|:---|
-| `Manopt (LevenbergMarquardt)` | `Manifolds` | gradient, step |
-| `SecondOrderOptimization` | `NLLSModel (Specialized)` | gradient, step, relative cost change |
+| Row | Model | Stopping criteria given | Follows the recommendation |
+|:---|:---|:---|:---|
+| `Manopt (LevenbergMarquardt)` | `Manifolds` | gradient, step | no: no counterpart: the row's subsolver is already a direct normal-equations solve |
+| `SecondOrderOptimization` | `NLLSModel (Specialized)` | gradient, step, relative cost change | yes: it runs the recommendation |
 
-The `SecondOrderOptimization` row runs `iterator = :levenbergmarquardt`, `linsolver = :cholesky`, `formulation = :jacobian`, `reduction = :none`, `storage = :dense`: the configuration NLLSModel's `recommendoptimizer` chose for this problem at its largest size, Matrix Dimension d = 32, with one thread (then fixed in the problem's code, the same at every size).
+The `SecondOrderOptimization` row runs, at each size, exactly what NLLSModel's `recommendoptimizer` returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code.
+
+---
+
+## What the recommender returned
+
+At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" above). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+
+| Matrix Dimension d | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
+|:---|:---|---:|:---|---:|
+| 3 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.45e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 9.71e-06 |
+| 4 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.08 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.303 |
+| 5 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.77 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.315 |
+| 6 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.53 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.326 |
+| 8 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.48 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.32 |
+| 10 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.49 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.329 |
+| 13 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.64 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.363 |
+| 16 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.63 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.42 |
+| 20 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.73 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.557 |
+| 26 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.18 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.01 |
+| 32 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.74 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.98 |
+
+Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
 ---
 
@@ -100,6 +122,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Matrix Dimension d = `32`, **`Manifolds`** achieves the fastest Cost + Linear System evaluation at **202.51 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Matrix Dimension d = `32` (2/2 solvers converged), **`SecondOrderOptimization`** is fastest at **375.21 ms** (5 iterations, final cost `5.30e-05`).
+- **Model Efficiency**: At Matrix Dimension d = `32`, **`Manifolds`** achieves the fastest Cost + Linear System evaluation at **159.56 ms** (32 B allocated).
+- **Top Converged Optimizer**: At Matrix Dimension d = `32` (2/2 solvers converged), **`SecondOrderOptimization`** is fastest at **362.70 ms** (5 iterations, final cost `5.30e-05`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
