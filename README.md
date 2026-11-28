@@ -94,15 +94,29 @@ Each problem shows how performance changes with one thing, its size (or, for the
 
 ---
 
-## Running the Benchmarks & Generating Documentation
+## Installation
 
-SecondOrderOptimization and NLLSModel are not registered, and `Project.toml` has no `[sources]` block, so the environment does not instantiate from the registry alone. Develop the unregistered packages into the local `Manifest.toml` (which is not committed) from checkouts beside this one, before the first run:
+SmoothOptimizerBenchmark is not registered, and will not be: it is a benchmark, not a library. Add it from its repository:
 
-```bash
-julia --project=. -e 'using Pkg; Pkg.develop([PackageSpec(path = "../SecondOrderOptimization.jl"), PackageSpec(path = "../NLLSModel.jl")])'
+```julia
+using Pkg
+Pkg.add(url = "https://github.com/ojwoodford/SmoothOptimizerBenchmark.jl")
 ```
 
-Do the same for OptimizationVariableInterface or BlockLinearSystems to run against an unregistered version of either. Since Julia 1.11, `Pkg.develop` also records each path in `Project.toml` (a `[sources]` entry, and the package in `[deps]` if it is not a direct dependency, as BlockLinearSystems is not). Do not commit that edit: restore the file with `git checkout Project.toml`. Packages are loaded from the manifest, which keeps the developed paths.
+Every package it compares, and every package they need, comes from Julia's General registry. NLLSModel 0.1.0 is among them; while its registration is pending, add it from its repository first, with `Pkg.add(url = "https://github.com/ojwoodford/NLLSModel.jl")`. The recommendations the published results ran are NLLSModel's at the commit each results file's header records.
+
+To re-run one problem and write its results file (a Markdown table per phase, as in `docs/src/data/`) to a folder of your own:
+
+```julia
+using SmoothOptimizerBenchmark
+run_scaling_benchmark(create_multilateration_problem(); data_dir = "my_results")                        # every size
+run_scaling_benchmark(create_multilateration_problem(); sizes = [2, 4], data_dir = "my_results")        # two sizes
+run_scaling_benchmark(create_multilateration_problem(); numthreads = 1, blas_threads = 1, data_dir = "my_results_1t")
+```
+
+## Running the Benchmarks & Generating Documentation
+
+From a clone of this repository, `julia --project=. -e 'using Pkg; Pkg.instantiate()'` sets up the environment.
 
 To run the full multi-scale benchmark suite, generate all log-log scaling plots in `docs/src/assets/plots/`, and build the `Documenter.jl` HTML site in `docs/build/`:
 

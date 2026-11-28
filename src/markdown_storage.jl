@@ -33,15 +33,52 @@ function loaded_package_path(name::AbstractString)
     return nothing
 end
 
-# The commit of each recorded dependency, from the checkout it was loaded from
-function dependency_commits_line()
-    entries = map(RECORDED_DEPENDENCIES) do name
-        id = Base.identify_package(@__MODULE__, name)
-        path = id === nothing ? loaded_package_path(name) : Base.locate_package(id)
-        commit = path === nothing ? "unknown" : checkout_commit(dirname(dirname(path)))
-        "$name $commit"
+# The loaded module of a recorded dependency, or nothing
+function loaded_dependency(name::AbstractString)
+    for (id, m) in Base.loaded_modules
+        id.name == name && return m
     end
-    return "- **Dependency Commits**: " * join(entries, ", ")
+    return nothing
+end
+
+# A git checkout's root holds `.git` (a directory, or a file in a worktree)
+is_git_checkout(dir) = ispath(joinpath(dir, ".git"))
+
+# The entry of one recorded dependency in a results header (H1, D13): its commit where it was loaded from a git checkout,
+# its version (`name vX.Y.Z`, from `pkgversion`) where it was not (a registry install), "unknown" if neither is known
+function dependency_entry(name::AbstractString)
+    id = Base.identify_package(@__MODULE__, name)
+    path = id === nothing ? loaded_package_path(name) : Base.locate_package(id)
+    path === nothing && return "$name unknown"
+    root = dirname(dirname(path))
+    is_git_checkout(root) && return "$name $(checkout_commit(root))"
+    m = loaded_dependency(name)
+    v = m === nothing ? nothing : pkgversion(m)
+    return v === nothing ? "$name unknown" : "$name v$(v)"
+end
+
+# The commit, or the version, of each recorded dependency
+dependency_commits_line() = "- **Dependency Commits**: " * join(dependency_entry.(RECORDED_DEPENDENCIES), ", ")
+
+"""
+    read_dependency_entries(filepath) -> Dict{String, String}
+
+The dependencies a results file's header records: name ⇒ a commit (`"86c8ebe"`, possibly `-dirty`) or a version
+(`"v0.1.0"`), in either of the forms `dependency_commits_line` writes (H1); empty if the header has no such line.
+Internal.
+"""
+function read_dependency_entries(filepath::AbstractString)
+    out = Dict{String, String}()
+    for line in eachline(filepath)
+        m = match(r"^- \*\*Dependency Commits\*\*: (.*)$", line)
+        m === nothing && continue
+        for entry in split(m.captures[1], ", ")
+            parts = split(strip(entry), ' '; limit=2)
+            length(parts) == 2 && (out[String(parts[1])] = String(parts[2]))
+        end
+        break
+    end
+    return out
 end
 
 function extract_text(x)

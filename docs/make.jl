@@ -33,3 +33,5 @@ makedocs(
         "API Reference" => "api.md"
     ]
 )
+
+deploydocs(repo = "github.com/ojwoodford/SmoothOptimizerBenchmark.jl.git", devbranch = "main")

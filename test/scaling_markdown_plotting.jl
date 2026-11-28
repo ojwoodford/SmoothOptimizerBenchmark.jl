@@ -19,10 +19,21 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     # IND7: BLAS is left at the count it has, which the header records
     @test occursin("**Threads**: NLLSModel numthreads=$(Threads.nthreads()), Julia threads=$(Threads.nthreads()), BLAS threads=$(SmoothOptimizerBenchmark.BLAS.get_num_threads())", md_text)
     @test !occursin("Git Commit: unknown", md_text)
-    # Every header records the commit of each sibling package it ran against
+    # Every header records the commit of each sibling package it ran against, or its version where it is not a git
+    # checkout (H1, D13: a registry install, as on CI); the loader reads both forms
+    deps = SmoothOptimizerBenchmark.read_dependency_entries(streamed_md)
+    @test Set(keys(deps)) == Set(SmoothOptimizerBenchmark.RECORDED_DEPENDENCIES)
     for dep in SmoothOptimizerBenchmark.RECORDED_DEPENDENCIES
-        @test occursin(Regex("Dependency Commits\\*\\*: .*\\b$(dep) [0-9a-f]{7,}"), md_text)
+        @test occursin(r"^([0-9a-f]{7,}(-dirty)?|v\d+\.\d+\.\d+.*)$", deps[dep])
+        @test occursin("Dependency Commits**: ", md_text) && occursin("$(dep) $(deps[dep])", md_text)
     end
+    both_md = joinpath(tmp_data_dir, "both", "x.md")
+    mkpath(dirname(both_md))
+    write(both_md, "# Benchmark Results: X\n\n- **Dependency Commits**: A 1a2b3c4, B v0.3.1, C 86c8ebe-dirty, D unknown\n")
+    @test SmoothOptimizerBenchmark.read_dependency_entries(both_md) == Dict("A" => "1a2b3c4", "B" => "v0.3.1", "C" => "86c8ebe-dirty", "D" => "unknown")
+    write(both_md, "# Benchmark Results: X\n")
+    @test isempty(SmoothOptimizerBenchmark.read_dependency_entries(both_md))
+    @test SmoothOptimizerBenchmark.dependency_entry("NoSuchPackage") == "NoSuchPackage unknown"
 
     loaded = load_problem_markdown(streamed_md)
     @test loaded.problem == prob.name
@@ -42,7 +53,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     # All five siblings are recorded (2026-11-20), and a header written before then, which names three, still loads
     old_md = joinpath(tmp_data_dir, "old_header", "rosenbrock_sparse.md")
     mkpath(dirname(old_md))
-    write(old_md, replace(md_text, r"BlockLinearSystems [0-9a-f]+, DampedLinearSolve [0-9a-f]+, " => ""))
+    write(old_md, replace(md_text, r"BlockLinearSystems [^,]+, DampedLinearSolve [^,]+, " => ""))
     @test !occursin("BlockLinearSystems", read(old_md, String))
     loaded_old = load_problem_markdown(old_md)
     @test loaded_old.problem == loaded.problem

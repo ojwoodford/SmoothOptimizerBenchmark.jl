@@ -145,8 +145,11 @@ pinned_models(name) = Dict(k => sort(v) for (k, v) in PAIRED_MODELS[name])
     @test why == "" && rec isa SB.CaseRecommendation
     @test rec.seconds > 0 && rec.precision === Float64 && length(rec.rules) == 5
     nr = SB.NLLSModel.recommendoptimizer(deepcopy(paired.model); numthreads=SB.benchmark_numthreads())
-    @test SB.recommendation_settings(rec) == (nr.formulation, nr.reduction, nr.storage, nr.linsolver, nr.iterator, Float64)
-    @test rec.rules == collect(values(nr.rules))
+    # (the choices the recommender makes without timings; the iterator may be decided by timings, so two calls can differ
+    # there, and no test depends on which rule fires: S4)
+    @test (rec.formulation, rec.reduction, rec.storage, rec.linsolver) == (nr.formulation, nr.reduction, nr.storage, nr.linsolver)
+    @test rec.rules[1:4] == collect(values(nr.rules))[1:4]
+    @test rec.iterator in (:newton, :dogleg, :levenbergmarquardt, :levenbergmarquardt_dtd)
     @test SB.recommendation_settings(nothing) === nothing
     # The row runs exactly the settings it is given
     hand = SB.CaseRecommendation(:hessian, :none, :dense, :cholesky, :levenbergmarquardt, Float64, Symbol[], 0.0)
