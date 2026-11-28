@@ -73,17 +73,17 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Variables n | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 100 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000133 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 7.31e-05 |
-| 250 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000281 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00018 |
-| 500 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000281 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000213 |
-| 1000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000432 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000388 |
-| 2500 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0297 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.001 |
-| 5000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0019 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00199 |
-| 10000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0036 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00396 |
-| 20000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00719 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00792 |
-| 35000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0139 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0141 |
-| 50000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0215 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0204 |
-| 75000 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0301 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0304 |
+| 100 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000142 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 7.28e-05 |
+| 250 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000299 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000172 |
+| 500 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000281 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000225 |
+| 1000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000437 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000396 |
+| 2500 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0298 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.000962 |
+| 5000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00191 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00196 |
+| 10000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00368 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0039 |
+| 20000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00723 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.00782 |
+| 35000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0145 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0149 |
+| 50000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0198 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0198 |
+| 75000 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0291 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0305 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
@@ -129,6 +129,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **831.79 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Variables n = `75000` (10/12 solvers converged), **`Optim (Newton)`** is fastest at **87.06 ms** (5 iterations, final cost `0.00e+00`).
+- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **810.96 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Variables n = `75000` (10/12 solvers converged), **`SecondOrderOptimization`** is fastest at **82.27 ms** (5 iterations, final cost `0.00e+00`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

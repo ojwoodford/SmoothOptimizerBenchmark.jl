@@ -73,16 +73,16 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Coefficients n | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 4 | `levenbergmarquardt_dtd` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000133 | `levenbergmarquardt_dtd` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000109 |
-| 5 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 8.37e-05 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 8.37e-05 |
-| 7 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0223 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0229 |
-| 10 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0268 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000201 |
-| 14 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0141 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000253 |
-| 19 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000179 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000377 |
-| 25 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000178 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000576 |
-| 35 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00032 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00109 |
-| 47 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000572 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00207 |
-| 64 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00117 | `levenbergmarquardt` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00426 |
+| 4 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000128 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000119 |
+| 5 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 8.4e-05 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 9.04e-05 |
+| 7 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0255 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0236 |
+| 10 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0305 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000218 |
+| 14 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0159 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000278 |
+| 19 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000213 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00041 |
+| 25 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000195 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000608 |
+| 35 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00034 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00116 |
+| 47 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000611 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0021 |
+| 64 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00294 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00436 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
@@ -128,6 +128,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Coefficients n = `64`, **`JuMP`** achieves the fastest Cost + Linear System evaluation at **12.58 μs** (128 B allocated).
-- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`MadNLP`** is fastest at **890.90 μs** (3 iterations, final cost `8.39e-03`).
+- **Model Efficiency**: At Coefficients n = `64`, **`JuMP`** achieves the fastest Cost + Linear System evaluation at **13.79 μs** (128 B allocated).
+- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`MadNLP`** is fastest at **1.08 ms** (3 iterations, final cost `8.39e-03`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

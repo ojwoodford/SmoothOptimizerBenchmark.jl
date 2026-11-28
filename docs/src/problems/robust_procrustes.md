@@ -66,17 +66,17 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Matrix Dimension d | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 3 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.45e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 9.71e-06 |
-| 4 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.08 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.303 |
-| 5 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.77 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.315 |
-| 6 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.53 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.326 |
-| 8 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.48 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.32 |
-| 10 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.49 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.329 |
-| 13 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.64 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.363 |
-| 16 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.63 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.42 |
-| 20 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.73 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.557 |
-| 26 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.18 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.01 |
-| 32 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.74 | `newton` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.98 |
+| 3 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.6e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.04e-05 |
+| 4 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.2 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.311 |
+| 5 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.9 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.323 |
+| 6 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.62 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.332 |
+| 8 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.57 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.335 |
+| 10 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.6 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.345 |
+| 13 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.66 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.378 |
+| 16 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.55 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.436 |
+| 20 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.76 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.606 |
+| 26 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.15 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 1.08 |
+| 32 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.92 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 2.04 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
@@ -122,6 +122,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Matrix Dimension d = `32`, **`Manifolds`** achieves the fastest Cost + Linear System evaluation at **159.56 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Matrix Dimension d = `32` (2/2 solvers converged), **`SecondOrderOptimization`** is fastest at **362.70 ms** (5 iterations, final cost `5.30e-05`).
+- **Model Efficiency**: At Matrix Dimension d = `32`, **`Manifolds`** achieves the fastest Cost + Linear System evaluation at **156.55 ms** (32 B allocated).
+- **Top Converged Optimizer**: At Matrix Dimension d = `32` (2/2 solvers converged), **`SecondOrderOptimization`** is fastest at **320.22 ms** (5 iterations, final cost `5.30e-05`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

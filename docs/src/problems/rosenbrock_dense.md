@@ -73,18 +73,18 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Dimension n | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 2 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.52e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.73e-05 |
-| 3 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.39e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.26e-05 |
-| 4 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.08e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.11e-05 |
-| 5 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.19e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.05e-05 |
-| 6 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.1e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.09e-05 |
-| 8 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.49e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.56e-05 |
-| 10 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.6e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.64e-05 |
-| 14 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.3e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.46e-05 |
-| 18 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.24e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.72e-05 |
-| 22 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 8.3e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.2e-05 |
-| 26 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 7.34e-05 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 5.99e-05 |
-| 32 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000117 | `newton` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 9.51e-05 |
+| 2 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.45e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.53e-05 |
+| 3 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.3e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.18e-05 |
+| 4 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.02e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.08e-05 |
+| 5 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.05e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.09e-05 |
+| 6 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.11e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.12e-05 |
+| 8 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.51e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.5e-05 |
+| 10 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.6e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.82e-05 |
+| 14 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.43e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 8.55e-05 |
+| 18 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.44e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.9e-05 |
+| 22 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 8.85e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.33e-05 |
+| 26 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.37e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.6e-05 |
+| 32 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000118 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00012 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
@@ -130,6 +130,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Dimension n = `32`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **6.99 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension n = `32` (10/12 solvers converged), **`SecondOrderOptimization`** is fastest at **108.54 μs** (5 iterations, final cost `2.26e-28`).
+- **Model Efficiency**: At Dimension n = `32`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **7.25 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Dimension n = `32` (10/12 solvers converged), **`SecondOrderOptimization`** is fastest at **132.52 μs** (6 iterations, final cost `1.84e-21`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

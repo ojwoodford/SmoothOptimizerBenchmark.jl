@@ -75,21 +75,21 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Condition Number κ | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 10.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0187 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0201 |
-| 30.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0185 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0225 |
-| 100.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0203 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0211 |
-| 300.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0175 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0207 |
-| 1000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0162 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0213 |
-| 3000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0161 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0203 |
-| 10000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0165 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.021 |
-| 30000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0158 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.02 |
-| 100000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0162 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0191 |
-| 300000.0 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0176 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0206 |
-| 1.0e6 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0181 | `newton` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0214 |
-| 3.0e6 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 1.24 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.612 |
-| 1.0e7 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.305 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.306 |
-| 3.0e7 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.291 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.299 |
-| 1.0e8 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.286 | `levenbergmarquardt` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.405 |
+| 10.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0166 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 30.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0215 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 100.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0199 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0172 |
+| 300.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0186 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0171 |
+| 1000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0168 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0183 |
+| 3000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0185 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0167 |
+| 10000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0159 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0182 |
+| 30000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0164 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 100000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0158 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0172 |
+| 300000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.017 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0167 |
+| 1.0e6 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 3.0e6 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 1.24 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.493 |
+| 1.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.328 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.31 |
+| 3.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.306 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.248 |
+| 1.0e8 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.303 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.278 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 
@@ -151,6 +151,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **570.17 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `3.0e6` (2/12 solvers converged), **`CaNNOLeS`** is fastest at **124.76 ms** (2 iterations, final cost `2.13e-19`).
+- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **479.12 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Condition Number κ = `3.0e6` (2/12 solvers converged), **`CaNNOLeS`** is fastest at **118.16 ms** (2 iterations, final cost `2.13e-19`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
