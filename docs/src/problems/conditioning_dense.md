@@ -46,69 +46,8 @@ The size is fixed: the counts are the same at every ``\kappa``. The work per ite
 
 ---
 
-## Which model each row runs on, and how it stops
 
-Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the overview). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
-
-| Row | Model | Stopping criteria given | Follows the recommendation |
-|:---|:---|:---|:---|
-| `CaNNOLeS` | `JuMP` | gradient | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| `Ipopt` | `JuMP` | gradient, step | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| `JSOSolvers (tron)` | `JuMP` | gradient | no: no counterpart: trunk and tron are matrix-free |
-| `JSOSolvers (trunk)` | `JuMP` | gradient | no: no counterpart: trunk and tron are matrix-free |
-| `LeastSquaresOptim (Dogleg)` | `Standalone` | gradient, step, relative cost change | yes: linear solve |
-| `LeastSquaresOptim (LM)` | `Standalone` | gradient, step, relative cost change | yes: linear solve |
-| `MadNLP` | `JuMP` | gradient | partly: its default at 1.0e10, 1.0e11, 1.0e12, 1.0e7, 1.0e8, 1.0e9 (MadNLP has no QR) |
-| `NonlinearSolve (LM)` | `Standalone` | its own defaults | yes: linear solve |
-| `NonlinearSolve (TrustRegion)` | `Standalone` | its own defaults | yes: linear solve |
-| `Optim (Newton)` | `Standalone` | gradient, step, relative cost change | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| `Optim (NewtonTrustRegion)` | `Standalone` | gradient, step, relative cost change | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| `SecondOrderOptimization` | `NLLSModel` | gradient, step, relative cost change | yes: it runs the recommendation |
-
-The `SecondOrderOptimization` row runs, at each condition number, exactly what NLLSModel's `recommendoptimizer` returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code.
-
----
-
-## What the recommender returned
-
-At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" above). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
-
-| Condition Number κ | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
-|:---|:---|---:|:---|---:|
-| 1.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00235 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00816 |
-| 10.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00244 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00792 |
-| 100.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0023 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00809 |
-| 1000.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00223 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00789 |
-| 10000.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00226 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00784 |
-| 100000.0 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00225 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00822 |
-| 1.0e6 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00229 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00815 |
-| 1.0e7 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.371 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0524 |
-| 1.0e8 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00352 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0086 |
-| 1.0e9 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0317 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0342 |
-| 1.0e10 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00264 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00879 |
-| 1.0e11 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00423 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00865 |
-| 1.0e12 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0051 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00871 |
-
-Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
-
----
-
-
-## 1. Model Evaluation Scaling
-
-The plot below shows the log-log scaling of **Pure Cost Evaluation** (dashed/dotted lines) and **Cost + Linear System Assembly** (solid/dash-dot lines) across problem sizes.
-
-![Dense Conditioning Sweep Model Evaluation Scaling](../assets/plots/conditioning_dense_models.png)
-
----
-
-## 2. Optimizer Evaluation Scaling
-
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given in the table above (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
-
-![Dense Conditioning Sweep Optimizer Scaling](../assets/plots/conditioning_dense_optimizers.png)
-
-### Error in the solution and iterations
+## 1. Error in the Solution and Iterations
 
 The first plot shows each row's relative error in the solution, ``\lVert \mathbf{x} - \mathbf{x}^\star \rVert / \lVert \mathbf{x}^\star \rVert``, at the point it stopped, against Condition Number κ (an error below 1e-16 is drawn at 1e-16), and the second its iteration count. A row that is not `ok` at a value is missing there.
 
@@ -116,16 +55,14 @@ The first plot shows each row's relative error in the solution, ``\lVert \mathbf
 
 ![Dense Conditioning Sweep Iterations](../assets/plots/conditioning_dense_iterations.png)
 
+The size is fixed, so this problem has no model-evaluation or runtime plot; the times are in the raw data tables.
+
 ---
 
-## 3. Single-Threaded Results
+## 2. Single-Threaded Results
 
 The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
-
-![Dense Conditioning Sweep Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/conditioning_dense_models.png)
-
-![Dense Conditioning Sweep Optimizer Scaling, 1 thread](../assets/plots/single_threaded/conditioning_dense_optimizers.png)
+stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each condition number.
 
 ### Error in the solution and iterations, 1 thread
 
@@ -139,15 +76,16 @@ The first plot shows each row's relative error in the solution, ``\lVert \mathbf
 
 ---
 
-## 4. Raw Data
+## 3. Raw Data
 
-The full numeric benchmark measurements (cost, linear system assembly times, outer iterations, memory, and convergence status across all sizes) are persisted in the streaming Markdown data file:
+The full numeric benchmark measurements (cost, linear system assembly times, outer iterations, memory, and convergence status across all sizes) are persisted in the streaming Markdown data file, and how each row was run is on a page of its own:
 
 - [View Full Raw Benchmark Results Data (Markdown Table)](../data/conditioning_dense.md)
+- [How the rows were run: the recommender's output, the model each row runs on and its stopping criteria](../setup/conditioning_dense.md)
 
 ---
 
-## 5. Analysis & Key Takeaways
+## 4. Analysis & Key Takeaways
 
 - **Model Efficiency**: At Condition Number κ = `1.0e12`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **329.96 μs** (32 B allocated).
 - **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (2/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **6.41 ms** (4 iterations, final cost `1.74e-29`).
