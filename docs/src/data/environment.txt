@@ -1,4 +1,5 @@
 Julia 1.13.4, started with -t 8
+Every problem but bundle adjustment was run in this environment; bundle adjustment's files are from the run of 31c7131 with NLLSModel a69374d, whose recommendation for it is the same at every size.
 Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/scripts/pub/env-release/Manifest.toml`
   [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
