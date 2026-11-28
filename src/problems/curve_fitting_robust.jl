@@ -82,7 +82,7 @@ fudged_name(name::AbstractString) = endswith(name, ")") ? string(chop(name), ", 
 const FUDGED_PACKAGES = ("LeastSquaresOptim", "NonlinearSolve", "CaNNOLeS")
 
 function robust_curve_fitting_optimizers()
-    standard = get_standard_optimizers(ROBUST_CURVE_FITTING_SOO)
+    standard = get_standard_optimizers()
     return OptimizerDefinition[any(pkg -> startswith(o.name, pkg), FUDGED_PACKAGES) ? OptimizerDefinition(fudged_name(o.name), o.optimize) : o
                                for o in standard]
 end
@@ -97,10 +97,6 @@ function build_jump_curve_fitting_robust(t_pts::Vector{Float64}, y_data::Vector{
     F = [@NLexpression(model, ifelse(abs(ri) <= w, ri, sign(ri) * sqrt(max(2w * abs(ri) - w^2, w^2)))) for ri in r]
     return MathOptNLSModel(model, F)
 end
-
-# The SecondOrderOptimization row's configuration (IND4): NLLSModel's recommendoptimizer at the largest size, m = 65536,
-# with numthreads = 1, evaluated 2026-11-19 at NLLSModel 78a4ef5 (Julia 1.13.3); rules F_wellconditioned, RS_hessian, L_static, I_lm
-const ROBUST_CURVE_FITTING_SOO = (; iterator = :levenbergmarquardt, linsolver = :cholesky, formulation = :hessian, reduction = :none, storage = :dense)
 
 """
     create_robust_curve_fitting_problem() -> ProblemDefinition

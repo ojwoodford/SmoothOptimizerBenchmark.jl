@@ -24,7 +24,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     for d in (3, 4)
         models = prob.generate_models(d)
         std = get_standard_optimizer_model(models)
-        rows = run_optimizer_benchmarks(prob.compatible_optimizers, std; all_models=models, samples=1)
+        rows = run_optimizer_benchmarks(prob.compatible_optimizers, std; all_models=models, samples=1, recommendation=case_rec(prob, models))
         manopt = rows["Manopt (LevenbergMarquardt)"]
         @test manopt.status === :ok
         for name in ("SecondOrderOptimization",)   # IND4c: one row

@@ -22,7 +22,7 @@ function solution_point(prob, size)
     evaluator = CNH.point_evaluator(CNH.get_standard_optimizer_model(models))
     m.reset!()
     x = Float64[]
-    r = row.optimize(m; time_limit=CNH.DEFAULT_MAXTIME, solution=x)
+    r = row.optimize(m; time_limit=CNH.DEFAULT_MAXTIME, solution=x, recommendation=first(CNH.case_recommendation(prob.compatible_optimizers, models)))
     r = CNH.evaluated_result(r, x, m, evaluator)
     results = Dict(row.name => r)
     CNH.assign_statuses!(results, Dict(row.name => (x, m)), evaluator, prob.reference_cost(size))

@@ -144,12 +144,6 @@ function build_jump_affine_alignment(X::Matrix{Float64}, Y::Matrix{Float64}, D::
     return MathOptNLSModel(model, F)
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by K1 of jacobian-normal-equations.md): NLLSModel's
-# recommendoptimizer at the largest size, n = 32, with numthreads = 1, evaluated 2026-11-19 at NLLSModel 61a7bcd
-# (Julia 1.13.3); rules F_normalequations, RS_jacobian_dense, L_jacobian_normal, I_lm: the Jacobian path, with the
-# normal equations formed from the dense Jacobian
-const AFFINE_ALIGNMENT_SOO = (; iterator = :levenbergmarquardt, linsolver = :cholesky, formulation = :jacobian, reduction = :none, storage = :dense)
-
 function create_affine_alignment_problem()
     ProblemDefinition(
         "Dense Affine Alignment",
@@ -210,7 +204,7 @@ function create_affine_alignment_problem()
 
             return [m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        get_standard_optimizers(AFFINE_ALIGNMENT_SOO),
+        get_standard_optimizers(),
         "Dimension n",
         # Zero-residual: the distances are generated from an exact affine map of the points (IT4)
         _ -> 0.0;

@@ -315,6 +315,33 @@ const DERIVATIVE_MODES = (:autodiff, :analytic, :mixed)
 const AUTODIFF_MAX_INPUTS = 8
 
 """
+    CaseRecommendation
+
+What NLLSModel's `recommendoptimizer` returned for one case (a problem at one size), made by the harness before any row
+runs (D1), on the model the pairing table gives SecondOrderOptimization, with the table's `numthreads`. The
+SecondOrderOptimization row runs exactly these settings; the other rows follow its linear solve where they can
+(`followed_option`). Internal:
+- `formulation`, `reduction`, `storage`, `linsolver`, `iterator`: the five choices
+- `precision`: the element type of the linear system: the recommendation's `precision` where it has one, else `Float64`
+- `rules`: the name of the rule that fired for each choice, in that order
+- `seconds`: the recommender's own time, one `@elapsed`, outside every row's timed region (D2)
+"""
+struct CaseRecommendation
+    formulation::Symbol
+    reduction::Symbol
+    storage::Symbol
+    linsolver::Symbol
+    iterator::Symbol
+    precision::DataType
+    rules::Vector{Symbol}
+    seconds::Float64
+end
+
+# The settings a row may run, for warm-up signatures and for comparison: nothing without a recommendation
+recommendation_settings(::Nothing) = nothing
+recommendation_settings(r::CaseRecommendation) = (r.formulation, r.reduction, r.storage, r.linsolver, r.iterator, r.precision)
+
+"""
     SingleSizeBenchmarkResult
 
 Complete benchmark results for a single problem at a specific size:

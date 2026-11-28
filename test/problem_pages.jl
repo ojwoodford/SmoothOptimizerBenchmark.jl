@@ -173,7 +173,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
             @test isempty(check_header_order(lines))
 
             # IND9: the section on which model each row runs on and how it stops: one line per row, with the model the
-            # pairing gives it and its package's criteria, then the SecondOrderOptimization configuration; no section on
+            # pairing gives it and its package's criteria, then how the SecondOrderOptimization row is configured; no section on
             # the removed SecondOrderOptimization rows
             @test occursin("\n## Which model each row runs on, and how it stops\n", page)
             @test !occursin("## The SecondOrderOptimization rows", page)
@@ -182,8 +182,8 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
                 m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
                 @test occursin("| `$(o.name)` | `$(m.name)` | ", page)
             end
-            c = SOO_CONFIGS[slug]
-            @test occursin("`iterator = $(repr(c.iterator))`, `linsolver = $(repr(c.linsolver))`, `formulation = $(repr(c.formulation))`", page)
+            @test occursin("The `SecondOrderOptimization` row runs, at each ", page)
+            @test occursin("exactly what NLLSModel's `recommendoptimizer` returns for that case", page)
             @test occursin("model is built up to", page) == (slug == "affine_alignment")   # decision 18
 
             # The numbers: (a) the sizes are the first and last default sizes

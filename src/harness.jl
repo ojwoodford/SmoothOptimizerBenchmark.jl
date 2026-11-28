@@ -65,6 +65,48 @@ function run_model_benchmarks(models::Vector{<:ModelDefinition}; samples=5, eval
     return results
 end
 
+# -----------------------------------------------------------------------------
+# The recommendation of each case (D1 to D3)
+# -----------------------------------------------------------------------------
+
+# The package whose row runs the recommendation, and whose native model the recommender is asked about
+const RECOMMENDED_PACKAGE = "SecondOrderOptimization"
+
+# The SecondOrderOptimization row of `optimizers`, or nothing
+recommended_row(optimizers) = (i = findfirst(o -> row_package(o.name) == RECOMMENDED_PACKAGE, optimizers); i === nothing ? nothing : optimizers[i])
+
+"""
+    case_recommendation(optimizers, models) -> (Union{Nothing, CaseRecommendation}, String)
+
+The case's recommendation (D1): NLLSModel's `recommendoptimizer` on a copy, at its start values, of the model the pairing
+table gives the SecondOrderOptimization row of `optimizers`, with `numthreads = benchmark_numthreads()`, timed with one
+`@elapsed` (D2). Returns the recommendation and `""`, or `nothing` and why there is none: no SecondOrderOptimization row,
+its model not built at this size or not an NLLSModel model, or the recommender threw (the message). Called outside any
+row's timed region, before the warm-up of the case. Internal.
+"""
+function case_recommendation(optimizers, models::Vector{<:ModelDefinition})
+    row = recommended_row(optimizers)
+    row === nothing && return (nothing, "this problem has no SecondOrderOptimization row")
+    m = resolve_optimizer_model(row, models)
+    is_built(m) || return (nothing, "the model $(m.name) is not built at this size: $(m.model.reason)")
+    m.model isa NLLSModel.Model || return (nothing, "the model $(m.name) is not an NLLSModel model, so recommendoptimizer cannot be asked")
+    m.reset!()
+    p = deepcopy(m.model)
+    rec = nothing
+    seconds = try
+        @elapsed (rec = NLLSModel.recommendoptimizer(p; numthreads=benchmark_numthreads()))
+    catch err
+        return (nothing, "recommendoptimizer threw: " * sprint(showerror, err))
+    end
+    precision = hasproperty(rec, :precision) ? getproperty(rec, :precision) : Float64
+    return (CaseRecommendation(rec.formulation, rec.reduction, rec.storage, rec.linsolver, rec.iterator, precision,
+        collect(Symbol, values(rec.rules)), seconds), "")
+end
+
+# The row of a SecondOrderOptimization run that has no recommendation to run: an :error with the reason
+no_recommendation_result(why::AbstractString) =
+    OptimizerResult(NaN, 0, 0, 0, NaN, NaN, false, :error, "no recommendation: " * why)
+
 """
     run_optimizer_benchmarks(optimizers::Vector{OptimizerDefinition}, target_model::ModelDefinition;
                              all_models=ModelDefinition[target_model], max_samples::Int=50,
@@ -79,6 +121,11 @@ The iterations, status and costs reported are the first run's (IT1). Its start a
 the adapter hands back the point it stopped at (the `solution` keyword), and `evaluator`, the problem's
 `point_evaluator` built from its standard model (by default from `target_model`), evaluates the cost there, outside the
 timed region. A row that hands back no point (a skip, an error) has a final cost of `NaN`.
+
+Every row's `optimize` is given the keyword `recommendation`, the case's `CaseRecommendation` (or `nothing`): the
+SecondOrderOptimization row runs it, and the other rows follow its linear solve where they can (D1, D5). Without one, the
+SecondOrderOptimization row is an `:error` whose message is `recommendation_error`, and the other rows run their
+defaults.
 
 A row named in `timed_out_at` (row name ⇒ the size at which it timed out) is not run: it is recorded `:timeout`, "timed
 out at size N" (decision 17, from `run_scaling_benchmark`).
@@ -97,7 +144,8 @@ function run_optimizer_benchmarks(optimizers::Vector{OptimizerDefinition}, targe
                                  max_samples::Int=50, target_total_time_sec::Float64=1.0, samples=nothing,
                                  on_result=nothing, warmed_signatures::Set{Any}=Set{Any}(),
                                  evaluator=point_evaluator(target_model), reference=nothing, reference_solution=nothing,
-                                 timed_out_at::AbstractDict=Dict{String, Any}())
+                                 timed_out_at::AbstractDict=Dict{String, Any}(), recommendation=nothing,
+                                 recommendation_error::AbstractString="")
     results = Dict{String, OptimizerResult}()
     # The BLAS count of the table, put back after any row that changes it (IND7: a package may set BLAS itself)
     blas0 = BLAS.get_num_threads()
@@ -118,13 +166,18 @@ function run_optimizer_benchmarks(optimizers::Vector{OptimizerDefinition}, targe
             results[opt.name] = skipped_result(opt_model.model.reason)
             continue
         end
-        # Ensure this concrete (optimizer, model-type) specialization is JIT-compiled before timing
-        sig = (opt.name, typeof(opt_model.model))
+        # The SecondOrderOptimization row runs the case's recommendation, and is an :error where there is none (D1)
+        if row_package(opt.name) == RECOMMENDED_PACKAGE && recommendation === nothing
+            results[opt.name] = no_recommendation_result(recommendation_error)
+            continue
+        end
+        # Ensure this concrete (optimizer, model-type, recommended settings) specialization is JIT-compiled before timing
+        sig = (opt.name, typeof(opt_model.model), recommendation_settings(recommendation))
         if !(sig in warmed_signatures)
             push!(warmed_signatures, sig)
             try
                 opt_model.reset!()
-                opt.optimize(opt_model; maxiters=1, time_limit=1.0)
+                opt.optimize(opt_model; maxiters=1, time_limit=1.0, recommendation)
             catch err
                 @warn "Warm-up of optimizer $(opt.name) threw on model $(opt_model.name)" exception=(err, catch_backtrace()) maxlog=3
             finally
@@ -139,7 +192,7 @@ function run_optimizer_benchmarks(optimizers::Vector{OptimizerDefinition}, targe
         point = Float64[]
         t1_wall_start = time_ns()
         try
-            init_res = opt.optimize(opt_model; time_limit=DEFAULT_MAXTIME, solution=point)
+            init_res = opt.optimize(opt_model; time_limit=DEFAULT_MAXTIME, solution=point, recommendation)
         catch err
             @warn "Optimizer $(opt.name) threw on model $(opt_model.name)" exception=(err, catch_backtrace()) maxlog=3
             opt_model.reset!()
@@ -176,7 +229,7 @@ function run_optimizer_benchmarks(optimizers::Vector{OptimizerDefinition}, targe
             opt_model.reset!()
             t_wall_start = time_ns()
             r_sample = try
-                opt.optimize(opt_model; time_limit=DEFAULT_MAXTIME)
+                opt.optimize(opt_model; time_limit=DEFAULT_MAXTIME, recommendation)
             catch err
                 @warn "Optimizer $(opt.name) threw in a timing sample on model $(opt_model.name)" exception=(err, catch_backtrace()) maxlog=3
                 sample_err = err
@@ -222,9 +275,13 @@ ascending_sizes(sizes) = all(s -> s isa Real, sizes) ? sort(collect(Any, sizes))
     warmup_problem_optimizers!(prob::ProblemDefinition, sizes; target_model_name=nothing, warmed_signatures=Set{Any}())
 
 For each optimizer, performs a warmup run on both the smallest and largest problem size
-with run time limited to 1s to trigger JIT compilation for both small and large code paths.
+with run time limited to 1s to trigger JIT compilation for both small and large code paths. Each row is given the
+recommendation of its size from `recommendations` (size ⇒ `CaseRecommendation`), so that the configuration each case
+runs is the one warmed; a size without one warms the other rows at their defaults and not the SecondOrderOptimization
+row. A case whose recommendation differs from these two is warmed by `run_optimizer_benchmarks` before it is timed.
 """
-function warmup_problem_optimizers!(prob::ProblemDefinition, sizes; target_model_name=nothing, warmed_signatures::Set{Any}=Set{Any}())
+function warmup_problem_optimizers!(prob::ProblemDefinition, sizes; target_model_name=nothing, warmed_signatures::Set{Any}=Set{Any}(),
+                                    recommendations::AbstractDict=Dict{Any, CaseRecommendation}())
     isempty(sizes) && return warmed_signatures
     warmup_sizes = unique([first(sizes), last(sizes)])
 
@@ -259,13 +316,15 @@ function warmup_problem_optimizers!(prob::ProblemDefinition, sizes; target_model
         end
 
         blas0 = BLAS.get_num_threads()
+        rec = get(recommendations, sz, nothing)
         for opt in prob.compatible_optimizers
             opt_model = resolve_optimizer_model(opt, models)
             is_built(opt_model) || continue
-            push!(warmed_signatures, (opt.name, typeof(opt_model.model)))
+            row_package(opt.name) == RECOMMENDED_PACKAGE && rec === nothing && continue
+            push!(warmed_signatures, (opt.name, typeof(opt_model.model), recommendation_settings(rec)))
             try
                 opt_model.reset!()
-                opt.optimize(opt_model; time_limit=1.0)
+                opt.optimize(opt_model; time_limit=1.0, recommendation=rec)
             catch err
                 @warn "Warm-up of optimizer $(opt.name) threw on model $(opt_model.name)" exception=(err, catch_backtrace()) maxlog=3
             finally
@@ -303,8 +362,11 @@ function run_problem_benchmark(prob::ProblemDefinition, size; target_model_name=
     # Phase 2: Optimizers, each on the model the pairing gives it (`resolve_optimizer_model`), every row's costs evaluated by
     # the standard model's evaluator
     evaluator = point_evaluator(get_standard_optimizer_model(models))
+    # The case's recommendation (D1), after an untimed first call that compiles the recommender
+    case_recommendation(prob.compatible_optimizers, prob.generate_models(size))
+    recommendation, recommendation_error = case_recommendation(prob.compatible_optimizers, models)
     optimizer_results = run_optimizer_benchmarks(prob.compatible_optimizers, target_model; all_models=models, samples=samples, evaluator,
-        reference=prob.reference_cost(size), reference_solution=prob.reference_solution(size))
+        reference=prob.reference_cost(size), reference_solution=prob.reference_solution(size), recommendation, recommendation_error)
 
     return SingleSizeBenchmarkResult(
         prob.name,
@@ -413,12 +475,22 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         all_model_results[i] = m_results
     end
 
+    # The recommendation of every case (D1 to D3), before any row is warmed up or runs: the recommender is first called
+    # once, untimed, at the smallest size, so that its compilation is not in the first case's time
+    recommendations = Dict{Any, CaseRecommendation}()
+    recommendation_errors = Dict{Any, String}()
+    case_recommendation(prob.compatible_optimizers, sample_models)
+    for (i, sz) in enumerate(sizes)
+        rec, why = case_recommendation(prob.compatible_optimizers, all_models[i])
+        rec === nothing ? (recommendation_errors[sz] = why) : (recommendations[sz] = rec)
+    end
+
     # Initialize optimizer section in the markdown file
     init_optimizer_section(data_file, winning_model_name)
 
-    # 3. Warmup both smallest and largest sizes for each optimizer (1s time limit)
+    # 3. Warmup both smallest and largest sizes for each optimizer (1s time limit), at their cases' recommendations
     warmed_signatures = Set{Any}()
-    warmup_problem_optimizers!(prob, sizes; target_model_name=winning_model_name, warmed_signatures=warmed_signatures)
+    warmup_problem_optimizers!(prob, sizes; target_model_name=winning_model_name, warmed_signatures=warmed_signatures, recommendations)
 
     # 4. Benchmark optimizers across all sizes on the standardized model, streaming EVERY optimizer performance immediately to file!
     size_results = SingleSizeBenchmarkResult[]
@@ -434,6 +506,7 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         optimizer_results = run_optimizer_benchmarks(prob.compatible_optimizers, target_model; all_models=models, samples=samples,
             warmed_signatures=warmed_signatures, evaluator=point_evaluator(get_standard_optimizer_model(models)),
             reference=prob.reference_cost(sz), reference_solution=prob.reference_solution(sz), timed_out_at,
+            recommendation=get(recommendations, sz, nothing), recommendation_error=get(recommendation_errors, sz, ""),
             on_result = (opt_name, r) -> append_optimizer_evaluation(data_file, sz, opt_name, r)
         )
         for (name, r) in optimizer_results

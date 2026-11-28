@@ -12,7 +12,8 @@ function rows_with_own_results(prob, sz)
         haskey(kwargs, :solution) && (own[o.name] = r)   # the first run; the warm-up passes no solution
         return r
     end, o.model_name)
-    rows = run_optimizer_benchmarks(capture.(prob.compatible_optimizers), std; all_models=models, samples=1)
+    rows = run_optimizer_benchmarks(capture.(prob.compatible_optimizers), std; all_models=models, samples=1,
+        recommendation=case_rec(prob, models))
     return rows, own, SmoothOptimizerBenchmark.point_evaluator(std), models
 end
 

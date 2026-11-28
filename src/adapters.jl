@@ -580,7 +580,7 @@ function soo_result(t_total, timed, res)
 end
 
 """
-    optimize_soo(model; method=:dogleg, linsolver=:auto, formulation=:hessian, reduction=:auto, storage=:auto, numthreads=benchmark_numthreads(), min_work=nothing, min_work_cost=nothing, max_dense_bytes=nothing, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
+    optimize_soo(model; method=:dogleg, linsolver=:auto, formulation=:hessian, reduction=:auto, storage=:auto, numthreads=benchmark_numthreads(), precision=Float64, min_work=nothing, min_work_cost=nothing, max_dense_bytes=nothing, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `SecondOrderOptimization.jl`, from a cold start: on an `NLLSModel.Model`, NLLSModel's set-up
 (`optimvars`, the linear system) is inside the timed region, as it is for every solver. `method` is the iterator
@@ -588,8 +588,10 @@ Optimizes a model using `SecondOrderOptimization.jl`, from a cold start: on an `
 solver; both go to `OptimizationOptions` with the stopping criteria (`gtol`, `xtol` as `dstep`, `ftol` as `reldcost`)
 and every other keyword.
 
-On an `NLLSModel.Model`, `formulation`, `reduction`, `storage`, `numthreads`, `min_work`, `min_work_cost` and
-`max_dense_bytes` are forwarded to NLLSModel's `optimize!(model, options; ...)` (`nothing`: NLLSModel's default).
+On an `NLLSModel.Model`, `formulation`, `reduction`, `storage`, `numthreads`, `precision`, `min_work`, `min_work_cost`
+and `max_dense_bytes` are forwarded to NLLSModel's `optimize!(model, options; ...)` (`nothing`: NLLSModel's default); on
+any other model a `precision` other than `Float64` is an `ArgumentError`. `recommendation` is accepted, as by every
+adapter, and not read: the row's settings are its keywords (`soo_optimizer` passes the recommendation's).
 `min_work` and `min_work_cost` are per-thread floors, each in its own work estimate: an evaluation is split over
 `clamp(work ÷ floor, 1, numthreads)` threads (see NLLSModel's `optimvars`). With `formulation = :jacobian`, a model or
 size the Jacobian path does not support (`storage = :dense` with a Jacobian above `max_dense_bytes`, unsupported costs)
@@ -599,8 +601,9 @@ the model is wrapped in a `HessianObjective` (or, with `formulation = :jacobian`
 copied into it after the timed run.
 """
 function optimize_soo(target; method=:dogleg, linsolver=:auto, formulation=:hessian, reduction=:auto, storage=:auto, numthreads=benchmark_numthreads(),
-                      min_work=nothing, min_work_cost=nothing, max_dense_bytes=nothing, solution=nothing, gtol=DEFAULT_GTOL,
-                      xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+                      precision::Type=Float64, min_work=nothing, min_work_cost=nothing, max_dense_bytes=nothing, solution=nothing, gtol=DEFAULT_GTOL,
+                      xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing,
+                      recommendation=nothing, kwargs...)
     actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
     opt = OptimizationOptions(iterator=soo_iterator(method), linsolver=linsolver, gtol=gtol, dstep=xtol, reldcost=ftol,
                               maxiters=maxiters, maxtime=actual_maxtime; kwargs...)
@@ -611,6 +614,8 @@ function optimize_soo(target; method=:dogleg, linsolver=:auto, formulation=:hess
         error("Unsupported model type for optimize_soo: $(typeof(m))")
     end
     formulation in (:hessian, :jacobian) || throw(ArgumentError("Unknown formulation $(repr(formulation)); expected :hessian or :jacobian"))
+    m isa NLLSModel.Model || precision === Float64 || throw(ArgumentError("precision = $precision needs an NLLSModel model; " *
+        "on a $(nameof(typeof(m))) the linear system is Float64 only"))
     if formulation === :jacobian && m isa AbstractNLPModel
         return skipped_result("formulation = :jacobian needs residuals and a Jacobian; this model is an NLPModel")
     end
@@ -619,7 +624,7 @@ function optimize_soo(target; method=:dogleg, linsolver=:auto, formulation=:hess
     end
     # NLLSModel's own defaults apply to the thresholds not given here
     model_kwargs = m isa NLLSModel.Model ?
-        (; formulation, reduction, storage, numthreads=static(numthreads),
+        (; formulation, reduction, storage, numthreads=static(numthreads), precision,
            (min_work === nothing ? (;) : (; min_work))...,
            (min_work_cost === nothing ? (;) : (; min_work_cost))...,
            (max_dense_bytes === nothing ? (;) : (; max_dense_bytes))...) :
@@ -651,14 +656,14 @@ Every adapter takes `solution`: if it is a `Vector{Float64}`, the point the solv
 timed run, in the layout of the model it ran on (IT1); the harness evaluates the cost there. On the time limit this
 adapter hands back the last point at which the Jacobian was evaluated.
 """
-function optimize_least_squares(target; method=:dogleg, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+function optimize_least_squares(target; recommendation=nothing, method=:dogleg, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
     lso_method = (method === :lm || method === :levenbergmarquardt) ? LeastSquaresOptim.LevenbergMarquardt() : LeastSquaresOptim.Dogleg()
 
     if m isa NLLSModel.Model
         cb = NLLSModel.nls_callbacks(m; numthreads=benchmark_numthreads())
         lsp = LeastSquaresProblem(x=copy(cb.x0), y=cb.r0, f! = cb.res!, g! = cb.jac!, J=copy(cb.J0))
-        return optimize_least_squares(lsp; method=method, solution=solution, gtol=gtol, xtol=xtol, ftol=ftol, maxiters=maxiters, maxtime=maxtime, time_limit=time_limit, kwargs...)
+        return optimize_least_squares(lsp; recommendation, method=method, solution=solution, gtol=gtol, xtol=xtol, ftol=ftol, maxiters=maxiters, maxtime=maxtime, time_limit=time_limit, kwargs...)
     end
 
     if !(m isa LeastSquaresProblem)
@@ -734,7 +739,7 @@ end
 Optimizes a model using `Optim.jl`.
 Supported methods: `:newton_trust_region`, `:newton`.
 """
-function optimize_optim(target; method=:newton_trust_region, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+function optimize_optim(target; recommendation=nothing, method=:newton_trust_region, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
     optim_method = method === :newton ? Optim.Newton(linesearch=Optim.LineSearches.BackTracking()) : Optim.NewtonTrustRegion()
     actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
@@ -1022,7 +1027,7 @@ end
 Optimizes a model using `JSOSolvers.jl`.
 Supported solvers: `:trunk`, `:tron`.
 """
-function optimize_jsosolvers(target; solver=:trunk, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+function optimize_jsosolvers(target; recommendation=nothing, solver=:trunk, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
     nlp = try
         as_nlsmodel(m)
@@ -1064,7 +1069,7 @@ with the test off it stops on its optimality test after 3 iterations at the solu
 Ipopt's tiny-step stop (`:small_step`) counts as converged for the adapter, as SecondOrderOptimization's step stop does; the
 harness's cost test still decides `ok`.
 """
-function optimize_ipopt(target; solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, print_level=0, time_limit=nothing, kwargs...)
+function optimize_ipopt(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, print_level=0, time_limit=nothing, kwargs...)
     nlp = as_nlpmodel(target)
     NLPModels.reset!(nlp)
     start_c = NLPModels.obj(nlp, nlp.meta.x0)
@@ -1114,7 +1119,7 @@ NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, y::AbstractVe
 Optimizes a model using `MadNLP.jl`, with `blas_num_threads` the BLAS count in force (MadNLP's default, 1, would set BLAS
 to one thread for the rest of the process).
 """
-function optimize_madnlp(target; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+function optimize_madnlp(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     nlp = as_nlpmodel(target)
     if nlp isa NLPModelsJuMP.MathOptNLSModel && nlp.meta.ncon == 0
         nlp = UnconstrainedHessView(nlp)
@@ -1148,7 +1153,7 @@ the residual or of the step, both measured against that same `abstol`; it has no
 and does not use `reltol`. So NonlinearSolve runs with its own residual test at its defaults (decision 21), and the
 adapter takes none of the benchmark's `gtol`, `xtol` and `ftol`. Other keywords go to `solve`.
 """
-function optimize_nonlinearsolve(target; method=:lm, solution=nothing, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
+function optimize_nonlinearsolve(target; recommendation=nothing, method=:lm, solution=nothing, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
 
     if m isa NLLSModel.Model
@@ -1234,7 +1239,7 @@ end
 
 Optimizes a model using `CaNNOLeS.jl`.
 """
-function optimize_cannoles(target; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, linsolve=:ldlfactorizations, time_limit=nothing, kwargs...)
+function optimize_cannoles(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, linsolve=:ldlfactorizations, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
     nls = as_nlsmodel(m)
     NLPModels.reset!(nls)
@@ -1255,24 +1260,30 @@ end
 # -----------------------------------------------------------------------------
 
 """
-    soo_optimizer(config) -> OptimizerDefinition
+    soo_optimizer() -> OptimizerDefinition
 
-The problem's one SecondOrderOptimization row (IND4), named "SecondOrderOptimization": `optimize_soo` with exactly the
-five choices of `config`, a NamedTuple `(; iterator, linsolver, formulation, reduction, storage)`, hard-coded per problem
-from NLLSModel's `recommendoptimizer` at the problem's largest size.
+The problem's one SecondOrderOptimization row, named "SecondOrderOptimization": `optimize_soo` with exactly the six
+settings of the case's recommendation (`CaseRecommendation`, the keyword `recommendation` the harness passes: iterator,
+linear solver, formulation, reduction, storage and precision). No configuration is fixed in the benchmark (D1); without
+a recommendation the row throws an `ArgumentError`.
 """
-function soo_optimizer(config::NamedTuple{(:iterator, :linsolver, :formulation, :reduction, :storage)})
-    return OptimizerDefinition("SecondOrderOptimization", (m; kwargs...) -> optimize_soo(m; method=config.iterator,
-        linsolver=config.linsolver, formulation=config.formulation, reduction=config.reduction, storage=config.storage, kwargs...))
+function soo_optimizer()
+    return OptimizerDefinition("SecondOrderOptimization", (m; recommendation=nothing, kwargs...) -> begin
+        recommendation isa CaseRecommendation || throw(ArgumentError("The SecondOrderOptimization row runs the case's " *
+            "recommendation (the keyword recommendation, a CaseRecommendation); it was given $(repr(recommendation))"))
+        r = recommendation
+        return optimize_soo(m; method=r.iterator, linsolver=r.linsolver, formulation=r.formulation, reduction=r.reduction,
+            storage=r.storage, precision=r.precision, kwargs...)
+    end)
 end
 
 """
-    get_standard_optimizers(soo_config) -> Vector{OptimizerDefinition}
+    get_standard_optimizers() -> Vector{OptimizerDefinition}
 
-The standard rows: the problem's SecondOrderOptimization row ([`soo_optimizer`](@ref) of `soo_config`) and one or two
-rows of each other package, configured with the benchmark's common stopping criteria, in alphabetical order (IND8).
+The standard rows: the problem's SecondOrderOptimization row ([`soo_optimizer`](@ref)) and one or two rows of each other
+package, configured with the benchmark's common stopping criteria, in alphabetical order (IND8).
 """
-function get_standard_optimizers(soo_config::NamedTuple)
+function get_standard_optimizers()
     return OptimizerDefinition[
         OptimizerDefinition("CaNNOLeS", (m; kwargs...) -> optimize_cannoles(m; kwargs...)),
         OptimizerDefinition("Ipopt", (m; kwargs...) -> optimize_ipopt(m; kwargs...)),
@@ -1285,6 +1296,6 @@ function get_standard_optimizers(soo_config::NamedTuple)
         OptimizerDefinition("NonlinearSolve (TrustRegion)", (m; kwargs...) -> optimize_nonlinearsolve(m; method=:trust_region, kwargs...)),
         OptimizerDefinition("Optim (Newton)", (m; kwargs...) -> optimize_optim(m; method=:newton, kwargs...)),
         OptimizerDefinition("Optim (NewtonTrustRegion)", (m; kwargs...) -> optimize_optim(m; method=:newton_trust_region, kwargs...)),
-        soo_optimizer(soo_config)
+        soo_optimizer()
     ]
 end

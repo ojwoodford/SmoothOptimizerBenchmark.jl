@@ -96,12 +96,6 @@ function build_jump_sparse_conditioning(κ::Real, n::Int=SPARSE_CONDITIONING_N)
     return MathOptNLSModel(model, [F_left; F_right; F_mid])
 end
 
-# The SecondOrderOptimization row's configuration (IND4): NLLSModel's recommendoptimizer at the last value of the sweep,
-# κ = 1e8, and the same at every κ (decision 17), with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_illconditioned, RS_jacobian, L_jacobian, I_lm. At κ = 10 it would be the Hessian path
-# (F_wellconditioned, linsolver = :ldl)
-const SPARSE_CONDITIONING_SOO = (; iterator = :levenbergmarquardt, linsolver = :qr, formulation = :jacobian, reduction = :none, storage = :sparse)
-
 function create_sparse_conditioning_problem()
     ProblemDefinition(
         "Sparse Conditioning Sweep",
@@ -153,7 +147,7 @@ function create_sparse_conditioning_problem()
 
             return ModelDefinition[m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        get_standard_optimizers(SPARSE_CONDITIONING_SOO),
+        get_standard_optimizers(),
         "Condition Number κ",
         # Zero-residual: the data are computed from the stated solution
         _ -> 0.0;

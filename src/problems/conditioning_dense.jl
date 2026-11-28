@@ -89,12 +89,6 @@ function build_jump_dense_conditioning(A::Matrix{Float64}, b::Vector{Float64}, x
     return MathOptNLSModel(model, F)
 end
 
-# The SecondOrderOptimization row's configuration (IND4): NLLSModel's recommendoptimizer at the last value of the sweep,
-# κ = 1e12, and the same at every κ (decision 17), with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_illconditioned, RS_jacobian, L_jacobian, I_lm. At κ = 1 it would be the normal equations of the
-# Jacobian (F_normalequations, linsolver = :cholesky)
-const DENSE_CONDITIONING_SOO = (; iterator = :levenbergmarquardt, linsolver = :qr, formulation = :jacobian, reduction = :none, storage = :dense)
-
 function create_dense_conditioning_problem()
     ProblemDefinition(
         "Dense Conditioning Sweep",
@@ -153,7 +147,7 @@ function create_dense_conditioning_problem()
 
             return [m_jump, m_nlls, m_sa]   # alphabetical (IND8)
         end,
-        get_standard_optimizers(DENSE_CONDITIONING_SOO),
+        get_standard_optimizers(),
         "Condition Number κ",
         # Zero-residual: the data are computed from the stated solution
         _ -> 0.0;

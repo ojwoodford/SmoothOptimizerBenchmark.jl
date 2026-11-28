@@ -6,7 +6,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
 @testset "Alphabetical order of models and optimizers (IND8)" begin
     SB = SmoothOptimizerBenchmark
     sorted(names) = issorted(names; by=lowercase)
-    @test sorted([o.name for o in get_standard_optimizers(SB.CURVE_FITTING_SOO)])
+    @test sorted([o.name for o in get_standard_optimizers()])
     for p in problems
         @test sorted([o.name for o in p.compatible_optimizers])
         @test sorted([m.name for m in p.generate_models(first(p.default_sizes))])

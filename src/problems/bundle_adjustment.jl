@@ -251,12 +251,6 @@ function _make_bam_model_definition(bam_model::BundleAdjustmentModel)
     )
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by CN9 for the ring of cameras): NLLSModel's
-# recommendoptimizer at the largest size, 256 cameras, with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_rankdeficient (the gauge), RS_hessian, L_schur, I_lm. No model keywords were passed: the
-# recommender decided
-const BUNDLE_ADJUSTMENT_SOO = (; iterator = :levenbergmarquardt, linsolver = :cholesky, formulation = :hessian, reduction = :eliminate, storage = :sparse)
-
 function create_bundle_adjustment_problem()
     ProblemDefinition(
         "Sparse Bundle Adjustment",
@@ -279,7 +273,7 @@ function create_bundle_adjustment_problem()
             OptimizerDefinition("JSOSolvers (tron)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:tron, kwargs...)),
             OptimizerDefinition("JSOSolvers (trunk)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:trunk, kwargs...)),
             OptimizerDefinition("MadNLP", (m; kwargs...) -> optimize_madnlp(m; kwargs...)),
-            soo_optimizer(BUNDLE_ADJUSTMENT_SOO)
+            soo_optimizer()
         ],
         "Cameras Ncam",
         # The synthetic problems' observations are generated without noise: zero residuals at the true scene (IT4). A BAL

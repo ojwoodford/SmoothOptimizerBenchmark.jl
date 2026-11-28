@@ -127,18 +127,59 @@ pinned_models(name) = Dict(k => sort(v) for (k, v) in PAIRED_MODELS[name])
     for p in problems
         @test paired_models(p, first(p.default_sizes)) == pinned_models(p.name)
     end
-    # IND4: one SecondOrderOptimization row per problem, named for the package alone, from the problem's hard-coded
-    # configuration: the five choices NLLSModel's recommender made at the problem's largest size
+    # D1: one SecondOrderOptimization row per problem, named for the package alone, which runs the case's recommendation
     for p in problems
         soo = filter(o -> SB.row_package(o.name) == "SecondOrderOptimization", p.compatible_optimizers)
         @test [o.name for o in soo] == ["SecondOrderOptimization"]
     end
-    configs = [SB.AFFINE_ALIGNMENT_SOO, SB.BUNDLE_ADJUSTMENT_SOO, SB.CURVE_FITTING_SOO, SB.DENSE_CONDITIONING_SOO, SB.MULTILATERATION_SOO, SB.ODE_BVP_SOO,
-               SB.POLYNOMIAL_FITTING_SOO, SB.POSE_CHAIN_SOO, SB.ROBUST_CURVE_FITTING_SOO, SB.ROBUST_PROCRUSTES_SOO,
-               SB.ROSENBROCK_DENSE_SOO, SB.ROSENBROCK_SPARSE_SOO, SB.SPARSE_CONDITIONING_SOO]
-    @test all(c -> keys(c) == (:iterator, :linsolver, :formulation, :reduction, :storage), configs)
-    @test SB.soo_optimizer(SB.POSE_CHAIN_SOO).name == "SecondOrderOptimization"
-    @test_throws MethodError SB.soo_optimizer((; iterator = :dogleg))
+    soo = SB.soo_optimizer()
+    @test soo.name == "SecondOrderOptimization" && soo.model_name === nothing
+    cf = create_curve_fitting_problem()
+    cfm = cf.generate_models(64)
+    paired = SB.resolve_optimizer_model(SB.recommended_row(cf.compatible_optimizers), cfm)
+    @test paired.model isa SB.NLLSModel.Model
+    # Without a recommendation the row cannot run
+    @test_throws ArgumentError soo.optimize(paired)
+    # The case's recommendation is what recommendoptimizer returns on a copy of the paired model, with its own time
+    rec, why = SB.case_recommendation(cf.compatible_optimizers, cfm)
+    @test why == "" && rec isa SB.CaseRecommendation
+    @test rec.seconds > 0 && rec.precision === Float64 && length(rec.rules) == 5
+    nr = SB.NLLSModel.recommendoptimizer(deepcopy(paired.model); numthreads=SB.benchmark_numthreads())
+    @test SB.recommendation_settings(rec) == (nr.formulation, nr.reduction, nr.storage, nr.linsolver, nr.iterator, Float64)
+    @test rec.rules == collect(values(nr.rules))
+    @test SB.recommendation_settings(nothing) === nothing
+    # The row runs exactly the settings it is given
+    hand = SB.CaseRecommendation(:hessian, :none, :dense, :cholesky, :levenbergmarquardt, Float64, Symbol[], 0.0)
+    r1 = soo.optimize(paired; recommendation=hand)
+    paired.reset!()
+    r2 = optimize_soo(paired; method=:levenbergmarquardt, linsolver=:cholesky, formulation=:hessian, reduction=:none, storage=:dense)
+    @test r1.status === r2.status === :ok && r1.iterations == r2.iterations && r1.final_cost == r2.final_cost
+    # ... its precision too: Float32 reaches NLLSModel, which has no Float32 QR of a sparse Jacobian; on a model that is not
+    # NLLSModel's, Float32 is rejected up front
+    sr = create_rosenbrock_sparse_problem()
+    srm = sr.generate_models(first(sr.default_sizes))
+    sr_paired = SB.resolve_optimizer_model(SB.recommended_row(sr.compatible_optimizers), srm)
+    sparse32 = SB.CaseRecommendation(:jacobian, :none, :sparse, :qr, :levenbergmarquardt, Float32, Symbol[], 0.0)
+    @test_throws ArgumentError soo.optimize(sr_paired; recommendation=sparse32)
+    m_sa = only(filter(m -> m.name == "Standalone", cfm))
+    err = try optimize_soo(m_sa; precision=Float32) catch e e end
+    @test err isa ArgumentError && occursin("needs an NLLSModel model", err.msg)
+    # No recommendation: no SecondOrderOptimization row, a model that is not NLLSModel's or is not built, or a recommender
+    # that throws; then the harness makes the row an :error with the reason, and the other rows still run
+    @test SB.case_recommendation(OptimizerDefinition[], cfm) == (nothing, "this problem has no SecondOrderOptimization row")
+    on_sa = OptimizerDefinition("SecondOrderOptimization", soo.optimize, "Standalone")
+    @test occursin("is not an NLLSModel model", last(SB.case_recommendation([on_sa], cfm)))
+    unbuilt = [SB.unbuilt_model("NLLSModel", "too large for the test")]
+    @test occursin("not built at this size: too large for the test", last(SB.case_recommendation([soo], unbuilt)))
+    empty_model = SB.ModelDefinition("NLLSModel", SB.NLLSModel.Model(Vector{Float64}, SB.PolyFitResidual), () -> 0.0, () -> 0.0, () -> nothing)
+    @test occursin("recommendoptimizer threw: ArgumentError", last(SB.case_recommendation([soo], [empty_model])))
+    target = get_standard_optimizer_model(cfm)
+    ipopt = only(filter(o -> o.name == "Ipopt", cf.compatible_optimizers))
+    res = run_optimizer_benchmarks([ipopt, soo], target; all_models=cfm, samples=1, recommendation_error="the reason")
+    @test res["SecondOrderOptimization"].status === :error && res["SecondOrderOptimization"].message == "no recommendation: the reason"
+    @test res["Ipopt"].status === :ok
+    res = run_optimizer_benchmarks([soo], target; all_models=cfm, samples=1, recommendation=rec)
+    @test res["SecondOrderOptimization"].status === :ok
 
     # The JuMP model is built at every size (decision 18: no build was near its limits, IND3), so the map is the same at
     # the largest size: sparse Rosenbrock's, the largest JuMP model

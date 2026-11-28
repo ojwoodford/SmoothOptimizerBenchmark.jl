@@ -10,7 +10,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         models = prob.generate_models(n)
         m_nlls = only(filter(m -> m.name == "NLLSModel (Static)", models))
         m_sa = only(filter(m -> m.name == "Standalone (fudged)", models))
-        r_lm = only(filter(o -> o.name == "SecondOrderOptimization", prob.compatible_optimizers)).optimize(m_nlls)
+        r_lm = only(filter(o -> o.name == "SecondOrderOptimization", prob.compatible_optimizers)).optimize(m_nlls; recommendation=case_rec(prob, models))
         @test r_lm.status === :ok
         # Step 20: every row on the fudged model, pinned to what step 13 measured: :ok at the native LM cost, or the
         # measured failure (a stop without convergence, at the same minimum)

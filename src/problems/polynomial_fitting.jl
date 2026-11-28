@@ -162,11 +162,6 @@ function polyfit_optimizer(name::String, run)
     end)
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by CN10 for the sweep in n): NLLSModel's
-# recommendoptimizer at the largest size, n = 64, with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_illconditioned, RS_jacobian, L_jacobian, I_lm: the Jacobian path, QR of J
-const POLYNOMIAL_FITTING_SOO = (; iterator = :levenbergmarquardt, linsolver = :qr, formulation = :jacobian, reduction = :none, storage = :dense)
-
 function create_polynomial_fitting_problem()
     ProblemDefinition(
         "Ill-Conditioned Polynomial Fitting",
@@ -226,7 +221,7 @@ function create_polynomial_fitting_problem()
             return [m_jump, m_nlls, m_standalone]   # alphabetical (IND8)
         end,
         # The standard rows (decision 16, IND3d), each wrapped to record its excess cost
-        OptimizerDefinition[polyfit_optimizer(o.name, o.optimize) for o in get_standard_optimizers(POLYNOMIAL_FITTING_SOO)],
+        OptimizerDefinition[polyfit_optimizer(o.name, o.optimize) for o in get_standard_optimizers()],
         "Coefficients n",
         # The least-squares minimum in extended precision (IT4)
         n -> Float64(polyfit_reference(n).minimum);

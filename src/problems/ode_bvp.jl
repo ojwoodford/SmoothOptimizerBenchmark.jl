@@ -85,12 +85,6 @@ function build_sparse_ode_bvp_jso(n::Int, lambda::Float64=bratu_lambda_default)
     return MathOptNLSModel(model, exprs)
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by CN4 for the fixed spacing): NLLSModel's
-# recommendoptimizer at the largest size, N = 32768, with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_wellconditioned, RS_hessian, L_sparse, I_lm (a solve, 1.0 ms, costs less than a linearization,
-# 1.5 ms)
-const ODE_BVP_SOO = (; iterator = :levenbergmarquardt, linsolver = :ldl, formulation = :hessian, reduction = :none, storage = :sparse)
-
 function create_ode_bvp_problem()
     ProblemDefinition(
         "1D ODE Boundary Value Problem",
@@ -142,7 +136,7 @@ function create_ode_bvp_problem()
 
             return ModelDefinition[m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        get_standard_optimizers(ODE_BVP_SOO),
+        get_standard_optimizers(),
         "Grid Points N",
         # The discretized equations have an exact solution: zero residuals (IT4)
         _ -> 0.0;

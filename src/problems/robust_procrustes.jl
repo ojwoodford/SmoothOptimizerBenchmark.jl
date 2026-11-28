@@ -321,12 +321,6 @@ function get_procrustes_manopt_components(model_def)
     return M, procrustes_manopt_blocks(fs, Js, d), A, B, Matrix{Float64}(I, d, d)
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by K1 of jacobian-normal-equations.md): NLLSModel's
-# recommendoptimizer at the largest size, d = 32, on NLLSModel (Specialized), with numthreads = 1, evaluated 2026-11-19 at NLLSModel 61a7bcd
-# (Julia 1.13.3); rules F_normalequations, RS_jacobian_dense, L_jacobian_normal, I_lm: the Jacobian path, with the
-# normal equations formed from the dense Jacobian
-const ROBUST_PROCRUSTES_SOO = (; iterator = :levenbergmarquardt, linsolver = :cholesky, formulation = :jacobian, reduction = :none, storage = :dense)
-
 function create_robust_procrustes_problem()
     ProblemDefinition(
         "Robust Procrustes on SO(d)",
@@ -451,7 +445,7 @@ function create_robust_procrustes_problem()
                 return OptimizerResult(Float64(t_total), alloc_cnt, timed.bytes, Manopt.get_count(inner, :Iterations), start_c, final_c, converged;
                     timed_out, message=join(string.(nameof.(typeof.(active))), ", "))
             end),
-            soo_optimizer(ROBUST_PROCRUSTES_SOO)
+            soo_optimizer()
         ],
         "Matrix Dimension d";
         # Derivatives (DM1): a cost has d(d − 1)/2 inputs, more than 8 from d = 5

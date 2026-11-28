@@ -32,12 +32,11 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     ref = SB.polyfit_reference(sz)
     models = prob.generate_models(sz)
     target = get_standard_optimizer_model(models)
-    res = run_optimizer_benchmarks(prob.compatible_optimizers, target; all_models=models, samples=1)
-    # The one SecondOrderOptimization row is NLLSModel's recommendation, which is the Jacobian path (CN10; before, the
-    # normal equations, which the comparison below now runs by hand)
+    rec = case_rec(prob, models)
+    res = run_optimizer_benchmarks(prob.compatible_optimizers, target; all_models=models, samples=1, recommendation=rec)
+    # The one SecondOrderOptimization row runs NLLSModel's recommendation for the case (D1)
     r_soo = res["SecondOrderOptimization"]
-    @test SB.POLYNOMIAL_FITTING_SOO.formulation === :jacobian
-    @test SB.POLYNOMIAL_FITTING_SOO.linsolver === :qr
+    @test rec isa SB.CaseRecommendation
     m_nlls = only(filter(m -> m.name == "NLLSModel", models))
     @test m_nlls.model.variables[1] isa Vector{Float64}
     m_nlls.reset!()

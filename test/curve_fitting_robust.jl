@@ -44,7 +44,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         "LeastSquaresOptim (LM, fudged)", "MadNLP", "NonlinearSolve (LM, fudged)", "NonlinearSolve (TrustRegion, fudged)", "Optim (Newton)",
         "Optim (NewtonTrustRegion)", "SecondOrderOptimization"]
     @test SB.fudged_name("CaNNOLeS") == "CaNNOLeS (fudged)" && SB.fudged_name("NonlinearSolve (LM)") == "NonlinearSolve (LM, fudged)"
-    standard = Dict(o.name => o for o in get_standard_optimizers(SB.ROBUST_CURVE_FITTING_SOO))
+    standard = Dict(o.name => o for o in get_standard_optimizers())
 
     for n in (64, 1024)
         models = prob.generate_models(n)
@@ -66,11 +66,11 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
                 @test SB.optimizer_style(o.name) == SB.optimizer_style(orig)
             end
         end
-        # Step 19: the native row converges near (2, 1.5, 0.5); the native LM iterator on the Jacobian path, called
-        # directly, reaches the same cost (IND4c: the Dogleg and LM tall rows are gone)
+        # Step 19: the native row (the case's recommendation) converges near (2, 1.5, 0.5); the LM iterator on the
+        # Jacobian path, called directly, reaches the same cost (IND4c: the Dogleg and LM tall rows are gone)
         row(name) = only(filter(o -> o.name == name, prob.compatible_optimizers))
         x_native = Float64[]
-        r_lm = row("SecondOrderOptimization").optimize(m_nlls; solution=x_native)
+        r_lm = row("SecondOrderOptimization").optimize(m_nlls; solution=x_native, recommendation=case_rec(prob, models))
         r_tall = optimize_soo(m_nlls; method=:lm, formulation=:jacobian)
         @test r_lm.status === :ok && r_tall.status === :ok
         @test r_tall.final_cost ≈ r_lm.final_cost rtol=1e-8

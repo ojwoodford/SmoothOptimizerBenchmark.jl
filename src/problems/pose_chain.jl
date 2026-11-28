@@ -98,11 +98,6 @@ function build_jump_pose_chain(n_poses::Int, link_offsets::Vector{SVector{3, Flo
 end
 build_jump_pose_chain(n_poses::Int) = build_jump_pose_chain(n_poses, get_chain_measurements(n_poses)..., generate_chain_start_vars(n_poses))
 
-# The SecondOrderOptimization row's configuration (IND4): NLLSModel's recommendoptimizer at the largest size, N = 10000,
-# with numthreads = 1, evaluated 2026-11-19 at NLLSModel 78a4ef5 (Julia 1.13.3) and again for CN5's self-term on
-# 2026-11-20 at NLLSModel d2e4374, the same; rules F_wellconditioned, RS_hessian, L_sparse, I_dogleg
-const POSE_CHAIN_SOO = (; iterator = :dogleg, linsolver = :ldl, formulation = :hessian, reduction = :none, storage = :sparse)
-
 function create_pose_chain_problem()
     ProblemDefinition(
         "Nonlinear 3D Pose Chain",
@@ -157,7 +152,7 @@ function create_pose_chain_problem()
             return [m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
         # The standard rows but Optim (NewtonTrustRegion), which needs a dense Hessian (a feature limit)
-        filter(o -> o.name != "Optim (NewtonTrustRegion)", get_standard_optimizers(POSE_CHAIN_SOO)),
+        filter(o -> o.name != "Optim (NewtonTrustRegion)", get_standard_optimizers()),
         "Poses N";
         # Derivatives (DM1): every cost has at most 6 inputs
         derivatives = :autodiff

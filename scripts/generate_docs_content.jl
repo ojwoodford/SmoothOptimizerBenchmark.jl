@@ -194,7 +194,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 
 $(pairing_table())
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page has a table of its rows with the model each runs on. SecondOrderOptimization has one row per problem: the configuration (iterator, linear solver, formulation, reduction, storage) that NLLSModel's `recommendoptimizer` chooses at the problem's largest size (for a conditioning sweep, at its largest condition number), evaluated once and fixed in the problem's code; the page states it.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page has a table of its rows with the model each runs on. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The benchmark chooses no configuration itself.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 $(stopping_table())
@@ -239,17 +239,6 @@ $(HOLDS_FIXED)
     end
 end
 
-# The SecondOrderOptimization configuration each problem hard-codes (IND4)
-const SOO_CONFIGS = Dict(
-    "affine_alignment" => SmoothOptimizerBenchmark.AFFINE_ALIGNMENT_SOO, "bundle_adjustment" => SmoothOptimizerBenchmark.BUNDLE_ADJUSTMENT_SOO,
-    "curve_fitting" => SmoothOptimizerBenchmark.CURVE_FITTING_SOO, "curve_fitting_robust" => SmoothOptimizerBenchmark.ROBUST_CURVE_FITTING_SOO,
-    "multilateration" => SmoothOptimizerBenchmark.MULTILATERATION_SOO, "ode_bvp" => SmoothOptimizerBenchmark.ODE_BVP_SOO,
-    "polynomial_fitting" => SmoothOptimizerBenchmark.POLYNOMIAL_FITTING_SOO,
-    "conditioning_dense" => SmoothOptimizerBenchmark.DENSE_CONDITIONING_SOO,
-    "conditioning_sparse" => SmoothOptimizerBenchmark.SPARSE_CONDITIONING_SOO, "pose_chain" => SmoothOptimizerBenchmark.POSE_CHAIN_SOO,
-    "robust_procrustes" => SmoothOptimizerBenchmark.ROBUST_PROCRUSTES_SOO, "rosenbrock_dense" => SmoothOptimizerBenchmark.ROSENBROCK_DENSE_SOO,
-    "rosenbrock_sparse" => SmoothOptimizerBenchmark.ROSENBROCK_SPARSE_SOO)
-
 # Sizes at which a model is not built (decision 18), with the reason, per problem
 const UNBUILT_NOTES = Dict(
     "affine_alignment" => "The `JuMP` model is built up to ``n = $(SmoothOptimizerBenchmark.AFFINE_JUMP_MAX_N)`` and not above: its build took 16 s at ``n = 12``, 189 s at ``n = 16`` and over 300 s at ``n = 20`` (measured 2026-11-19), so at ``n = 20`` and above the rows that run on it (CaNNOLeS, Ipopt, JSOSolvers, MadNLP) are `skipped`, with that reason in the data.")
@@ -258,8 +247,8 @@ const UNBUILT_NOTES = Dict(
     rows_section(problem_name, slug) -> String
 
 The section of a problem page that says which model each row runs on (the pairing, IND1) and which stopping criteria
-its package is given (IND5), from the problem's own definition at its smallest size, and SecondOrderOptimization's
-hard-coded configuration (IND4).
+its package is given (IND5), from the problem's own definition at its smallest size, and how the SecondOrderOptimization
+row is configured (D1).
 """
 # A problem whose sweep is the condition number at one fixed size (CN11, CN12)
 is_conditioning_sweep(prob) = startswith(prob.size_metric_name, "Condition Number")
@@ -271,15 +260,9 @@ function rows_section(problem_name::AbstractString, slug::AbstractString)
         m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
         "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) |"
     end
-    c = SOO_CONFIGS[slug]
-    # A conditioning sweep's "size" is the condition number, at one fixed size (CN11, CN12)
-    where = is_conditioning_sweep(prob) ? "at the last value of its sweep" : "at its largest size"
-    every = is_conditioning_sweep(prob) ? "at every value of the sweep" : "at every size"
-    soo_line = "The `SecondOrderOptimization` row runs `iterator = $(repr(c.iterator))`, `linsolver = $(repr(c.linsolver))`, " *
-        "`formulation = $(repr(c.formulation))`, `reduction = $(repr(c.reduction))`, `storage = $(repr(c.storage))`: the " *
-        "configuration NLLSModel's `recommendoptimizer` chose for this problem $(where), " *
-        "$(prob.size_metric_name) = $(last(prob.default_sizes)), with one thread (then fixed in the " *
-        "problem's code, the same $(every))."
+    every = is_conditioning_sweep(prob) ? "condition number" : "size"
+    soo_line = "The `SecondOrderOptimization` row runs, at each $(every), exactly what NLLSModel's `recommendoptimizer` " *
+        "returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code."
     unbuilt = haskey(UNBUILT_NOTES, slug) ? "\n\n" * UNBUILT_NOTES[slug] : ""
     return """
 ## Which model each row runs on, and how it stops

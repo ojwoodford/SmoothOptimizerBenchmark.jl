@@ -53,12 +53,6 @@ function build_jso_dense(n::Int)
     return MathOptNLSModel(model, [FA; FB])
 end
 
-# The SecondOrderOptimization row's configuration (IND4, re-derived by CN6 for the new start): NLLSModel's
-# recommendoptimizer at the largest size, n = 32, with numthreads = 1, evaluated 2026-11-20 at NLLSModel d2e4374
-# (Julia 1.13.3); rules F_wellconditioned, RS_hessian, L_dense, I_dogleg (an undamped solve, about 12 μs, costs more than
-# a linearization, about 7.5 μs)
-const ROSENBROCK_DENSE_SOO = (; iterator = :dogleg, linsolver = :cholesky, formulation = :hessian, reduction = :none, storage = :dense)
-
 function create_rosenbrock_dense_problem()
     ProblemDefinition(
         "Dense Multi-dimensional Rosenbrock",
@@ -112,7 +106,7 @@ function create_rosenbrock_dense_problem()
 
             return [m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        get_standard_optimizers(ROSENBROCK_DENSE_SOO),
+        get_standard_optimizers(),
         "Dimension n",
         # The global minimum, x = 1, has zero residuals (IT4)
         _ -> 0.0;
