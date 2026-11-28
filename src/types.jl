@@ -409,6 +409,8 @@ Aggregated multi-size benchmark results across >= 10 problem sizes:
 - `recommendations`: size ⇒ the case's `CaseRecommendation` (what the SecondOrderOptimization row ran, D1); empty for a
   results file written before the section existed
 - `recommendation_errors`: size ⇒ why that case had no recommendation
+- `followed`: (size, row name) ⇒ what that row ran of the recommendation's linear solve (`follow_cell`: "yes: <option>"
+  or "no: <why>"), for every row but SecondOrderOptimization's
 """
 struct ProblemScalingBenchmarkResult
     problem::String
@@ -418,7 +420,11 @@ struct ProblemScalingBenchmarkResult
     size_results::Vector{SingleSizeBenchmarkResult}
     recommendations::Dict{Any, CaseRecommendation}
     recommendation_errors::Dict{Any, String}
+    followed::Dict{Tuple{Any, String}, String}
 end
 ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results) =
     ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, Dict{Any, CaseRecommendation}(),
         Dict{Any, String}())
+ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations, recommendation_errors) =
+    ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations,
+        recommendation_errors, Dict{Tuple{Any, String}, String}())

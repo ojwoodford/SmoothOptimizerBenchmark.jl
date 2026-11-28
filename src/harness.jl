@@ -500,8 +500,15 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
     size_results = SingleSizeBenchmarkResult[]
     # Decision 17: a row that times out at one size is recorded as timed out at every larger size, without running
     timed_out_at = Dict{String, Any}()
+    followed = Dict{Tuple{Any, String}, String}()
     for (i, sz) in enumerate(sizes)
         models = all_models[i]
+        # What each other row follows of the case's recommendation (M1), for the data file
+        for opt in prob.compatible_optimizers
+            row_package(opt.name) == RECOMMENDED_PACKAGE && continue
+            m = resolve_optimizer_model(opt, models)
+            is_built(m) && (followed[(sz, opt.name)] = follow_cell(row_package(opt.name), m, get(recommendations, sz, nothing)))
+        end
         m_results = all_model_results[i]
         target_idx = findfirst(m -> m.name == winning_model_name, models)
         target_model = target_idx !== nothing ? models[target_idx] : get_standard_optimizer_model(models)
@@ -529,6 +536,8 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         push!(size_results, s_res)
     end
 
+    append_followed(data_file, sizes, [o.name for o in prob.compatible_optimizers], followed)
+
     return ProblemScalingBenchmarkResult(
         prob.name,
         prob.category,
@@ -536,7 +545,8 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         sizes,
         size_results,
         recommendations,
-        recommendation_errors
+        recommendation_errors,
+        followed
     )
 end
 

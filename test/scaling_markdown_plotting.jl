@@ -64,6 +64,12 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         @test l.rules == r.rules && l.seconds ≈ r.seconds && r.seconds > 0
         @test scaling_res.size_results[findfirst(==(sz), test_sizes)].optimizer_results["SecondOrderOptimization"].status === :ok
     end
+    # M1: what each other row followed is recorded per size, and read back; SecondOrderOptimization's row is not listed
+    @test occursin("\n## Linear Solve Followed\n", md_text)
+    @test !isempty(scaling_res.followed) && loaded.followed == scaling_res.followed
+    @test all(k -> k[2] != "SecondOrderOptimization", keys(loaded.followed))
+    @test all(v -> startswith(v, "yes: ") || startswith(v, "no: "), values(loaded.followed))
+    @test loaded.followed[(4, "Ipopt")] == "no: no counterpart: " * SmoothOptimizerBenchmark.NO_COUNTERPART["Ipopt"]
     # A case without a recommendation is written with its reason, and read back as one; Float32 reads back
     rec_md = joinpath(tmp_data_dir, "recs", "r.md")
     mkpath(dirname(rec_md))
@@ -84,6 +90,7 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     @test !occursin("Recommendations", read(no_rec_md, String))
     loaded_no_rec = load_problem_markdown(no_rec_md)
     @test isempty(loaded_no_rec.recommendations) && isempty(loaded_no_rec.recommendation_errors)
+    @test loaded_no_rec.followed == loaded.followed
     @test loaded_no_rec.sizes == loaded.sizes
     @test keys(loaded_no_rec.size_results[1].optimizer_results) == keys(loaded.size_results[1].optimizer_results)
     # DM12: the header records the problem's derivative mode, after the target model; a file without the line still loads

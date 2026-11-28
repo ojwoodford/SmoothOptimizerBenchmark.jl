@@ -650,7 +650,9 @@ soo_iterator(method) = method === :lm ? :levenbergmarquardt :
     optimize_least_squares(model; method=:dogleg, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `LeastSquaresOptim.jl`.
-Supported methods: `:dogleg`, `:lm` / `:levenbergmarquardt`.
+Supported methods: `:dogleg`, `:lm` / `:levenbergmarquardt`. With a `recommendation` (the case's `CaseRecommendation`), its
+linear solve where LeastSquaresOptim offers it (`followed_option`: `QR()` or `Cholesky()` on a dense Jacobian), else
+LeastSquaresOptim's default.
 
 Every adapter takes `solution`: if it is a `Vector{Float64}`, the point the solver stopped at is copied into it, after the
 timed run, in the layout of the model it ran on (IT1); the harness evaluates the cost there. On the time limit this
@@ -658,7 +660,6 @@ adapter hands back the last point at which the Jacobian was evaluated.
 """
 function optimize_least_squares(target; recommendation=nothing, method=:dogleg, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
-    lso_method = (method === :lm || method === :levenbergmarquardt) ? LeastSquaresOptim.LevenbergMarquardt() : LeastSquaresOptim.Dogleg()
 
     if m isa NLLSModel.Model
         cb = NLLSModel.nls_callbacks(m; numthreads=benchmark_numthreads())
@@ -671,6 +672,13 @@ function optimize_least_squares(target; recommendation=nothing, method=:dogleg, 
     end
 
     lsp = deepcopy(m)
+    # The recommendation's linear solve where LeastSquaresOptim offers it (M1), else its default
+    followed = followed_option("LeastSquaresOptim", lsp, recommendation)
+    lso_method = if method === :lm || method === :levenbergmarquardt
+        followed === nothing ? LeastSquaresOptim.LevenbergMarquardt() : LeastSquaresOptim.LevenbergMarquardt(followed.value)
+    else
+        followed === nothing ? LeastSquaresOptim.Dogleg() : LeastSquaresOptim.Dogleg(followed.value)
+    end
 
     r0 = zeros(Float64, length(lsp.y))
     lsp.f!(r0, lsp.x)
@@ -1117,7 +1125,9 @@ NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, y::AbstractVe
     optimize_madnlp(model; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `MadNLP.jl`, with `blas_num_threads` the BLAS count in force (MadNLP's default, 1, would set BLAS
-to one thread for the rest of the process).
+to one thread for the rest of the process). With a `recommendation`, its linear solve where MadNLP offers it
+(`followed_option`: LAPACK's Cholesky or Bunch-Kaufman for a dense system, CHOLMOD's Cholesky for a sparse one), else
+MadNLP's default.
 """
 function optimize_madnlp(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     nlp = as_nlpmodel(target)
@@ -1131,8 +1141,10 @@ function optimize_madnlp(target; recommendation=nothing, solution=nothing, gtol=
     t_start = time_ns()
     # blas_num_threads: MadNLP sets BLAS to this count when its solver is created, and leaves it set (default 1); it is
     # given the count in force, so that it does not constrain BLAS in the multi-threaded table (IND7)
+    # The recommendation's linear solve where MadNLP offers it (M1), else its default
+    followed = followed_option("MadNLP", target, recommendation)
     timed = @timed MadNLP.madnlp(nlp; tol=gtol, acceptable_tol=gtol, max_iter=maxiters, max_wall_time=actual_maxtime, print_level=MadNLP.ERROR,
-        blas_num_threads=BLAS.get_num_threads(), kwargs...)
+        blas_num_threads=BLAS.get_num_threads(), (followed === nothing ? (;) : followed.value)..., kwargs...)
     t_total = time_ns() - t_start
     res = timed.value
     store_solution!(solution, res.solution)
@@ -1145,7 +1157,8 @@ end
     optimize_nonlinearsolve(model; method=:lm, solution=nothing, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `NonlinearSolve.jl`.
-Supported methods: `:lm`, `:trust_region`, `:gauss_newton`.
+Supported methods: `:lm`, `:trust_region`, `:gauss_newton`. With a `recommendation`, its linear solve where NonlinearSolve
+offers it (`followed_option`: `QRFactorization()` or `NormalCholeskyFactorization()` as `linsolve`), else its default.
 
 No tolerance is passed (IND5): the default termination mode for a `NonlinearLeastSquaresProblem` (NonlinearSolveBase
 2.55, `AbsNormSafeBestTerminationMode` on the 2-norm) tests the residual norm against `abstol` and stops on a stall of
@@ -1209,12 +1222,15 @@ function optimize_nonlinearsolve(target; recommendation=nothing, method=:lm, sol
     nl_func = NonlinearFunction(f_lsp_nls!; jac=jac_lsp_nls!, resid_prototype=zeros(Float64, m_len), jac_prototype=deepcopy(lsp.J))
     prob = NonlinearLeastSquaresProblem(nl_func, x0)
 
+    # The recommendation's linear solve where NonlinearSolve offers it (M1), else its default
+    followed = followed_option("NonlinearSolve", lsp, recommendation)
+    lkw = followed === nothing ? (;) : (; linsolve=followed.value)
     solver = if method === :trust_region || method === :dogleg
-        (n_len <= 16 && !(lsp.J isa SparseMatrixCSC)) ? NonlinearSolve.SimpleTrustRegion() : NonlinearSolve.TrustRegion()
+        (n_len <= 16 && !(lsp.J isa SparseMatrixCSC)) ? NonlinearSolve.SimpleTrustRegion() : NonlinearSolve.TrustRegion(; lkw...)
     elseif method === :gauss_newton
-        (n_len <= 16 && !(lsp.J isa SparseMatrixCSC)) ? NonlinearSolve.SimpleGaussNewton() : NonlinearSolve.GaussNewton()
+        (n_len <= 16 && !(lsp.J isa SparseMatrixCSC)) ? NonlinearSolve.SimpleGaussNewton() : NonlinearSolve.GaussNewton(; lkw...)
     else
-        NonlinearSolve.LevenbergMarquardt()
+        NonlinearSolve.LevenbergMarquardt(; lkw...)
     end
 
     t_start = time_ns()

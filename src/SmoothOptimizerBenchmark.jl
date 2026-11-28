@@ -30,6 +30,7 @@ using NonlinearSolve
 
 include("types.jl")
 include("adapters.jl")
+include("following.jl")
 include("standalone.jl")
 include("jump_model.jl")
 include("point_evaluation.jl")

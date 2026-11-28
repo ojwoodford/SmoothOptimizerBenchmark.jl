@@ -239,6 +239,42 @@ function read_recommendations(t)
 end
 
 """
+    append_followed(filepath, sizes, rows, followed)
+
+Appends the section "Linear Solve Followed" (M1): for each size and each row of `rows` in `followed` ((size, row) ⇒
+`follow_cell`), what the row ran of the case's recommended linear solve. Internal.
+"""
+function append_followed(filepath::String, sizes, rows, followed::AbstractDict)
+    open(filepath, "a") do io
+        println(io)
+        println(io, "---")
+        println(io)
+        println(io, "## Linear Solve Followed")
+        println(io)
+        println(io, "What each row other than SecondOrderOptimization's ran of the case's recommended linear solve: the package's option where it offers one, else its default.")
+        println(io)
+        println(io, "| Size | Row | Linear Solve |")
+        println(io, "|:---|:---|:---|")
+        for sz in sizes, row in rows
+            haskey(followed, (sz, row)) && println(io, "| $(sz) | $(row) | $(md_escape(table_message(followed[(sz, row)]; maxlen=240))) |")
+        end
+        flush(io)
+    end
+    return filepath
+end
+
+# The Linear Solve Followed table, read back: (size, row) ⇒ cell
+function read_followed(t)
+    out = Dict{Tuple{Any, String}, String}()
+    for row in t.rows[2:end]
+        cells = [strip(extract_text(c)) for c in row]
+        length(cells) < 3 && continue
+        out[(parse_size_val(cells[1]), String(cells[2]))] = String(cells[3])
+    end
+    return out
+end
+
+"""
     load_problem_markdown(filepath::String) -> ProblemScalingBenchmarkResult
 
 Deserializes a ProblemScalingBenchmarkResult from a Markdown file using stdlib Markdown.parse, with the recommendation of
@@ -291,6 +327,7 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
     model_table = nothing
     opt_table = nothing
     rec_table = nothing
+    followed_table = nothing
 
     for t in tables
         if !isempty(t.rows)
@@ -301,6 +338,8 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
                 model_table = t
             elseif any(h -> occursin("formulation", h), hdr)
                 rec_table = t
+            elseif any(h -> occursin("linear solve", h), hdr)
+                followed_table = t
             end
         end
     end
@@ -383,7 +422,8 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
         ordered_sizes,
         size_results,
         recs,
-        rec_errors
+        rec_errors,
+        followed_table === nothing ? Dict{Tuple{Any, String}, String}() : read_followed(followed_table)
     )
 end
 
