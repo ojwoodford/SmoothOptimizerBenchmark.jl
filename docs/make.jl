@@ -12,6 +12,8 @@ makedocs(
     ),
     modules = [SmoothOptimizerBenchmark],
     warnonly = true,
+    # Not listed, so not in the sidebar, but built: the raw-data pages (data/) and each problem's page of how its rows were
+    # run (setup/), each linked from its problem page
     pages = [
         "Overview & Summary" => "index.md",
         "Package Features" => "features.md",

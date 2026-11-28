@@ -194,7 +194,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 
 $(pairing_table())
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page has a table of its rows with the model each runs on. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each page says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 $(stopping_table())
@@ -231,15 +231,36 @@ $(HOLDS_FIXED)
     # The features page's section on following the recommendation, from the mapping (M1)
     write_following_section(joinpath(docs_dir, "features.md"))
 
-    # 2. Generate per-problem pages
+    # 2. Generate per-problem pages, and each problem's page of how its rows were run
     for res in ordered_results
-        slug = problem_slug(res.problem)
         st_idx = findfirst(r -> r.problem == res.problem, single_threaded)
-        prob_md = generate_problem_markdown(res, slug; single_threaded = st_idx === nothing ? nothing : single_threaded[st_idx])
-        open(joinpath(docs_dir, "problems", "$(slug).md"), "w") do io
-            write(io, prob_md)
-        end
+        write_problem_pages(res, problem_slug(res.problem); single_threaded = st_idx === nothing ? nothing : single_threaded[st_idx], docs_dir)
     end
+end
+
+# A problem's two pages (PG1): `problems/<slug>.md` and `setup/<slug>.md` under `docs_dir`, which link to each other.
+# Returns their paths
+function write_problem_pages(res::ProblemScalingBenchmarkResult, slug::AbstractString; single_threaded=nothing, docs_dir=DEFAULT_DOCS_DIR)
+    paths = (joinpath(docs_dir, "problems", "$(slug).md"), joinpath(docs_dir, "setup", "$(slug).md"))
+    mkpath.(dirname.(paths))
+    write(paths[1], generate_problem_markdown(res, String(slug); single_threaded))
+    write(paths[2], setup_page_markdown(res, slug; single_threaded))
+    return paths
+end
+
+# The page of how a problem's rows were run (PG1), `docs/src/setup/<slug>.md`: a link back to the problem page, what the
+# recommender returned, then which model each row runs on and how it stops. Documenter builds it, as it does the raw-data
+# pages, but it is not in `docs/make.jl`'s `pages` list, so not in the sidebar: the foot of the problem page links to it
+function setup_page_markdown(res::ProblemScalingBenchmarkResult, slug::AbstractString; single_threaded=nothing)
+    return """
+# $(res.problem): how the rows were run
+
+Back to the problem page: [$(res.problem)](../problems/$(slug).md).
+
+---
+
+$(recommendations_section(res, single_threaded))
+$(rows_section(res.problem, slug; tables = single_threaded === nothing ? [res] : [res, single_threaded]))"""
 end
 
 # Sizes at which a model is not built (decision 18), with the reason, per problem
@@ -249,7 +270,7 @@ const UNBUILT_NOTES = Dict(
 """
     rows_section(problem_name, slug; tables) -> String
 
-The section of a problem page that says which model each row runs on (the pairing, IND1) and which stopping criteria
+The section of a problem's page of how its rows were run (PG1) that says which model each row runs on (the pairing, IND1) and which stopping criteria
 its package is given (IND5), from the problem's own definition at its smallest size, and how the SecondOrderOptimization
 row is configured (D1). The column "Follows the recommendation" is read from the data files of `tables` (the
 multi-threaded and single-threaded results; `follows_cell`).
@@ -268,7 +289,7 @@ function rows_section(problem_name::AbstractString, slug::AbstractString; tables
     return """
 ## Which model each row runs on, and how it stops
 
-Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the overview). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
+Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the [overview](../index.md)). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
 | Row | Model | Stopping criteria given | Follows the recommendation |
 |:---|:---|:---|:---|
@@ -299,14 +320,15 @@ end
 # A recommendation in a few words, for a page
 rec_words(r) = "`$(r.iterator)` · `$(r.formulation)` · `$(r.reduction)` · `$(r.storage)` · `$(r.linsolver)` · `$(r.precision)`"
 
-# The section of a problem page with what the recommender returned at each case of each table (M2, S2)
+# The section of a problem's page of how its rows were run (PG1) with what the recommender returned at each case of each
+# table (M2, S2); the rows section follows it
 function recommendations_section(res::ProblemScalingBenchmarkResult, single_threaded)
     tables = single_threaded === nothing ? [("Multi-threaded", res)] : [("Multi-threaded", res), ("Single-threaded", single_threaded)]
     has_any = any(t -> !isempty(t[2].recommendations) || !isempty(t[2].recommendation_errors), tables)
     head = """
 ## What the recommender returned
 
-At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" above). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" below). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
 """
     has_any || return head * "\nThis data file was written before the recommendations were recorded.\n\n---\n"
     sizes = res.sizes
@@ -341,7 +363,7 @@ function following_section()
 $(FOLLOWING_BEGIN)
 ## Following the recommendation
 
-On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returns for the case. Every other row follows the recommended linear solve where its package offers it as an option on the model the row is given, and otherwise runs its default; the iterator is not followed (each package has a row per method), and reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. This table is generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem page says, row by row, whether it followed.
+On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returns for the case. Every other row follows the recommended linear solve where its package offers it as an option on the model the row is given, and otherwise runs its default; the iterator is not followed (each package has a row per method), and reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. This table is generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem's page of how its rows were run, linked from the foot of its problem page, says, row by row, whether it followed.
 
 | Recommended linear solve | $(join(pkgs, " | ")) |
 |:---|$(join(fill(":---", length(pkgs)), "|"))|
@@ -360,7 +382,8 @@ function write_following_section(path)
     return path
 end
 
-# Problem-specific text, placed under a problem page's rows section
+# Problem-specific text, placed on the problem page under "The Problem" (the rows section is on the page of how the rows
+# were run, PG1)
 const PROBLEM_NOTES = Dict(
     "bundle_adjustment" => raw"""
 ## Bundle adjustment's rows
@@ -887,7 +910,7 @@ This problem uses `$(target_model_name)` universally across all solvers via its 
     optimizer_section = """
 ## 2. Optimizer Evaluation Scaling
 
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given in the table above (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
+The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/$(slug).md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
 
 ![$(res.problem) Optimizer Scaling](../assets/plots/$(slug)_optimizers.png)
 $(SmoothOptimizerBenchmark.has_solution_errors(res) ? solution_error_section(res, slug, "../assets/plots", "") : "")
@@ -950,16 +973,14 @@ $(DERIVATIVES_NOTES[slug])
 $(PROBLEM_DESCRIPTIONS[slug])
 ---
 
-$(rows_section(res.problem, slug; tables = single_threaded === nothing ? [res] : [res, single_threaded]))
-$(recommendations_section(res, single_threaded))
-$(get(PROBLEM_NOTES, slug, ""))
-$(plot_sections)
+$(haskey(PROBLEM_NOTES, slug) ? PROBLEM_NOTES[slug] * "\n" : "")$(plot_sections)
 $(single_threaded_section)
 ## $(raw_n). Raw Data
 
-The full numeric benchmark measurements (cost, linear system assembly times, outer iterations, memory, and convergence status across all sizes) are persisted in the streaming Markdown data file:
+The full numeric benchmark measurements (cost, linear system assembly times, outer iterations, memory, and convergence status across all sizes) are persisted in the streaming Markdown data file, and how each row was run is on a page of its own:
 
 - [View Full Raw Benchmark Results Data (Markdown Table)](../data/$(slug).md)
+- [How the rows were run: the recommender's output, the model each row runs on and its stopping criteria](../setup/$(slug).md)
 
 ---
 

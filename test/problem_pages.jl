@@ -82,6 +82,50 @@ function check_header_order(lines)
     return ["after the derivatives paragraph come $(repr(first(rest, 2))), not `---` and $(repr(THE_PROBLEM))"]
 end
 
+# PG1: the headings of the two sections on the page of how the rows were run
+const RECOMMENDER_HEADING = "## What the recommender returned"
+const ROWS_HEADING = "## Which model each row runs on, and how it stops"
+const SETUP_LINK_TEXT = "How the rows were run: the recommender's output, the model each row runs on and its stopping criteria"
+
+# PG1: the problem page's link to its page of how the rows were run is a bullet of its "Raw Data" section, after the
+# raw-data link, and the optimizer plot's sentence links it too where the page has that plot; that page links back
+function check_setup_links(page, setup, slug)
+    errs = String[]
+    lines = split(page, '\n')
+    bullet = "- [$(SETUP_LINK_TEXT)](../setup/$(slug).md)"
+    i = findfirst(==(bullet), lines)
+    raw = findfirst(l -> occursin(r"^## \d+\. Raw Data$", l), lines)
+    i === nothing && push!(errs, "the problem page has no bullet $(repr(bullet))")
+    raw === nothing && push!(errs, "the problem page has no Raw Data section")
+    if i !== nothing && raw !== nothing
+        nxt = findnext(l -> startswith(l, "## "), lines, raw + 1)
+        raw < i < something(nxt, length(lines) + 1) || push!(errs, "the link is not in the Raw Data section")
+        lines[i-1] == "- [View Full Raw Benchmark Results Data (Markdown Table)](../data/$(slug).md)" ||
+            push!(errs, "the link does not follow the raw-data link")
+    end
+    occursin("Optimizer Scaling](", page) && !occursin("each on the model given on [how the rows were run](../setup/$(slug).md)", page) &&
+        push!(errs, "the optimizer plot's sentence does not link the page of how the rows were run")
+    occursin("table above", page) && push!(errs, "the problem page points at a table above")
+    occursin("](../problems/$(slug).md)", setup) || push!(errs, "the page of how the rows were run does not link back")
+    return errs
+end
+
+# The relative links of the Markdown files under `dir` (`[text](target)` and `![alt](target)`, an anchor stripped) whose
+# target is not a file, as (file, target); web addresses, in-page anchors and Documenter's `@ref` are not checked
+function unresolved_links(dir)
+    bad = Tuple{String, String}[]
+    for (root, _, files) in walkdir(dir), f in sort(files)
+        endswith(f, ".md") || continue
+        path = joinpath(root, f)
+        for m in eachmatch(r"\]\(([^)\s]+)", read(path, String))
+            target = m.captures[1]
+            occursin(r"^(https?:|mailto:|#|@)", target) && continue
+            isfile(normpath(joinpath(root, first(split(target, '#'))))) || push!(bad, (path, target))
+        end
+    end
+    return bad
+end
+
 # The numbered `## ` headings of a page, without the `## ` (CS1: numbered from 1 without a gap)
 numbered_sections(page) = [l[4:end] for l in split(page, '\n') if occursin(r"^## \d+\. ", l)]
 
@@ -175,19 +219,34 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
             @test isempty(check_baseline_label(page))
             @test isempty(check_header_order(lines))
 
-            # IND9: the section on which model each row runs on and how it stops: one line per row, with the model the
-            # pairing gives it and its package's criteria, then how the SecondOrderOptimization row is configured; no section on
-            # the removed SecondOrderOptimization rows
-            @test occursin("\n## Which model each row runs on, and how it stops\n", page)
-            @test !occursin("## The SecondOrderOptimization rows", page)
+            # PG1: the problem page has neither the recommender's section nor the rows section, and links, at its foot, to
+            # the problem's page of how its rows were run, which has both, the recommender's first, and links back
+            setup = setup_page_markdown(empty_result(prob.name, prob.category), slug)
+            @test !occursin(RECOMMENDER_HEADING, page) && !occursin(ROWS_HEADING, page)
+            @test check_setup_links(page, setup, slug) == String[]
+            @test startswith(setup, "# $(prob.name): how the rows were run\n")
+            @test count(==(RECOMMENDER_HEADING), split(setup, '\n')) == 1 && count(==(ROWS_HEADING), split(setup, '\n')) == 1
+            @test findfirst(RECOMMENDER_HEADING, setup) < findfirst(ROWS_HEADING, setup)
+            # The problem-specific notes stay on the problem page
+            @test occursin("## Bundle adjustment's rows", page) == (slug == "bundle_adjustment")
+            @test occursin("## How each row gets the robust cost", page) == (slug == "curve_fitting_robust")
+            @test !occursin("## Bundle adjustment's rows", setup) && !occursin("## How each row gets the robust cost", setup)
+
+            # IND9, on the page of how the rows were run (PG1): the section on which model each row runs on and how it
+            # stops: one line per row, with the model the pairing gives it and its package's criteria, then how the
+            # SecondOrderOptimization row is configured; no section on the removed SecondOrderOptimization rows
+            @test occursin("\n" * ROWS_HEADING * "\n", setup)
+            @test !occursin("## The SecondOrderOptimization rows", setup)
             models = prob.generate_models(first(prob.default_sizes))
             for o in prob.compatible_optimizers
                 m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
-                @test occursin("| `$(o.name)` | `$(m.name)` | ", page)
+                @test occursin("| `$(o.name)` | `$(m.name)` | ", setup)
+                @test !occursin("| `$(o.name)` | `$(m.name)` | ", page)
             end
-            @test occursin("The `SecondOrderOptimization` row runs, at each ", page)
-            @test occursin("exactly what NLLSModel's `recommendoptimizer` returns for that case", page)
-            @test occursin("model is built up to", page) == (slug == "affine_alignment")   # decision 18
+            @test occursin("The `SecondOrderOptimization` row runs, at each ", setup)
+            @test occursin("exactly what NLLSModel's `recommendoptimizer` returns for that case", setup)
+            @test occursin("model is built up to", setup) == (slug == "affine_alignment")   # decision 18
+            @test !occursin("model is built up to", page)
 
             # The numbers: (a) the sizes are the first and last default sizes
             small, u_small, r_small, large, u_large, r_large = PAGE_COUNTS[slug]
@@ -289,10 +348,26 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     @test occursin("Only `SecondOrderOptimization` can follow a `Float32` recommendation", sec)
     @test !occursin("differ at", recommendations_section(yes_both, yes_both))
     @test occursin("written before the recommendations were recorded", recommendations_section(empty_result("Multilateration", :small_dense), nothing))
+    # PG1: the table of rows and the recommendations are on the page of how the rows were run, not on the problem page
     pg = generate_problem_markdown(yes_both, "multilateration"; single_threaded=other)
-    @test occursin("| Row | Model | Stopping criteria given | Follows the recommendation |", pg)
-    @test occursin("| `Ipopt` | `JuMP` | ", pg) && occursin(" | no: no counterpart: x |", pg)
+    st = setup_page_markdown(yes_both, "multilateration"; single_threaded=other)
+    @test occursin("| Row | Model | Stopping criteria given | Follows the recommendation |", st)
+    @test occursin("| `Ipopt` | `JuMP` | ", st) && occursin(" | no: no counterpart: x |", st)
+    @test occursin(sec, st)
+    @test !occursin("| Row | Model |", pg) && !occursin(sec, pg)
     @test isempty(page_checks(pg))
+    @test check_setup_links(pg, st, "multilateration") == String[]
+    # Both are written, beside each other, and each page's links to the other resolve on disk
+    pdir = mktempdir()
+    ppath, spath = write_problem_pages(yes_both, "multilateration"; single_threaded=other, docs_dir=pdir)
+    @test (ppath, spath) == (joinpath(pdir, "problems", "multilateration.md"), joinpath(pdir, "setup", "multilateration.md"))
+    @test read(ppath, String) == pg && read(spath, String) == st
+    @test isfile(normpath(joinpath(dirname(ppath), "..", "setup", "multilateration.md")))
+    @test isfile(normpath(joinpath(dirname(spath), "..", "problems", "multilateration.md")))
+    rm(pdir; recursive=true, force=true)
+    # A fixture that breaks the link check: a problem page without the link at its foot, a setup page without the way back
+    @test !isempty(check_setup_links(replace(pg, "](../setup/multilateration.md)" => "](x.md)"), st, "multilateration"))
+    @test !isempty(check_setup_links(pg, replace(st, "](../problems/multilateration.md)" => "](x.md)"), "multilateration"))
     # The features page's section, generated from the mapping, is appended once and then replaced in place
     fdir = mktempdir()
     fpath = joinpath(fdir, "features.md")
@@ -312,6 +387,16 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
         errs = page_checks(committed)
         isempty(errs) || @info "docs/src/problems/$(slug).md" errs
         @test isempty(errs)
+    end
+
+    # CS1, PG1: every relative link and image in the committed pages under docs/src (problem pages, the pages of how the rows
+    # were run, the raw-data pages, the index, the features page) is to a file that exists: no page links a deleted plot
+    docs_src = joinpath(PAGES_ROOT, "docs", "src")
+    @test unresolved_links(docs_src) == Tuple{String, String}[]
+    let d = mktempdir()
+        write(joinpath(d, "a.md"), "[x](b.md) [y](https://example.com) [z](#top) [w](@ref f) ![p](gone.png) [q](a.md#s)")
+        @test unresolved_links(d) == [(joinpath(d, "a.md"), "b.md"), (joinpath(d, "a.md"), "gone.png")]
+        rm(d; recursive=true, force=true)
     end
 
     # A fixture that fails each check: the stored sparse Rosenbrock page, which passes them all, broken one way at a time
