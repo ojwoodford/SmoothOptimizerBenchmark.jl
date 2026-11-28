@@ -52,6 +52,40 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         @test keys(sr_old.optimizer_results) == keys(sr_new.optimizer_results)
         @test keys(sr_old.model_results) == keys(sr_new.model_results)
     end
+    # S2: the file records what each case ran: one row per size, the six settings, the rules and the recommender's time,
+    # before the optimizer rows; the loader reads them back, and the SecondOrderOptimization row ran them
+    @test occursin("\n## Recommendations\n", md_text)
+    @test findfirst("## Recommendations", md_text).start < findfirst("## Optimizer Evaluation Scaling", md_text).start
+    @test sort(collect(keys(scaling_res.recommendations))) == test_sizes && isempty(scaling_res.recommendation_errors)
+    @test keys(loaded.recommendations) == keys(scaling_res.recommendations) && isempty(loaded.recommendation_errors)
+    for sz in test_sizes
+        r, l = scaling_res.recommendations[sz], loaded.recommendations[sz]
+        @test SmoothOptimizerBenchmark.recommendation_settings(l) == SmoothOptimizerBenchmark.recommendation_settings(r)
+        @test l.rules == r.rules && l.seconds ≈ r.seconds && r.seconds > 0
+        @test scaling_res.size_results[findfirst(==(sz), test_sizes)].optimizer_results["SecondOrderOptimization"].status === :ok
+    end
+    # A case without a recommendation is written with its reason, and read back as one; Float32 reads back
+    rec_md = joinpath(tmp_data_dir, "recs", "r.md")
+    mkpath(dirname(rec_md))
+    r32 = SmoothOptimizerBenchmark.CaseRecommendation(:jacobian, :eliminate, :sparse, :qr, :newton, Float32, [:F_x, :RS_y], 0.25)
+    write(rec_md, "# Benchmark Results: Stub\n")
+    SmoothOptimizerBenchmark.append_recommendations(rec_md, Any[1, 2.5], Dict{Any, Any}(2.5 => r32), Dict{Any, Any}(1 => "the model is not built"))
+    rec_text = read(rec_md, String)
+    @test occursin("| 1 | — | — | — | — | — | — | no recommendation: the model is not built | NaN |", rec_text)
+    loaded_recs = load_problem_markdown(rec_md)
+    @test loaded_recs.recommendation_errors == Dict{Any, String}(1 => "the model is not built")
+    l32 = loaded_recs.recommendations[2.5]
+    @test SmoothOptimizerBenchmark.recommendation_settings(l32) == SmoothOptimizerBenchmark.recommendation_settings(r32)
+    @test l32.rules == [:F_x, :RS_y] && l32.seconds == 0.25
+    # A file written before the section existed loads, with no recommendations
+    no_rec_md = joinpath(tmp_data_dir, "no_rec", "rosenbrock_sparse.md")
+    mkpath(dirname(no_rec_md))
+    write(no_rec_md, replace(md_text, r"---\n\n## Recommendations\n.*?\n\n(?=---)"s => ""))
+    @test !occursin("Recommendations", read(no_rec_md, String))
+    loaded_no_rec = load_problem_markdown(no_rec_md)
+    @test isempty(loaded_no_rec.recommendations) && isempty(loaded_no_rec.recommendation_errors)
+    @test loaded_no_rec.sizes == loaded.sizes
+    @test keys(loaded_no_rec.size_results[1].optimizer_results) == keys(loaded.size_results[1].optimizer_results)
     # DM12: the header records the problem's derivative mode, after the target model; a file without the line still loads
     @test occursin("- **Optimizer Target Model**: Standalone (Sparse)\n- **Derivatives**: autodiff\n", md_text)
     no_mode_md = joinpath(tmp_data_dir, "no_mode", "rosenbrock_sparse.md")

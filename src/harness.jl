@@ -387,8 +387,9 @@ Runs the benchmark across all specified problem sizes (collecting at least 10 pr
 order. A row that ends `:timeout` at one size is not run at the larger sizes: it is recorded `:timeout` there, "timed out
 at size N" (decision 17), the same for every row.
 Performs model evaluation across all sizes, and benchmarks optimizers across all sizes on the standardized baseline model.
-Streams results into `<data_dir>/<slug>.md`: the model rows as they finish, each size's optimizer rows when the size
-finishes (their statuses are decided then, IT4).
+Streams results into `<data_dir>/<slug>.md`: the model rows as they finish, then the recommendation of every case
+(`append_recommendations`), then each size's optimizer rows when the size finishes (their statuses are decided then,
+IT4).
 
 The thread counts are fixed with [`set_benchmark_threads!`](@ref) before any model is built, and written into the
 file's header: `numthreads` for NLLSModel (at most `Threads.nthreads()`), `blas_threads` for BLAS (`nothing`: BLAS is left
@@ -485,6 +486,9 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         rec === nothing ? (recommendation_errors[sz] = why) : (recommendations[sz] = rec)
     end
 
+    # The data file records what each case ran (S2), before the optimizer rows
+    append_recommendations(data_file, sizes, recommendations, recommendation_errors)
+
     # Initialize optimizer section in the markdown file
     init_optimizer_section(data_file, winning_model_name)
 
@@ -530,7 +534,9 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         prob.category,
         prob.size_metric_name,
         sizes,
-        size_results
+        size_results,
+        recommendations,
+        recommendation_errors
     )
 end
 

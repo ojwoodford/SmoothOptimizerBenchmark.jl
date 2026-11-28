@@ -406,6 +406,9 @@ Aggregated multi-size benchmark results across >= 10 problem sizes:
 - `size_metric_name`: scaling parameter name
 - `sizes`: vector of sizes tested
 - `size_results`: vector of `SingleSizeBenchmarkResult`
+- `recommendations`: size ⇒ the case's `CaseRecommendation` (what the SecondOrderOptimization row ran, D1); empty for a
+  results file written before the section existed
+- `recommendation_errors`: size ⇒ why that case had no recommendation
 """
 struct ProblemScalingBenchmarkResult
     problem::String
@@ -413,4 +416,9 @@ struct ProblemScalingBenchmarkResult
     size_metric_name::String
     sizes::Vector{Any}
     size_results::Vector{SingleSizeBenchmarkResult}
+    recommendations::Dict{Any, CaseRecommendation}
+    recommendation_errors::Dict{Any, String}
 end
+ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results) =
+    ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, Dict{Any, CaseRecommendation}(),
+        Dict{Any, String}())

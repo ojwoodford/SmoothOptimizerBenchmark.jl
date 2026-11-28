@@ -181,10 +181,68 @@ end
 # Escape the characters Markdown would read as formatting (`abs_dcost` would lose its underscore)
 md_escape(s::AbstractString) = replace(s, r"([\\`*_\[\]<>])" => s"\\\1")
 
+
+# The rule names of a recommendation, for one table cell
+rules_cell(r::CaseRecommendation) = join(string.(r.rules), ", ")
+
+"""
+    append_recommendations(filepath, sizes, recommendations, errors)
+
+Appends the section "Recommendations" (S2): one row per case, in the order of `sizes`, with the six settings of the case's
+`CaseRecommendation` (`recommendations`, size ⇒ recommendation), the rules that fired and the recommender's seconds; a case
+in `errors` (size ⇒ why) has no settings, and its rules cell says why. The SecondOrderOptimization row ran these settings
+(D1), and the recommender's time is in no row's time (D2). Internal.
+"""
+function append_recommendations(filepath::String, sizes, recommendations::AbstractDict, errors::AbstractDict)
+    open(filepath, "a") do io
+        println(io)
+        println(io, "---")
+        println(io)
+        println(io, "## Recommendations")
+        println(io)
+        println(io, "What NLLSModel's `recommendoptimizer` returned for each case, on the model the SecondOrderOptimization row runs on; that row ran exactly these settings. The recommender's time is not in any row's time.")
+        println(io)
+        println(io, "| Size | Formulation | Reduction | Storage | Linear Solver | Iterator | Precision | Rules | Recommender Seconds |")
+        println(io, "|:---|:---|:---|:---|:---|:---|:---|:---|---:|")
+        for sz in sizes
+            if haskey(recommendations, sz)
+                r = recommendations[sz]
+                println(io, "| $(sz) | $(r.formulation) | $(r.reduction) | $(r.storage) | $(r.linsolver) | $(r.iterator) | $(r.precision) | $(md_escape(rules_cell(r))) | $(r.seconds) |")
+            else
+                why = get(errors, sz, "no recommendation")
+                println(io, "| $(sz) | — | — | — | — | — | — | $(md_escape(table_message("no recommendation: " * why))) | NaN |")
+            end
+        end
+        flush(io)
+    end
+    return filepath
+end
+
+# The Recommendations table of a results file, read back: (size ⇒ CaseRecommendation, size ⇒ why there was none)
+function read_recommendations(t)
+    recs = Dict{Any, CaseRecommendation}()
+    errs = Dict{Any, String}()
+    for row in t.rows[2:end]
+        cells = [strip(extract_text(c)) for c in row]
+        length(cells) < 9 && continue
+        sz = parse_size_val(cells[1])
+        if cells[2] == "—"
+            errs[sz] = replace(String(cells[8]), r"^no recommendation: " => "")
+            continue
+        end
+        precision = cells[7] == "Float32" ? Float32 : Float64
+        rules = Symbol[Symbol(strip(x)) for x in split(cells[8], ",") if !isempty(strip(x))]
+        recs[sz] = CaseRecommendation(Symbol(cells[2]), Symbol(cells[3]), Symbol(cells[4]), Symbol(cells[5]), Symbol(cells[6]),
+            precision, rules, parse(Float64, cells[9]))
+    end
+    return recs, errs
+end
+
 """
     load_problem_markdown(filepath::String) -> ProblemScalingBenchmarkResult
 
-Deserializes a ProblemScalingBenchmarkResult from a Markdown file using stdlib Markdown.parse.
+Deserializes a ProblemScalingBenchmarkResult from a Markdown file using stdlib Markdown.parse, with the recommendation of
+each case where the file has the section "Recommendations" (S2).
 """
 function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
     content = read(filepath, String)
@@ -232,6 +290,7 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
 
     model_table = nothing
     opt_table = nothing
+    rec_table = nothing
 
     for t in tables
         if !isempty(t.rows)
@@ -240,6 +299,8 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
                 opt_table = t
             elseif any(h -> occursin("model", h), hdr)
                 model_table = t
+            elseif any(h -> occursin("formulation", h), hdr)
+                rec_table = t
             end
         end
     end
@@ -312,12 +373,17 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
         ))
     end
 
+    # The recommendations (S2); a file written before the section existed has none
+    recs, rec_errors = rec_table === nothing ? (Dict{Any, CaseRecommendation}(), Dict{Any, String}()) : read_recommendations(rec_table)
+
     return ProblemScalingBenchmarkResult(
         problem_name,
         category,
         size_metric_name,
         ordered_sizes,
-        size_results
+        size_results,
+        recs,
+        rec_errors
     )
 end
 
