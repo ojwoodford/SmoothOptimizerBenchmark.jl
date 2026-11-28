@@ -399,16 +399,31 @@ end
 
 Generates both model and optimizer log-log scaling plots for all benchmarked problems, and, for a problem whose rows
 carry an error in the solution, its solution-error and iteration plots (`plot_solution_error`, `plot_iterations`).
+A conditioning sweep, whose size is fixed, has no model or optimizer plot: only its solution-error and iteration plots
+are made, any earlier model or optimizer plot of it in `outdir` is deleted, and its paths are `("", "")`.
 """
 function generate_all_plots(results::Vector{ProblemScalingBenchmarkResult}; outdir=DEFAULT_PLOTS_DIR, title_suffix::AbstractString="")
     paths = Dict{String, Tuple{String, String}}()
     for res in results
-        m_path = plot_model_scaling(res; outdir, title_suffix)
-        o_path = plot_optimizer_scaling(res; outdir, title_suffix)
-        # The solution-error and iteration plots, where the rows carry an error in the solution (CN3)
-        plot_solution_error_and_iterations(res; outdir, title_suffix)
-        paths[res.problem] = (m_path, o_path)
+        paths[res.problem] = plot_problem(res; outdir, title_suffix)
     end
+    return paths
+end
+
+# The plots of one problem (`generate_all_plots`, `update_problem_plots`): the model and optimizer plots unless it is a
+# conditioning sweep (CS1), whose time plots would be flat lines against the condition number, then its solution-error and
+# iteration plots where its rows carry an error in the solution (CN3). Returns the model and optimizer plots' paths
+function plot_problem(res::ProblemScalingBenchmarkResult; outdir=DEFAULT_PLOTS_DIR, title_suffix::AbstractString="")
+    if is_conditioning_sweep(res)
+        slug = problem_slug(res.problem)
+        for kind in ("models", "optimizers")
+            rm(joinpath(outdir, "$(slug)_$(kind).png"); force=true)
+        end
+        paths = ("", "")
+    else
+        paths = (plot_model_scaling(res; outdir, title_suffix), plot_optimizer_scaling(res; outdir, title_suffix))
+    end
+    plot_solution_error_and_iterations(res; outdir, title_suffix)
     return paths
 end
 
@@ -426,31 +441,62 @@ has_solution_errors(res::ProblemScalingBenchmarkResult) =
 # The smallest error drawn: an error below it is drawn at it
 const SOLUTION_ERROR_FLOOR = 1e-16
 
-# One line per row against the sweep value, both axes logarithmic, from `value(r)` of each `ok` row (NaN to leave a point
-# out), saved to `filepath`
 # The rows the solution-error and iteration plots draw: `ok`, and `wrong_solution`, whose error is what the plot shows
 const SWEEP_PLOTTED_STATUSES = (:ok, :wrong_solution)
 
-function plot_rows_against_sweep(res::ProblemScalingBenchmarkResult, filepath::String, value::Function; title::String, ylabel::String)
+# One line per row against the sweep value, both axes logarithmic, from `value(r)` of each plotted row (NaN to leave a
+# point out), saved to `filepath`
+
+function plot_rows_against_sweep(res::ProblemScalingBenchmarkResult, filepath::String, value::Function; title::String, ylabel::String,
+                                 integer_ticks::Bool=false)
+    savefig(rows_against_sweep(res, value; title, ylabel, integer_ticks), filepath)
+    return filepath
+end
+
+# The plot itself, unsaved. With `integer_ticks`, the y-axis (still logarithmic) is ticked at the integers of
+# `integer_log_ticks` over the plotted values, written plainly (CS1)
+function rows_against_sweep(res::ProblemScalingBenchmarkResult, value::Function; title::String, ylabel::String, integer_ticks::Bool=false)
     sizes = [Float64(s) for s in res.sizes]
     names = sort!(unique!([k for sr in res.size_results for k in keys(sr.optimizer_results)]))
     p = plot(title = title, xlabel = res.size_metric_name * " (log scale)", ylabel = ylabel, xscale = :log10, yscale = :log10,
              legend = :outertopright, grid = true, size = (950, 550), dpi = 150)
-    plotted = 0
+    plotted = Float64[]
     for name in names
         ys = [begin
                   r = get(sr.optimizer_results, name, nothing)
                   r !== nothing && r.status in SWEEP_PLOTTED_STATUSES ? Float64(value(r)) : NaN
               end for sr in res.size_results]
         any(isfinite, ys) || continue
-        plotted += 1
+        append!(plotted, filter(isfinite, ys))
         c, ls, mk = optimizer_style(name)
         plot!(p, sizes, ys; label = name, color = c, linestyle = ls, markershape = mk, markerstrokecolor = c, markersize = 5,
               linewidth = 2.0)
     end
-    plotted == 0 && plot!(p, [sizes[1]], [NaN]; label = "(no ok rows)", ylims = (1e-16, 1.0))
-    savefig(p, filepath)
-    return filepath
+    isempty(plotted) && plot!(p, [sizes[1]], [NaN]; label = "(no ok rows)", ylims = (1e-16, 1.0))
+    if integer_ticks && !isempty(plotted)
+        ticks = integer_log_ticks(minimum(plotted), maximum(plotted))
+        plot!(p; yticks = (ticks, string.(ticks)))
+    end
+    return p
+end
+
+# Tick positions for a logarithmic axis of counts from `lo` to `hi` (both positive), as plain integers (CS1): the values
+# 1, 2, 5 × 10^k within the range when it spans a decade or more; when it spans less, every integer in it if there are at
+# most 10, else the values 1, …, 9 × 10^k within it. Never empty: a range with no such value gets the integers nearest
+# its ends. Internal, so a comment and not a docstring (the API page documents every docstring)
+function integer_log_ticks(lo::Real, hi::Real)
+    lo > 0 && hi >= lo || throw(ArgumentError("integer_log_ticks needs 0 < lo <= hi, got lo = $(lo), hi = $(hi)"))
+    a, b = ceil(Int, lo), floor(Int, hi)
+    decades = floor(Int, log10(max(a, 1))):ceil(Int, log10(max(b, 1)))
+    in_range(ts) = sort!(unique!([t for t in ts if a <= t <= b]))
+    ticks = if hi / lo >= 10
+        in_range(m * 10^k for k in decades for m in (1, 2, 5))
+    elseif b - a + 1 <= 10
+        collect(a:b)
+    else
+        in_range(m * 10^k for k in decades for m in 1:9)
+    end
+    return isempty(ticks) ? unique!([floor(Int, lo), ceil(Int, hi)]) : ticks
 end
 
 """
@@ -469,14 +515,14 @@ end
 """
     plot_iterations(res::ProblemScalingBenchmarkResult; outdir=DEFAULT_PLOTS_DIR, title_suffix="") -> String
 
-The iteration count of each `ok` row against the sweep value, both axes logarithmic; saved as `<slug>_iterations.png`
-in `outdir`.
+The iteration count of each `ok` and `wrong_solution` row against the sweep value, both axes logarithmic, the y-axis ticked
+at integers written plainly (1, 2, 5, 10, 20, …); saved as `<slug>_iterations.png` in `outdir`.
 """
 function plot_iterations(res::ProblemScalingBenchmarkResult; outdir=DEFAULT_PLOTS_DIR, title_suffix::AbstractString="")
     mkpath(outdir)
     filepath = joinpath(outdir, "$(problem_slug(res.problem))_iterations.png")
     return plot_rows_against_sweep(res, filepath, r -> r.iterations > 0 ? r.iterations : NaN;
-        title = "$(res.problem): Iterations$(title_suffix)", ylabel = "Iterations (log scale)")
+        title = "$(res.problem): Iterations$(title_suffix)", ylabel = "Iterations (log scale)", integer_ticks = true)
 end
 
 # The two plots, where `res` has solution errors (CN3)

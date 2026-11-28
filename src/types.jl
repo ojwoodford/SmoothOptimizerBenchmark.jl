@@ -428,3 +428,8 @@ ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_r
 ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations, recommendation_errors) =
     ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations,
         recommendation_errors, Dict{Tuple{Any, String}, String}())
+
+# Whether a problem, or its results, is a conditioning sweep (CN11, CN12): what it sweeps is the condition number at one
+# fixed size. The one place this is decided (CS1): the plots (`generate_all_plots`) and the problem pages both ask it, so
+# that a page links exactly the plots that are made. A sweep has no time plots, since its size does not change
+is_conditioning_sweep(x::Union{ProblemDefinition, ProblemScalingBenchmarkResult}) = startswith(x.size_metric_name, "Condition Number")

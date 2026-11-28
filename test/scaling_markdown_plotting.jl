@@ -154,7 +154,61 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     up_dir = mktempdir()
     @test update_problem_plots(slug; data_dir, outdir=up_dir) isa Tuple{String, String}
     @test sort(extra(up_dir)) == ["$(slug)_iterations.png", "$(slug)_solution_error.png"]
-    rm.((tmp_plot_dir, err_dir, data_dir, up_dir); recursive=true, force=true)
+
+    # CS1: a conditioning sweep has its solution-error and iteration plots and no model or optimizer plot, in either folder,
+    # and an earlier one of its time plots is deleted; the size-swept problem above keeps all four
+    SB = SmoothOptimizerBenchmark
+    as_sweep(res) = ProblemScalingBenchmarkResult(res.problem, res.category, "Condition Number κ", res.sizes, res.size_results)
+    sweep_res = as_sweep(with_errors)
+    @test SB.is_conditioning_sweep(sweep_res) && !SB.is_conditioning_sweep(with_errors)
+    @test sort([problem_slug(p.name) for p in get_all_problems() if SB.is_conditioning_sweep(p)]) == ["conditioning_dense", "conditioning_sparse"]
+    pngs(dir) = sort(filter(f -> endswith(f, ".png"), readdir(dir)))
+    @test pngs(err_dir) == sort(["$(slug)_$(k).png" for k in ("models", "optimizers", "solution_error", "iterations")])
+    sweep_dir = mktempdir()
+    for (dir, suffix) in ((sweep_dir, ""), (joinpath(sweep_dir, "single_threaded"), " (1 thread)"))
+        mkpath(dir)
+        touch(joinpath(dir, "$(slug)_models.png"))
+        touch(joinpath(dir, "$(slug)_optimizers.png"))
+        @test generate_all_plots([sweep_res]; outdir=dir, title_suffix=suffix) == Dict(sweep_res.problem => ("", ""))
+        @test pngs(dir) == ["$(slug)_iterations.png", "$(slug)_solution_error.png"]
+    end
+    # update_problem_plots, from a sweep's data file, likewise
+    sweep_data = mktempdir()
+    f = joinpath(sweep_data, "$(slug).md")
+    init_problem_markdown(f, sweep_res.problem, sweep_res.category, sweep_res.size_metric_name, "Standalone (Sparse)"; derivatives=:autodiff)
+    init_optimizer_section(f, "Standalone (Sparse)")
+    for sr in sweep_res.size_results, (k, r) in sr.optimizer_results
+        append_optimizer_evaluation(f, sr.size, k, r)
+    end
+    sweep_up = mktempdir()
+    touch(joinpath(sweep_up, "$(slug)_optimizers.png"))
+    @test update_problem_plots(slug; data_dir=sweep_data, outdir=sweep_up) == ("", "")
+    @test pngs(sweep_up) == ["$(slug)_iterations.png", "$(slug)_solution_error.png"]
+
+    # CS1: the iteration plot's y-axis stays logarithmic, ticked at integers written plainly; the solution-error plot's
+    # ticks are Plots' own
+    @test SB.integer_log_ticks(1, 191) == [1, 2, 5, 10, 20, 50, 100]
+    @test SB.integer_log_ticks(3, 250) == [5, 10, 20, 50, 100, 200]
+    @test SB.integer_log_ticks(4, 9) == collect(4:9)
+    @test SB.integer_log_ticks(3, 17) == [3, 4, 5, 6, 7, 8, 9, 10]
+    @test SB.integer_log_ticks(20, 150) == [20, 30, 40, 50, 60, 70, 80, 90, 100]
+    @test SB.integer_log_ticks(7, 7) == [7]
+    @test SB.integer_log_ticks(2.5, 2.7) == [2, 3]
+    @test_throws ArgumentError SB.integer_log_ticks(0, 5)
+    @test_throws ArgumentError SB.integer_log_ticks(5, 4)
+    iters(r) = r.iterations > 0 ? r.iterations : NaN
+    p_it = SB.rows_against_sweep(sweep_res, iters; title = "t", ylabel = "y", integer_ticks = true)
+    ticks, labels = p_it[1][:yaxis][:ticks]
+    plotted_iters = [r.iterations for sr in sweep_res.size_results for r in values(sr.optimizer_results)
+                     if r.status in SB.SWEEP_PLOTTED_STATUSES && r.iterations > 0]
+    @test !isempty(plotted_iters)
+    @test ticks == SB.integer_log_ticks(minimum(plotted_iters), maximum(plotted_iters))
+    @test eltype(ticks) <: Integer && labels == string.(ticks)
+    @test p_it[1][:yaxis][:scale] == :log10
+    p_err = SB.rows_against_sweep(sweep_res, r -> r.solution_error; title = "t", ylabel = "y")
+    @test p_err[1][:yaxis][:ticks] == SB.rows_against_sweep(with_errors, r -> r.solution_error; title = "t", ylabel = "y")[1][:yaxis][:ticks]
+    @test !(p_err[1][:yaxis][:ticks] isa Tuple)
+    rm.((tmp_plot_dir, err_dir, data_dir, up_dir, sweep_dir, sweep_data, sweep_up); recursive=true, force=true)
 
     # The single-threaded table is in scaling_single_threaded.jl (the threaded group)
 end

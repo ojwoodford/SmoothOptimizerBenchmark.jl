@@ -82,6 +82,9 @@ function check_header_order(lines)
     return ["after the derivatives paragraph come $(repr(first(rest, 2))), not `---` and $(repr(THE_PROBLEM))"]
 end
 
+# The numbered `## ` headings of a page, without the `## ` (CS1: numbered from 1 without a gap)
+numbered_sections(page) = [l[4:end] for l in split(page, '\n') if occursin(r"^## \d+\. ", l)]
+
 page_checks(page) = (lines = split(page, '\n');
     vcat(check_problem_heading(lines), check_problem_subsections(lines), check_scales_table(lines),
          check_baseline_label(page), check_header_order(lines)))
@@ -228,6 +231,39 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
         @test isempty(page_checks(pg))
         pg_none = generate_problem_markdown(base_res, "rosenbrock_sparse"; single_threaded=base_res)
         @test !occursin("_solution_error.png", pg_none) && !occursin("_iterations.png", pg_none)
+        # CS1: a size-swept page keeps its two time sections, numbered 1 to 5 (1 to 4 without the single-threaded table)
+        @test numbered_sections(pg) == ["1. Model Evaluation Scaling", "2. Optimizer Evaluation Scaling", "3. Single-Threaded Results",
+                                        "4. Raw Data", "5. Analysis & Key Takeaways"]
+        @test numbered_sections(generate_problem_markdown(res_err, "rosenbrock_sparse"))[1:2] ==
+              ["1. Model Evaluation Scaling", "2. Optimizer Evaluation Scaling"]
+
+        # CS1: a conditioning sweep's page has neither time section and no link to a time plot; its two plots, in both
+        # tables, are links to files the plotting made; its sections are numbered without a gap
+        as_sweep(res) = ProblemScalingBenchmarkResult(res.problem, res.category, "Condition Number κ", res.sizes, res.size_results)
+        sweep_err = as_sweep(res_err)
+        sweep_root = mktempdir()
+        generate_all_plots([sweep_err]; outdir=joinpath(sweep_root, "assets", "plots"))
+        generate_all_plots([sweep_err]; outdir=joinpath(sweep_root, "assets", "plots", "single_threaded"), title_suffix=" (1 thread)")
+        for st in (sweep_err, nothing)
+            sp = generate_problem_markdown(sweep_err, "rosenbrock_sparse"; single_threaded=st)
+            @test !occursin("Model Evaluation Scaling", sp) && !occursin("Optimizer Evaluation Scaling", sp)
+            @test !occursin("Optimizer Scaling", sp)
+            @test !occursin("_models.png", sp) && !occursin("_optimizers.png", sp)
+            sp_links = [m.captures[1] for m in eachmatch(r"\]\((\.\./assets/plots/[^)]*\.png)\)", sp)]
+            @test length(sp_links) == (st === nothing ? 2 : 4)
+            @test all(l -> isfile(normpath(joinpath(sweep_root, "problems", l))), sp_links)
+            @test numbered_sections(sp) == (st === nothing ?
+                ["1. Error in the Solution and Iterations", "2. Raw Data", "3. Analysis & Key Takeaways"] :
+                ["1. Error in the Solution and Iterations", "2. Single-Threaded Results", "3. Raw Data", "4. Analysis & Key Takeaways"])
+            @test occursin("no model-evaluation or runtime plot; the times are in the raw data tables", sp)
+            @test isempty(page_checks(sp))
+        end
+        # A sweep whose table has no error in the solution links no plot, and says why
+        sp_none = generate_problem_markdown(as_sweep(base_res), "rosenbrock_sparse"; single_threaded=as_sweep(base_res))
+        @test !occursin(".png", sp_none)
+        @test count("carries an error in the solution, so it has no solution-error or iteration plot", sp_none) == 2
+        @test numbered_sections(sp_none)[1:2] == ["1. Error in the Solution and Iterations", "2. Single-Threaded Results"]
+        rm(sweep_root; recursive=true, force=true)
         rm(root; recursive=true, force=true)
     end
 

@@ -202,7 +202,7 @@ $(stopping_table())
    - A row that ends `timeout` at one size is not run at the larger sizes of that table: it is recorded `timeout` there, "timed out at size N". There are no size limits otherwise.
    - Every concrete `(optimizer, model-type)` specialization is pre-warmed prior to timing so LLVM JIT compilation is excluded.
    - Every row's final cost is evaluated by the harness at the point the solver returned, not taken from the solver. A row's status is decided by the harness too: `ok` when the solver reports convergence **and** the final cost is at most ``\\max(c_{\\text{ref}}(1 + 10^{-4}),\\ 10^{-8} c_0)``, with ``c_0`` the row's start cost and ``c_{\\text{ref}}`` the problem's known minimum at that size (0 for affine alignment, both Rosenbrocks, the ODE BVP, bundle adjustment and the two conditioning sweeps; the extended-precision minimum for the polynomial fit), or else the lowest final cost of any row at that size in the same table; and, where the problem states its solution (the two conditioning sweeps), when the relative error in the solution ``\\lVert \\mathbf{x} - \\mathbf{x}^* \\rVert / \\lVert \\mathbf{x}^* \\rVert`` is at most ``10^{-4}``. A row that passes the cost test with a larger error is `wrong_solution`: the cost cannot tell its point from the solution. A row whose solver claims convergence but fails the cost test is `local_minimum` if the cost reduction the Gauss–Newton model predicts from its point is below ``10^{-8}`` × its cost (a minimum of the Gauss–Newton model: a saddle of the true cost would pass), and `above_reference` otherwise. Rows that stop on the iteration or time limit or stall are `not_converged` or `timeout` (the message says when the cost test passes anyway).
-   - Only `ok` rows are plotted (`converged = true` in the raw data tables); every other status is omitted (`NaN`) from the runtime plots, `local_minimum` included, since its time is the time to a different optimum. The conditioning sweeps' solution-error and iteration plots draw `wrong_solution` rows as well, since their error is what those plots show.
+   - Only `ok` rows are plotted (`converged = true` in the raw data tables); every other status is omitted (`NaN`) from the runtime plots, `local_minimum` included, since its time is the time to a different optimum. The conditioning sweeps' solution-error and iteration plots draw `wrong_solution` rows as well, since their error is what those plots show. The conditioning sweeps have no model-evaluation or runtime plots: their size is fixed, so those would show flat lines and times that follow the iteration counts; their pages show the error in the solution and the iterations instead, and their times are in the data tables.
    - Results stream line-by-line directly to Markdown tables in `docs/src/data/` as each model and optimizer measurement completes.
 
 ### Derivatives
@@ -254,9 +254,6 @@ its package is given (IND5), from the problem's own definition at its smallest s
 row is configured (D1). The column "Follows the recommendation" is read from the data files of `tables` (the
 multi-threaded and single-threaded results; `follows_cell`).
 """
-# A problem whose sweep is the condition number at one fixed size (CN11, CN12)
-is_conditioning_sweep(prob) = startswith(prob.size_metric_name, "Condition Number")
-
 function rows_section(problem_name::AbstractString, slug::AbstractString; tables=ProblemScalingBenchmarkResult[])
     prob = registered_problem(problem_name)
     models = prob.generate_models(first(prob.default_sizes))
@@ -264,7 +261,7 @@ function rows_section(problem_name::AbstractString, slug::AbstractString; tables
         m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
         "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_cell(o.name, tables)) |"
     end
-    every = is_conditioning_sweep(prob) ? "condition number" : "size"
+    every = SmoothOptimizerBenchmark.is_conditioning_sweep(prob) ? "condition number" : "size"
     soo_line = "The `SecondOrderOptimization` row runs, at each $(every), exactly what NLLSModel's `recommendoptimizer` " *
         "returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code."
     unbuilt = haskey(UNBUILT_NOTES, slug) ? "\n\n" * UNBUILT_NOTES[slug] : ""
@@ -818,11 +815,14 @@ The size is the dimension, ``d``. The rotation's degrees of freedom grow as ``d^
 """,
 )
 
-# The subsection of a problem whose rows carry an error in the solution (CN3): its two plots, from `plotdir`
-function solution_error_section(res::ProblemScalingBenchmarkResult, slug::AbstractString, plotdir::AbstractString, label::AbstractString)
+# The subsection of a problem whose rows carry an error in the solution (CN3): its two plots, from `plotdir`. `heading` is
+# its heading line: a `###` subsection of the optimizer section, or, on a conditioning sweep's page, which has no time
+# plots (CS1), a numbered `##` section of its own
+function solution_error_section(res::ProblemScalingBenchmarkResult, slug::AbstractString, plotdir::AbstractString, label::AbstractString;
+                                heading::AbstractString = "### Error in the solution and iterations$(label)")
     return """
 
-### Error in the solution and iterations$(label)
+$(heading)
 
 The first plot shows each row's relative error in the solution, ``\\lVert \\mathbf{x} - \\mathbf{x}^\\star \\rVert / \\lVert \\mathbf{x}^\\star \\rVert``, at the point it stopped, against $(res.size_metric_name) (an error below 1e-16 is drawn at 1e-16), and the second its iteration count. A row that is not `ok` at a value is missing there.
 
@@ -864,6 +864,9 @@ function generate_problem_markdown(res::ProblemScalingBenchmarkResult, slug::Str
     end
 
     has_phase1 = !isempty(res.size_results) && any(sr -> length(sr.model_results) > 1, res.size_results)
+    # A conditioning sweep (CS1) has no time plots, as `generate_all_plots` makes none for it: its page has the error in the
+    # solution and the iterations in their place, and its sections are numbered without a gap
+    sweep = SmoothOptimizerBenchmark.is_conditioning_sweep(res)
 
     phase1_section = if has_phase1
         """
@@ -881,27 +884,50 @@ This problem uses `$(target_model_name)` universally across all solvers via its 
 """
     end
 
+    optimizer_section = """
+## 2. Optimizer Evaluation Scaling
+
+The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given in the table above (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
+
+![$(res.problem) Optimizer Scaling](../assets/plots/$(slug)_optimizers.png)
+$(SmoothOptimizerBenchmark.has_solution_errors(res) ? solution_error_section(res, slug, "../assets/plots", "") : "")
+---
+"""
+    # A sweep's own first section: its two plots, or a line where its table has no error in the solution
+    no_errors_line(label) = "\nNo row of this table$(label) carries an error in the solution, so it has no solution-error or iteration plot.\n"
+    sweep_section = """
+$(SmoothOptimizerBenchmark.has_solution_errors(res) ?
+    solution_error_section(res, slug, "../assets/plots", ""; heading = "## 1. Error in the Solution and Iterations") :
+    "## 1. Error in the Solution and Iterations\n" * no_errors_line(""))
+The size is fixed, so this problem has no model-evaluation or runtime plot; the times are in the raw data tables.
+
+---
+"""
+    plot_sections = sweep ? sweep_section : phase1_section * "\n---\n\n" * optimizer_section
+    st_n, raw_n, analysis_n = sweep ? (single_threaded === nothing ? (0, 2, 3) : (2, 3, 4)) :
+        (single_threaded === nothing ? (0, 3, 4) : (3, 4, 5))
+
     single_threaded_section = if single_threaded === nothing
         ""
     else
-        st_phase1 = any(sr -> length(sr.model_results) > 1, single_threaded.size_results)
+        st_phase1 = !sweep && any(sr -> length(sr.model_results) > 1, single_threaded.size_results)
         model_plot = st_phase1 ? "\n![$(res.problem) Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/$(slug)_models.png)\n" : ""
+        optimizer_plot = sweep ? "" : "\n![$(res.problem) Optimizer Scaling, 1 thread](../assets/plots/single_threaded/$(slug)_optimizers.png)\n"
         st_error_plots = SmoothOptimizerBenchmark.has_solution_errors(single_threaded) ?
-            solution_error_section(single_threaded, slug, "../assets/plots/single_threaded", ", 1 thread") : ""
+            solution_error_section(single_threaded, slug, "../assets/plots/single_threaded", ", 1 thread") :
+            sweep ? no_errors_line(", 1 thread") : ""
+        every = sweep ? "condition number" : "size"
         """
-## 3. Single-Threaded Results
+## $(st_n). Single-Threaded Results
 
 The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
-$(model_plot)
-![$(res.problem) Optimizer Scaling, 1 thread](../assets/plots/single_threaded/$(slug)_optimizers.png)
-$(st_error_plots)
+stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).
+$(model_plot)$(optimizer_plot)$(st_error_plots)
 - [View Single-Threaded Raw Benchmark Results Data (Markdown Table)](../data/single_threaded/$(slug).md)
 
 ---
 """
     end
-    raw_n, analysis_n = single_threaded === nothing ? (3, 4) : (4, 5)
 
     model_summary_line = has_phase1 ? "- **Model Efficiency**: $(model_summary_str)" : "- **Model Architecture**: Handled universally via `$(target_model_name)` with built-in zero-allocation adapters."
 
@@ -927,17 +953,7 @@ $(PROBLEM_DESCRIPTIONS[slug])
 $(rows_section(res.problem, slug; tables = single_threaded === nothing ? [res] : [res, single_threaded]))
 $(recommendations_section(res, single_threaded))
 $(get(PROBLEM_NOTES, slug, ""))
-$(phase1_section)
----
-
-## 2. Optimizer Evaluation Scaling
-
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given in the table above (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
-
-![$(res.problem) Optimizer Scaling](../assets/plots/$(slug)_optimizers.png)
-$(SmoothOptimizerBenchmark.has_solution_errors(res) ? solution_error_section(res, slug, "../assets/plots", "") : "")
----
-
+$(plot_sections)
 $(single_threaded_section)
 ## $(raw_n). Raw Data
 
