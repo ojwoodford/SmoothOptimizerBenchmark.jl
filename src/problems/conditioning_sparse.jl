@@ -96,13 +96,14 @@ function build_jump_sparse_conditioning(κ::Real, n::Int=SPARSE_CONDITIONING_N)
     return MathOptNLSModel(model, [F_left; F_right; F_mid])
 end
 
-function create_sparse_conditioning_problem()
+# `n` is the number of unknowns: SPARSE_CONDITIONING_N in the benchmark; the tests also build it smaller, where κ must
+# stay below 4/λ₁(n)
+function create_sparse_conditioning_problem(n::Int=SPARSE_CONDITIONING_N)
     ProblemDefinition(
         "Sparse Conditioning Sweep",
         :large_sparse,
         copy(SPARSE_CONDITIONING_KAPPAS),
         κ -> begin
-            n = SPARSE_CONDITIONING_N
             x0 = sparse_conditioning_startpoint(n)
 
             # Model 1: NLLSModel, sparse
@@ -154,6 +155,6 @@ function create_sparse_conditioning_problem()
         # Derivatives (DM1): every cost has at most 3 inputs
         derivatives = :autodiff,
         # The stated solution, the same at every κ, in the variables' layout (CN2)
-        reference_solution = _ -> sparse_conditioning_solution()
+        reference_solution = _ -> sparse_conditioning_solution(n)
     )
 end
