@@ -1,18 +1,23 @@
 # Ill-Conditioned Polynomial Fitting Problem (Medium Dense)
 #
-# A least-squares fit of n coefficients to m = 8n samples, the size swept being n, at the same condition number at every
-# size (`improvements.md` item 30): the one ill-conditioned size sweep of the benchmark. The basis is the Chebyshev
+# A least-squares fit of n coefficients to m = 8n samples, the size swept being n, at nearly the same condition number
+# at every size (`improvements.md` item 30): the one ill-conditioned size sweep of the benchmark. The basis is the Chebyshev
 # polynomials of an interval wider than the data, T_{k−1}(t/s) for data on [−1, 1], with the stretch s ≥ 1 chosen at each
-# n so that cond(J) is POLYFIT_TARGET_COND (a contrivance, accepted as such: decision 3 of the specification). Below about
-# 14 coefficients much of that ill-conditioning is in the columns' norms, so a diagonal scaling of the coefficients would
-# remove part of it. The Jacobian (QR of J) and normal-equations (JᵀJ) formulations differ here: forming JᵀJ squares the
-# condition number to about 1.6e19, beyond Float64. The residuals are scaled by POLYFIT_SCALE so that the smallest squared
+# n so that cond(V) of the scaled basis matrix V is POLYFIT_TARGET_COND (a contrivance, accepted as such: decision 3 of the
+# specification). Below about 14 coefficients much of that ill-conditioning is in the columns' norms, so a diagonal scaling
+# of the coefficients would remove part of it. The residuals are scaled by POLYFIT_SCALE (σ) so that the smallest squared
 # singular value of J is far above 1e-12, the absolute floor Levenberg–Marquardt once put on its damping.
 #
-# The problem is linear, so its least-squares minimum is computed once per size in extended precision
-# (`polyfit_reference`), and each row records its excess cost over it, also in extended precision (N4): in Float64 the
-# cost of an iterate is rounded at about 1e-8 relative, and the gradient norm is rounding noise at the minimum, so neither
-# can compare formulations.
+# Each residual sees its prediction s_i = V[i, :]·p through a mild response, r_i = ψ(s_i) − y_i with
+# ψ(s) = s + 0.1·σ·sin(s/σ) (PF1): a contrivance, so that the residuals are not affine and no model can reduce the problem
+# to a fixed quadratic when it is built. J = Diagonal(ψ′(s))·V with ψ′ in [0.9, 1.1], so cond(J) is cond(V) at the start
+# (all zeros, ψ′ = 1.1 in every row) and within a factor 1.1/0.9 ≈ 1.22 of it at every point. The Jacobian (QR of J) and
+# normal-equations (JᵀJ) formulations differ here: forming JᵀJ squares the condition number to about 1.6e19, beyond
+# Float64.
+#
+# The minimum is computed once per size in extended precision (`polyfit_reference`), and each row records its excess cost
+# over it, also in extended precision (N4): in Float64 the cost of an iterate is rounded at about 1e-8 relative, and the
+# gradient norm is rounding noise at the minimum, so neither can compare formulations.
 #
 # One Vector{Float64} variable at every size, so that the static linear system's size limit (16) is not a second thing
 # changing along the sweep. A cost has n inputs, more than 8 from n = 10: analytic (DM1), each cost with its Jacobian, its
@@ -21,7 +26,7 @@ using Static, StaticArrays, LinearAlgebra
 using SecondOrderOptimization, NLLSModel, LeastSquaresOptim
 
 const POLYFIT_SCALE = 1e4
-# The condition number of J at every size (the value the monomial fit of degree 13 on [0, 1] had); a choice, not a
+# The condition number of the scaled basis V at every size, and of J at the start (the value the monomial fit of degree 13 on [0, 1] had); a choice, not a
 # measured threshold
 const POLYFIT_TARGET_COND = 4e9
 # The data points per coefficient
@@ -67,29 +72,48 @@ function polyfit_stretch(n::Int)
     end
 end
 
+# The response ψ(s) = s + 0.1·σ·sin(s/σ), σ = POLYFIT_SCALE, through which each residual sees its prediction s, and its
+# first two derivatives: ψ′ is in [0.9, 1.1] and |ψ″| ≤ 0.1/σ. Generic, so that the reference evaluates them in BigFloat
+polyfit_response(s) = s + 0.1 * POLYFIT_SCALE * sin(s / POLYFIT_SCALE)
+polyfit_response_slope(s) = 1 + 0.1 * cos(s / POLYFIT_SCALE)
+polyfit_response_curvature(s) = -0.1 / POLYFIT_SCALE * sin(s / POLYFIT_SCALE)
+
 struct PolyFitResidual <: AbstractResidual
-    v::Vector{Float64}     # the row of J: POLYFIT_SCALE · T_{k−1}(t/s), k = 1 … n
+    v::Vector{Float64}     # the row of the scaled basis V: POLYFIT_SCALE · T_{k−1}(t/s), k = 1 … n
     y::Float64
     r::Vector{Float64}     # the residual
-    J::Matrix{Float64}     # its Jacobian, 1 × n: the row v
+    J::Matrix{Float64}     # its Jacobian, 1 × n: ψ′(s)·v
 end
-PolyFitResidual(v::AbstractVector, y::Real) = PolyFitResidual(Vector{Float64}(v), Float64(y), zeros(1), reshape(Vector{Float64}(v), 1, :))
+PolyFitResidual(v::AbstractVector, y::Real) = PolyFitResidual(Vector{Float64}(v), Float64(y), zeros(1), zeros(1, length(v)))
 NLLSModel.ndeps(::PolyFitResidual) = static(1)
 NLLSModel.nres(::PolyFitResidual) = 1
 NLLSModel.varindices(::PolyFitResidual) = 1
 NLLSModel.getvars(::PolyFitResidual, vars::AbstractVector) = (vars[1]::Vector{Float64},)
 Base.eltype(::PolyFitResidual) = Float64
-function NLLSModel.computeresidual(res::PolyFitResidual, p::Vector{Float64})
-    acc = -res.y
+# The prediction s = v·p
+function polyfit_prediction(res::PolyFitResidual, p::Vector{Float64})
+    s = 0.0
     @inbounds for k in eachindex(res.v)
-        acc += res.v[k] * p[k]
+        s += res.v[k] * p[k]
     end
-    res.r[1] = acc
+    return s
+end
+function NLLSModel.computeresidual(res::PolyFitResidual, p::Vector{Float64})
+    res.r[1] = polyfit_response(polyfit_prediction(res, p)) - res.y
     return res.r
 end
-# The hand-written Jacobian (the problem is analytic, DM1): the residual is linear in the coefficients, so its Jacobian is
-# the row v, which the cost holds as its 1 × n buffer
-NLLSModel.computeresjac(::StaticInt{1}, res::PolyFitResidual, p::Vector{Float64}) = (NLLSModel.computeresidual(res, p), res.J)
+# The hand-written Jacobian (the problem is analytic, DM1): ψ′(s)·v, into the cost's 1 × n buffer, with the residual from
+# the same sincos
+function NLLSModel.computeresjac(::StaticInt{1}, res::PolyFitResidual, p::Vector{Float64})
+    s = polyfit_prediction(res, p)
+    sn, cs = sincos(s / POLYFIT_SCALE)
+    res.r[1] = s + 0.1 * POLYFIT_SCALE * sn - res.y
+    d = 1 + 0.1 * cs
+    @inbounds for k in eachindex(res.v)
+        res.J[1, k] = d * res.v[k]
+    end
+    return res.r, res.J
+end
 
 """
     polyfit_data(n) -> (V, y)
@@ -106,19 +130,48 @@ end
 const POLYFIT_PRECISION = 256
 const POLYFIT_REFERENCES = Dict{Int, Any}()
 
+# The cost ½‖ψ(V·p) − y‖², in the arithmetic of its arguments
+polyfit_cost(V, y, p) = 0.5 * sum(abs2, polyfit_response.(V * p) .- y)
+
+# The bounds that make the reference the global minimum (PF1). The Hessian is Σ_i (ψ′(s_i)² + r_i·ψ″(s_i))·v_i v_iᵀ, with
+# ψ′² ≥ 0.81 and |ψ″| ≤ 0.1/σ, so every weight is positive wherever every |r_i| < 8.1σ; that set is convex in p (each
+# condition is an interval in s_i, ψ being increasing), so the cost is strictly convex there, with one minimizer. Outside
+# it some |r_i| ≥ 8.1σ, so the cost is at least ½(8.1σ)² ≈ 3.28e9. A stationary point with every |r_i| < 8.1σ and a cost
+# below 3.28e9 is therefore the global minimum
+const POLYFIT_MAX_RESIDUAL = 8.1 * POLYFIT_SCALE
+const POLYFIT_MAX_COST = 3.28e9
+
 """
-    polyfit_reference(n) -> (; V, y, minimum)
+    polyfit_reference(n) -> (; V, y, minimum, minimizer)
 
 The data of the fit with `n` coefficients in extended precision (`BigFloat`, $(POLYFIT_PRECISION) bits, from the Float64
-data), and its least-squares minimum cost. Computed once per size.
+data), its minimum cost and its minimizer: Newton's method on the cost, from the linear least-squares solution, until the
+step is below 1e-60 of the iterate. It checks that every residual there is below 8.1σ in magnitude and the cost below
+3.28e9, which make it the global minimum. Computed once per size.
 """
 function polyfit_reference(n::Int)
     return get!(POLYFIT_REFERENCES, n) do
         setprecision(BigFloat, POLYFIT_PRECISION) do
             V, y = polyfit_data(n)
             Vb, yb = big.(V), big.(y)
-            xb = qr(Vb) \ yb
-            (; V=Vb, y=yb, minimum=0.5 * sum(abs2, Vb * xb - yb))
+            p = qr(Vb) \ yb
+            converged = false
+            for _ in 1:100
+                s = Vb * p
+                r = polyfit_response.(s) .- yb
+                d = polyfit_response_slope.(s)
+                H = Vb' * ((d .^ 2 .+ r .* polyfit_response_curvature.(s)) .* Vb)
+                Δ = cholesky(Symmetric(H)) \ (Vb' * (d .* r))
+                p .-= Δ
+                converged = norm(Δ) <= big"1e-60" * norm(p)
+                converged && break
+            end
+            converged || error("polyfit_reference: Newton's method did not converge at n = $n")
+            r = polyfit_response.(Vb * p) .- yb
+            cost = 0.5 * sum(abs2, r)
+            maximum(abs, r) < POLYFIT_MAX_RESIDUAL || error("polyfit_reference: at n = $n a residual at the minimum is 8.1σ or more")
+            cost < POLYFIT_MAX_COST || error("polyfit_reference: at n = $n the minimum cost is 3.28e9 or more")
+            (; V=Vb, y=yb, minimum=cost, minimizer=p)
         end
     end
 end
@@ -126,14 +179,14 @@ end
 """
     polyfit_excess_cost(n, x) -> Float64
 
-The cost at `x` (`n` coefficients) minus the least-squares minimum, both computed in extended precision.
+The cost at `x` (`n` coefficients) minus the minimum, both computed in extended precision.
 """
 function polyfit_excess_cost(n::Int, x::AbstractVector{<:Real})
     length(x) == n || return NaN
     all(isfinite, x) || return NaN
     ref = polyfit_reference(n)
     return setprecision(BigFloat, POLYFIT_PRECISION) do
-        Float64(0.5 * sum(abs2, ref.V * big.(x) - ref.y) - ref.minimum)
+        Float64(polyfit_cost(ref.V, ref.y, big.(x)) - ref.minimum)
     end
 end
 
@@ -143,12 +196,16 @@ polyfit_ncoeffs(m::LeastSquaresProblem) = length(m.x)
 polyfit_ncoeffs(m::NLLSModel.Model) = length(m.variables[1])
 polyfit_ncoeffs(m::AbstractNLSModel) = m.meta.nvar
 
-# The JuMP model (IND3d): the residuals are affine in the coefficients, so they are JuMP affine expressions, V[i, :]·p − y[i]
+# The JuMP model (IND3d): the predictions s_i = V[i, :]·p as subexpressions, then each residual ψ(s_i) − y_i, written out
+# (a legacy nonlinear expression cannot call an unregistered Julia function), as the dense sweep's model writes φ. No
+# residual is affine, so NLPModelsJuMP cannot reduce any of them to a quadratic (PF1)
 function build_jump_polynomial_fitting(V::Matrix{Float64}, y::Vector{Float64})
     n = size(V, 2)
+    σ = POLYFIT_SCALE
     model = JuMP.Model()
     @variable(model, p[k = 1:n], start = 0.0)
-    F = [@expression(model, sum(V[i, k] * p[k] for k in 1:n) - y[i]) for i in eachindex(y)]
+    @NLexpression(model, s[i = eachindex(y)], sum(V[i, k] * p[k] for k in 1:n))
+    F = [@NLexpression(model, s[i] + 0.1 * σ * sin(s[i] / σ) - y[i]) for i in eachindex(y)]
     return MathOptNLSModel(model, F)
 end
 
@@ -223,7 +280,7 @@ function create_polynomial_fitting_problem()
         # The standard rows (decision 16, IND3d), each wrapped to record its excess cost
         OptimizerDefinition[polyfit_optimizer(o.name, o.optimize) for o in get_standard_optimizers()],
         "Coefficients n",
-        # The least-squares minimum in extended precision (IT4)
+        # The minimum in extended precision (IT4)
         n -> Float64(polyfit_reference(n).minimum);
         # Derivatives (DM1): a cost has n inputs, more than 8 from n = 10
         derivatives = :analytic

@@ -154,8 +154,8 @@ const DM_MODES = Dict(
     end
 
     # Each analytic Jacobian is right, and of the types the autodiff path returned
-    # The polynomial fit's residual (CN10: one Vector{Float64} variable, the cost owning its 1 × n Jacobian) against
-    # central differences, at n = 4 and 14
+    # The polynomial fit's residual (CN10: one Vector{Float64} variable, the cost owning its 1 × n Jacobian; PF1: ψ of its
+    # prediction, which is about σ here, where ψ′ is 1.02 and 1.06, not its 1.1 at 0) against central differences, at n = 4 and 14
     for N in (4, 14)
         V, y = DMB.polyfit_data(N)
         pres = DMB.PolyFitResidual(view(V, 17, :), y[17])
@@ -167,6 +167,7 @@ const DM_MODES = Dict(
         @test rel(J, Jfd) <= 1e-7
         @test r0 ≈ DMN.computeresidual(pres, p)
         @test r0 isa Vector{Float64} && J isa Matrix{Float64} && size(J) == (1, N)
+        @test abs(J[1] / V[17, 1] - 1.1) > 0.03
     end
     for d in (2, 9, 16)
         rng = DMB.MersenneTwister(d)
