@@ -208,6 +208,27 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     p_err = SB.rows_against_sweep(sweep_res, r -> r.solution_error; title = "t", ylabel = "y")
     @test p_err[1][:yaxis][:ticks] == SB.rows_against_sweep(with_errors, r -> r.solution_error; title = "t", ylabel = "y")[1][:yaxis][:ticks]
     @test !(p_err[1][:yaxis][:ticks] isa Tuple)
+
+    # The size axis of the model and optimizer plots is ticked at integers within the sizes, written plainly with no
+    # exponent: powers of 2 up to 32, else integer_log_ticks, only its powers of 10 if it gives more than 10
+    plain_ticks(ax) = (ax.xticks[1], ax.xticks[2])
+    @test plain_ticks(SB.size_axis([1, 2, 4, 8, 16, 32])) == ([1, 2, 4, 8, 16, 32], ["1", "2", "4", "8", "16", "32"])
+    @test SB.size_axis([3, 20]).xlims == (0.9 * 3, 1.125 * 20)
+    @test plain_ticks(SB.size_axis([64, 65536])) == ([100, 200, 500, 1000, 2000, 5000, 10000, 20000, 50000],
+                                                    ["100", "200", "500", "1000", "2000", "5000", "10000", "20000", "50000"])
+    @test plain_ticks(SB.size_axis([4, 256])) == ([5, 10, 20, 50, 100, 200], ["5", "10", "20", "50", "100", "200"])
+    @test SB.size_axis([10, 10^6]).xticks[1] == [10, 100, 1000, 10000, 100000, 1000000]
+    @test !haskey(SB.size_axis([64, 65536]), :xlims)
+    # and so on every stored size-swept problem, in both folders
+    stored = joinpath(pkgdir(SmoothOptimizerBenchmark), "docs", "src", "data")
+    for dir in (stored, joinpath(stored, "single_threaded")), r in load_all_problem_markdown(dir)
+        SB.is_conditioning_sweep(r) && continue
+        ticks, labels = SB.size_axis(r.sizes).xticks
+        @test !isempty(ticks) && eltype(ticks) <: Integer && labels == string.(ticks)
+        @test minimum(r.sizes) <= minimum(ticks) && maximum(ticks) <= maximum(r.sizes)
+        @test !any(l -> occursin(r"[e^.]", l), labels)
+    end
+
     rm.((tmp_plot_dir, err_dir, data_dir, up_dir, sweep_dir, sweep_data, sweep_up); recursive=true, force=true)
 
     # The single-threaded table is in scaling_single_threaded.jl (the threaded group)

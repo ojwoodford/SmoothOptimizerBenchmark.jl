@@ -42,17 +42,22 @@ function problem_slug(name::String)
     end
 end
 
-"""
-    small_size_axis(sizes) -> NamedTuple
-
-Log-scale x-axis settings for problems whose sizes are all at most 32: power-of-2 ticks within the
-size range, and limits just outside the smallest and largest sizes. Larger problems use the defaults.
-"""
-function small_size_axis(sizes)
+# Log-scale x-axis settings for a size sweep: the sizes are integers, so the ticks are integers written plainly, with no
+# exponents. Sizes all at most 32 get power-of-2 ticks within the range and limits just outside the smallest and largest
+# sizes; larger ranges get the ticks of `integer_log_ticks`, only the powers of 10 if that gives more than 10. Internal,
+# so a comment and not a docstring (the API page documents every docstring)
+function size_axis(sizes)
     lo, hi = minimum(sizes), maximum(sizes)
-    hi <= 32 || return NamedTuple()
-    ticks = [2^k for k in 0:5 if lo <= 2^k <= hi]
-    return (xticks = (ticks, string.(ticks)), xlims = (0.9 * lo, 1.125 * hi))
+    if hi <= 32
+        ticks = [2^k for k in 0:5 if lo <= 2^k <= hi]
+        return (xticks = (ticks, string.(ticks)), xlims = (0.9 * lo, 1.125 * hi))
+    end
+    ticks = integer_log_ticks(lo, hi)
+    if length(ticks) > 10
+        powers = filter(t -> t == 10^round(Int, log10(t)), ticks)
+        isempty(powers) || (ticks = powers)
+    end
+    return (xticks = (ticks, string.(ticks)),)
 end
 
 # The color of each package's models and rows, alphabetically by package (IND8); the colors are as they were (decision 9)
@@ -198,7 +203,7 @@ function plot_model_scaling(res::ProblemScalingBenchmarkResult; outdir=DEFAULT_P
     model_mean_ranks = compute_mean_ranks(all_models, sizes, get_model_time)
     sort!(all_models, by = m -> (model_mean_ranks[m], m), rev = true)
 
-    plot_kwargs = small_size_axis(sizes)
+    plot_kwargs = size_axis(sizes)
 
     p = plot(
         title = "$(res.problem): Model Evaluation Scaling$(title_suffix)",
@@ -338,7 +343,7 @@ function plot_optimizer_scaling(res::ProblemScalingBenchmarkResult; outdir=DEFAU
     opt_mean_ranks = compute_mean_ranks(all_optimizers, sizes, get_opt_time)
     sort!(all_optimizers, by = o -> (opt_mean_ranks[o], o), rev = true)
 
-    plot_kwargs = small_size_axis(sizes)
+    plot_kwargs = size_axis(sizes)
 
     p = plot(
         title = "$(res.problem): Optimizer Convergence Scaling$(title_suffix)",
