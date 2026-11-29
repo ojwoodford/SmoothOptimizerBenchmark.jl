@@ -87,6 +87,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 4. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e12`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **329.96 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (2/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **6.41 ms** (4 iterations, final cost `1.74e-29`).
+- **Model Efficiency**: At Condition Number κ = `1.0e12`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **137.88 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (2/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **6.14 ms** (4 iterations, final cost `1.74e-29`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

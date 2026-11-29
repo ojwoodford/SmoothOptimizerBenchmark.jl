@@ -10,18 +10,18 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Dimension n | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 1 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.24e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.16e-05 |
-| 2 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.92e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.44e-05 |
-| 3 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.69e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.38e-05 |
-| 4 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.202 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000129 |
-| 6 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00893 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000146 |
-| 8 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000295 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000525 |
-| 12 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0165 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00295 |
-| 16 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0423 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0114 |
-| 20 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0474 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.041 |
-| 24 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0801 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.136 |
-| 28 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.216 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.346 |
-| 32 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.384 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.889 |
+| 1 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.31e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.85e-05 |
+| 2 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.91e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.66e-05 |
+| 3 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.35e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.48e-05 |
+| 4 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.197 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000115 |
+| 6 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000339 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00011 |
+| 8 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000207 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.000285 |
+| 12 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00117 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.00204 |
+| 16 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0114 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.009 |
+| 20 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.026 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0307 |
+| 24 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.0764 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.107 |
+| 28 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.134 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.27 |
+| 32 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.284 | `dogleg` · `jacobian` · `none` · `dense` · `cholesky` · `Float64` | 0.687 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 

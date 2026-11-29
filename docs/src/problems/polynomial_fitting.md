@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Coefficients n = `64`, **`JuMP`** achieves the fastest Cost + Linear System evaluation at **13.79 μs** (128 B allocated).
-- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`MadNLP`** is fastest at **1.08 ms** (3 iterations, final cost `8.39e-03`).
+- **Model Efficiency**: At Coefficients n = `64`, **`JuMP`** achieves the fastest Cost + Linear System evaluation at **13.00 μs** (128 B allocated).
+- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`MadNLP`** is fastest at **1.01 ms** (3 iterations, final cost `8.39e-03`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
