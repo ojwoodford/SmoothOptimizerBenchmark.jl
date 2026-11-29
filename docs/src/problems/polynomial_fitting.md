@@ -12,17 +12,17 @@
 
 ## The Problem
 
-Fit a polynomial with ``n`` coefficients to ``m = 8n`` samples of a smooth curve, ``y_i = \sin(3t_i) + 0.01\cos(17t_i)``, at evenly spaced points ``t_i`` in ``[-1, 1]``. The polynomial is written in a Chebyshev basis stretched by a factor ``s \ge 1``, ``T_0(t/s), \dots, T_{n-1}(t/s)``, so that the data cover only the middle of the interval on which the basis is well behaved:
+Fit a polynomial with ``n`` coefficients to ``m = 8n`` samples of a smooth curve, ``y_i = \sin(3t_i) + 0.01\cos(17t_i)``, at evenly spaced points ``t_i`` in ``[-1, 1]``. The polynomial is written in a Chebyshev basis stretched by a factor ``s \ge 1``, ``T_0(t/s), \dots, T_{n-1}(t/s)``, so that the data cover only the middle of the interval on which the basis is well behaved. The polynomial's value ``u_i`` at each point is seen through a mild response ``\psi``, as a calibration fit sees a quantity through a sensor whose response is slightly nonlinear:
 
 ```math
-f(\mathbf{c}) = \tfrac12 \sum_{i=1}^{m} \Bigl(\sigma \bigl(\textstyle\sum_{k=0}^{n-1} c_k\, T_k(t_i / s) - y_i\bigr)\Bigr)^2, \qquad \sigma = 10^4 .
+f(\mathbf{c}) = \tfrac12 \sum_{i=1}^{m} \Bigl(\sigma \bigl(\psi(u_i) - y_i\bigr)\Bigr)^2, \qquad u_i = \sum_{k=0}^{n-1} c_k\, T_k(t_i / s), \qquad \psi(u) = u + 0.1 \sin u, \qquad \sigma = 10^4 .
 ```
 
-The residuals are linear in the unknowns, so this is ordinary linear least squares, and in exact arithmetic one step from the starting point (all coefficients zero) would land on the answer. The difficulty is numerical. The stretch is chosen at each ``n`` so that the Jacobian's condition number is ``4 \times 10^9`` at every size (``s`` is about 840 at 4 coefficients, 2.9 at 14 and 1.07 at 64): this is the benchmark's one size sweep that is ill-conditioned at every size, and the construction that keeps the condition number fixed is contrived. Below about 14 coefficients much of that ill-conditioning is in the columns' norms, so a scaling of the coefficients would remove part of it there (at 4 coefficients the condition number after scaling the columns to unit norm is about ``4 \times 10^6``). Forming ``\mathbf{J}^T \mathbf{J}`` squares the condition number, to about ``1.6 \times 10^{19}``, which is more than double precision can represent (about ``10^{16}``). An optimizer that forms ``\mathbf{J}^T \mathbf{J}`` therefore loses the answer's accuracy before it starts; one that factorizes ``\mathbf{J}`` itself does not. Because the cost of a computed answer is itself rounded, each row is scored by its excess cost over the true minimum, both computed in extended precision.
+The response ``\psi`` is a contrivance, like the stretch. It is there so that the residuals are not affine in the unknowns: with affine residuals this would be linear least squares, which a modelling package can reduce to a fixed quadratic when the model is built, and one step from the start (all coefficients zero) would land on the answer; with ``\psi`` every optimizer has to evaluate the residuals and iterate. It is mild: its slope ``1 + 0.1\cos u`` is between 0.9 and 1.1 everywhere, and between 1.06 and 1.10 over the values the fit takes at the solution (``|u_i| \le 0.93``). The difficulty is still numerical, and the problem is not a test of nonlinearity. The stretch is chosen at each ``n`` so that the scaled basis matrix ``\mathbf{V}`` (``V_{ik} = \sigma T_{k-1}(t_i/s)``) has condition number ``4 \times 10^9`` at every size (``s`` is about 840 at 4 coefficients, 2.9 at 14 and 1.07 at 64). The Jacobian is ``\operatorname{diag}(\psi'(u_i))\, \mathbf{V}``, so its condition number is ``4 \times 10^9`` at the start, where every slope is 1.1, and within a factor ``1.1/0.9 \approx 1.22`` of it everywhere; at the solution it is 3.97 to ``3.99 \times 10^9``. This is the benchmark's one size sweep that is ill-conditioned at every size, and the construction that keeps the condition number fixed is contrived. Below about 14 coefficients much of that ill-conditioning is in the columns' norms, so a scaling of the coefficients would remove part of it there (at 4 coefficients the condition number after scaling the columns to unit norm is about ``4 \times 10^6``). Forming ``\mathbf{J}^T \mathbf{J}`` squares the condition number, to about ``1.6 \times 10^{19}``, which is more than double precision can represent (about ``10^{16}``). An optimizer that forms ``\mathbf{J}^T \mathbf{J}`` therefore loses the answer's accuracy before it starts; one that factorizes ``\mathbf{J}`` itself does not. Because the cost of a computed answer is itself rounded, each row is scored by its excess cost over the true minimum, both computed in extended precision. The minimum is found by Newton's method in extended precision from the linear fit's solution; it is the only minimum, since the cost is strictly convex wherever every residual is below ``8.1\sigma`` and is above ``3.28 \times 10^9`` everywhere else, while the minimum is at most ``7.2 \times 10^6``. From 35 coefficients, where the linear fit's minimum is close to zero, this one is not (``1.5 \times 10^{-3}`` at 35, against ``2.6 \times 10^{-12}`` for the linear fit), since ``\psi`` of a polynomial is not a polynomial.
 
 ### Where it is used
 
-Polynomial regression and trend fitting, calibration curves, and any linear fit whose basis functions are nearly dependent. It is in the benchmark as a test of numerical accuracy, not of nonlinearity.
+Polynomial regression and trend fitting, calibration curves through a sensor with a slightly nonlinear response, and any fit whose basis functions are nearly dependent. It is in the benchmark as a test of numerical accuracy, not of nonlinearity.
 
 ### Similar problems
 
@@ -30,7 +30,7 @@ Problems that are poorly conditioned because some combination of unknowns barely
 
 ### How it scales
 
-The size is the number of coefficients, ``n``, with 8 data points per coefficient. The conditioning is the same at every size. The work per iteration is that of a dense ``8n \times n`` least-squares problem, proportional to ``n^3``, whether the optimizer forms ``\mathbf{J}^T \mathbf{J}`` (``8n^3``) or factorizes ``\mathbf{J}`` (about ``16n^3``).
+The size is the number of coefficients, ``n``, with 8 data points per coefficient. The conditioning is nearly the same at every size. The work per iteration is that of a dense ``8n \times n`` least-squares problem, proportional to ``n^3``, whether the optimizer forms ``\mathbf{J}^T \mathbf{J}`` (``8n^3``) or factorizes ``\mathbf{J}`` (about ``16n^3``).
 
 | | In terms of the size | Smallest | Largest |
 |:---|:---|---:|---:|
@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Coefficients n = `64`, **`JuMP`** achieves the fastest Cost + Linear System evaluation at **13.00 μs** (128 B allocated).
-- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`MadNLP`** is fastest at **1.01 ms** (3 iterations, final cost `8.39e-03`).
+- **Model Efficiency**: At Coefficients n = `64`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **76.96 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **13.59 ms** (16 iterations, final cost `4.49e-15`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

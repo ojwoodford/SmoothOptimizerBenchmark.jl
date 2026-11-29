@@ -10,16 +10,16 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Coefficients n | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 4 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000132 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 9.84e-05 |
-| 5 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000158 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 6.79e-05 |
-| 7 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0236 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0234 |
-| 10 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0274 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000146 |
-| 14 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0146 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000173 |
-| 19 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000224 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000243 |
-| 25 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000135 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000339 |
-| 35 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000181 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000538 |
-| 47 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000274 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000841 |
-| 64 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000434 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00139 |
+| 4 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000153 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000101 |
+| 5 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0227 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0247 |
+| 7 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000127 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000138 |
+| 10 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0271 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000139 |
+| 14 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.0143 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000193 |
+| 19 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000184 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000274 |
+| 25 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000113 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000372 |
+| 35 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00018 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000597 |
+| 47 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000278 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000926 |
+| 64 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.000429 | `dogleg` · `jacobian` · `none` · `dense` · `qr` · `Float64` | 0.00158 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 

@@ -28,7 +28,7 @@ Ill-conditioned dense least squares is the core of inverse problems and paramete
 
 ### Similar problems
 
-The [ill-conditioned polynomial fit](polynomial_fitting.md) holds the condition number fixed at ``4 \times 10^9`` while its size grows; this problem holds the size fixed and sweeps the condition number. The [sparse conditioning sweep](conditioning_sparse.md) does the same at a large size with a sparse, tridiagonal Jacobian.
+The [ill-conditioned polynomial fit](polynomial_fitting.md) holds the condition number at about ``4 \times 10^9`` while its size grows; this problem holds the size fixed and sweeps the condition number. The [sparse conditioning sweep](conditioning_sparse.md) does the same at a large size with a sparse, tridiagonal Jacobian.
 
 ### How it scales
 

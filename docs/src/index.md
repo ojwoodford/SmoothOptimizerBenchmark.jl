@@ -97,7 +97,7 @@ Each problem shows how performance changes with one thing, its size (or, for the
 | Sparse Multi-dimensional Rosenbrock | variables ``n`` | each unknown coupled to its neighbour; the start, 0.5 | 3.16, 3.16, 3.16 (``n`` = 100, 500, 1000) |
 | Exponential Curve Fitting | data points ``m`` | 3 unknowns; the model and the noise | 10.5, 10.8, 10.8 (``m`` = 64, 1024, 65536) |
 | Robust Exponential Curve Fitting | data points ``m`` | 3 unknowns; 30 % outliers; the Huber kernel | 10.6, 10.9, 10.8 (``m`` = 64, 1024, 65536) |
-| Ill-Conditioned Polynomial Fitting | coefficients ``n`` | ``4 \times 10^9``, by a Chebyshev basis stretched at each ``n``; 8 points per coefficient | ``4.0 \times 10^9`` at all ten sizes |
+| Ill-Conditioned Polynomial Fitting | coefficients ``n`` | ``4 \times 10^9`` at the start and within a factor 1.22 everywhere, by a Chebyshev basis stretched at each ``n``; 8 points per coefficient; the mild response ``\psi`` | ``4.0 \times 10^9`` at the start and 3.97 to ``3.99 \times 10^9`` at the solution, at all ten sizes (measured 2026-11-29) |
 | Dense Conditioning Sweep | condition number ``\kappa``, 1 to ``10^{12}`` | 100 unknowns, 400 residuals; the nonlinearity; the solution | ``\kappa`` (1.04 at ``\kappa = 1``) |
 | Sparse Conditioning Sweep | condition number ``\kappa``, 10 to ``10^8`` | 32768 unknowns, tridiagonal; the nonlinearity; the solution | ``\kappa/1.18`` to ``\kappa/1.14`` |
 | Dense Multi-dimensional Rosenbrock | dimension ``n`` | every pair coupled; the start, 0.5 | 2.12, 3.82, 4.86 (``n`` = 2, 8, 32) |

@@ -1,5 +1,5 @@
 Julia 1.13.4, started with -t 8
-Polynomial fitting, the dense conditioning sweep, affine alignment and robust Procrustes (the problems whose NLLSModel costs have run-time-sized Jacobians) were run in this environment, with NLLSModel 168e89b (item 36). The other problems' files are from the run of fb3e478 in the same environment with NLLSModel a329cad, except bundle adjustment's, which are from the run of 31c7131 with NLLSModel a69374d, whose recommendation for it is the same at every size.
+Polynomial fitting was rerun in this environment at 60174f2, after PF1 made its residuals nonlinear, with NLLSModel 168e89b. The dense conditioning sweep, affine alignment and robust Procrustes (with polynomial fitting, the problems whose NLLSModel costs have run-time-sized Jacobians) are from the run of fd09a01 in the same environment, with NLLSModel 168e89b (item 36). The other problems' files are from the run of fb3e478 in the same environment with NLLSModel a329cad, except bundle adjustment's, which are from the run of 31c7131 with NLLSModel a69374d, whose recommendation for it is the same at every size.
 Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/scripts/pub/env-release/Manifest.toml`
   [47edcb42] ADTypes v1.24.0
   [14f7f29c] AMD v0.5.4
