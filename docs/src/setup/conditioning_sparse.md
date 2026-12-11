@@ -10,21 +10,21 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Condition Number κ | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 10.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0166 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
-| 30.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0215 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
-| 100.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0199 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0172 |
-| 300.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0186 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0171 |
-| 1000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0168 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0183 |
-| 3000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0185 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0167 |
-| 10000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0159 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0182 |
-| 30000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0164 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
-| 100000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0158 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0172 |
-| 300000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.017 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0167 |
-| 1.0e6 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
-| 3.0e6 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 1.24 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.493 |
-| 1.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.328 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.31 |
-| 3.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.306 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.248 |
-| 1.0e8 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.303 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.278 |
+| 10.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0154 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0178 |
+| 30.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0152 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0178 |
+| 100.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0155 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0187 |
+| 300.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0158 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0179 |
+| 1000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0155 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 3000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0159 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0174 |
+| 10000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0155 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0172 |
+| 30000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0156 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0168 |
+| 100000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0156 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0177 |
+| 300000.0 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0156 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0183 |
+| 1.0e6 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0155 | `dogleg` · `hessian` · `none` · `sparse` · `ldl` · `Float64` | 0.0169 |
+| 3.0e6 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.925 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.923 |
+| 1.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.338 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.237 |
+| 3.0e7 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.254 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.246 |
+| 1.0e8 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.254 | `dogleg` · `jacobian` · `none` · `sparse` · `qr` · `Float64` | 0.247 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 

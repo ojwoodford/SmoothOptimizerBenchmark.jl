@@ -117,7 +117,7 @@ function pairing_table()
     return "| Package | Native model (the first that the problem has) |\n|:---|:---|\n" * join(rows, "\n")
 end
 
-# `single_threaded`: the same problems run with NLLSModel and BLAS on one thread, stored in `data/single_threaded/` and
+# `single_threaded`: the same problems run with Julia, NLLSModel and BLAS on one thread, stored in `data/single_threaded/` and
 # plotted in `assets/plots/single_threaded/`; each problem page shows them beside the multi-threaded results.
 # One trait per problem (`improvements.md` item 30): what each problem sweeps and what it holds fixed, with the
 # conditioning measured in the run that made it so (CN14). Not computed from the results: it describes the problems
@@ -210,8 +210,9 @@ Each problem has one derivative mode, which its NLLSModel and Standalone models 
 
 ### Multi-Threaded and Single-Threaded Tables
 Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
-file's header, BLAS at its own default; the **single-threaded** table runs NLLSModel and BLAS on one thread
-(`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`) and is stored separately, in `docs/src/data/single_threaded/`.
+file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
+(Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
+and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
 Each problem page shows both.
 
 ---
@@ -943,7 +944,7 @@ The size is fixed, so this problem has no model-evaluation or runtime plot; the 
         """
 ## $(st_n). Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
 stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).
 $(model_plot)$(optimizer_plot)$(st_error_plots)
 - [View Single-Threaded Raw Benchmark Results Data (Markdown Table)](../data/single_threaded/$(slug).md)

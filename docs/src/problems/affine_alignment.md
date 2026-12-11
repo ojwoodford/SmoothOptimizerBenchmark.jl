@@ -62,7 +62,7 @@ The plot below shows the log-log scaling of **Optimizer Runtime to Convergence**
 
 ## 3. Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
 stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
 
 ![Dense Affine Alignment Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/affine_alignment_models.png)
@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Dimension n = `32`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **43.66 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension n = `32` (7/12 solvers converged), **`SecondOrderOptimization`** is fastest at **270.13 ms** (4 iterations, final cost `1.14e-26`).
+- **Model Efficiency**: At Dimension n = `32`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **41.01 ms** (32 B allocated).
+- **Top Converged Optimizer**: At Dimension n = `32` (7/12 solvers converged), **`Optim (Newton)`** is fastest at **228.82 ms** (4 iterations, final cost `1.13e-26`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

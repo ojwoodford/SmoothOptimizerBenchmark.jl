@@ -10,18 +10,18 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Cameras Ncam | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 4 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.000589 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.000492 |
-| 8 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.323 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00166 |
-| 12 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00223 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00259 |
-| 16 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00373 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00397 |
-| 24 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00968 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00955 |
-| 32 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0352 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0187 |
-| 48 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.228 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0535 |
-| 64 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.332 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.112 |
-| 96 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.543 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.437 |
-| 128 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.679 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.765 |
-| 192 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 1.41 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 2.43 |
-| 256 | `levenbergmarquardt` · `hessian` · `eliminate` · `sparse` · `cholesky` · `Float64` | 8.88 | `levenbergmarquardt` · `hessian` · `eliminate` · `sparse` · `cholesky` · `Float64` | 11.8 |
+| 4 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.000574 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.000471 |
+| 8 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.461 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.401 |
+| 12 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00293 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0024 |
+| 16 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00406 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.00354 |
+| 24 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0107 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0089 |
+| 32 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0367 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.0179 |
+| 48 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.206 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.049 |
+| 64 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.265 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.135 |
+| 96 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.401 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.321 |
+| 128 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.544 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 0.666 |
+| 192 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 1.31 | `levenbergmarquardt` · `hessian` · `eliminate` · `dense` · `cholesky` · `Float64` | 2.25 |
+| 256 | `levenbergmarquardt` · `hessian` · `eliminate` · `sparse` · `cholesky` · `Float64` | 8.36 | `levenbergmarquardt` · `hessian` · `eliminate` · `sparse` · `cholesky` · `Float64` | 11.7 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 

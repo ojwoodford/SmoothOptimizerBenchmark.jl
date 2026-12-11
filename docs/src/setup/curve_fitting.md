@@ -10,17 +10,17 @@ At each case, before any row runs, the harness asks NLLSModel's `recommendoptimi
 
 | Data Points m | Multi-threaded: iterator · formulation · reduction · storage · linear solver · precision | Multi-threaded: seconds | Single-threaded: iterator · formulation · reduction · storage · linear solver · precision | Single-threaded: seconds |
 |:---|:---|---:|:---|---:|
-| 64 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.51e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.15e-05 |
-| 128 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.08e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 8.25e-06 |
-| 256 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.51e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.19e-05 |
-| 512 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.32e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.03e-05 |
-| 1024 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.0132 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.69e-05 |
-| 2048 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00988 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 7e-05 |
-| 4096 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000386 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000137 |
-| 8192 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 8.58e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000271 |
-| 16384 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000143 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000547 |
-| 32768 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000442 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00107 |
-| 65536 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000674 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00219 |
+| 64 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.97e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.22e-05 |
+| 128 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.48e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 4.94e-05 |
+| 256 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 5.81e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 1.31e-05 |
+| 512 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 5.1e-05 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 2.32e-05 |
+| 1024 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.019 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 3.42e-05 |
+| 2048 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.0189 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 6.47e-05 |
+| 4096 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000123 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000127 |
+| 8192 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000104 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000251 |
+| 16384 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000164 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000496 |
+| 32768 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000318 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00146 |
+| 65536 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.000575 | `dogleg` · `hessian` · `none` · `dense` · `cholesky` · `Float64` | 0.00202 |
 
 Only `SecondOrderOptimization` can follow a `Float32` recommendation: no other package offers single precision as an option on the model it is given.
 

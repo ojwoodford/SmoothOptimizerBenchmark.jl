@@ -62,7 +62,7 @@ The plot below shows the log-log scaling of **Optimizer Runtime to Convergence**
 
 ## 3. Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
 stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
 
 ![Ill-Conditioned Polynomial Fitting Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/polynomial_fitting_models.png)
@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Coefficients n = `64`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **76.96 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`LeastSquaresOptim (Dogleg)`** is fastest at **13.59 ms** (16 iterations, final cost `4.49e-15`).
+- **Model Efficiency**: At Coefficients n = `64`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **76.71 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Coefficients n = `64` (7/12 solvers converged), **`Optim (NewtonTrustRegion)`** is fastest at **13.45 ms** (24 iterations, final cost `1.34e-07`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

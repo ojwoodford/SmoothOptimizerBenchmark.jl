@@ -42,7 +42,7 @@ Benchmarks are decoupled into two phases across **10–15 problem sizes** per pr
    - Streams each model row as it finishes, and each size's optimizer rows once every row at that size has run (their statuses are decided then), to `docs/src/data/<problem>.md`, so progress is preserved if interrupted.
    - A row's status is decided by the harness, not the solver (IT4). A row is `ok` when the solver reports convergence **and** its final cost, evaluated by the harness, is at most $\max(c_{\text{ref}}(1 + 10^{-4}),\ 10^{-6})$. The reference $c_{\text{ref}}$ is the problem's known minimum at that size (0 for affine alignment, both Rosenbrocks, the ODE BVP, the synthetic bundle adjustment and the two conditioning sweeps; the extended-precision minimum for the polynomial fit), or else the lowest final cost of any row at that size in the same table, whatever its status. A row whose solver claims convergence but fails that test is `local_minimum` if it is at a stationary point, judged by the cost reduction the Gauss–Newton model predicts from it ($\tfrac12 r^T J (J \backslash r)$, below $10^{-8}$ × its cost), and `above_reference` otherwise (it stopped early). The test uses $J^T J$, not the full Hessian, so a saddle of the true cost would pass as `local_minimum`. A row that did not converge is `not_converged` or `timeout`, its message ending "cost test passes" when its cost passes. Only `ok` rows are plotted: a `local_minimum` row's time is the time to a different optimum.
 3. **Multi-threaded and single-threaded tables**:
-   - The full run benchmarks every problem twice: the multi-threaded table, with Julia and NLLSModel on the thread counts Julia was started with and BLAS at its own default (all three recorded in each data file's header), into `docs/src/data/`, and with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), into `docs/src/data/single_threaded/`, with its plots in `docs/src/assets/plots/single_threaded/`. Each problem page shows both.
+   - The full run benchmarks every problem twice: the multi-threaded table, with Julia and NLLSModel on the thread counts Julia was started with and BLAS at its own default (all three recorded in each data file's header), into `docs/src/data/`, and with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so that no package can thread, into `docs/src/data/single_threaded/`, with its plots in `docs/src/assets/plots/single_threaded/`. Each problem page shows both. `scripts/benchmark_and_document.jl` runs each problem's table in its own Julia process: the multi-threaded one on the thread count the script was started with, the single-threaded one on `-t 1`.
 4. **One derivative mode per problem**:
    - A problem is *autodiff* when every cost depends on at most 8 scalar inputs (the total `nvars` of the variables it depends on) at every size, and *analytic* otherwise; 8 is a starting value, not a measured threshold. The mode applies to the NLLSModel and Standalone models. Each cost is defined once, as an NLLSModel residual: in an autodiff problem its Jacobian comes from NLLSModel's forward-mode automatic differentiation (`computeresjac`), in an analytic one from a hand-written `computeresjac`. The `Standalone` model fills its residuals and Jacobian by calling the same functions cost by cost in a plain single-threaded loop, so their rows differ by how the linear system is assembled and solved, not by how a cost is differentiated. A native model's derivatives are part of the package under test: JuMP differentiates its own expressions on every problem, the analytic ones included. Bundle adjustment, whose two models are separate formulations, is exempt (*mixed*).
 
@@ -103,7 +103,7 @@ using Pkg
 Pkg.add(url = "https://github.com/ojwoodford/SmoothOptimizerBenchmark.jl")
 ```
 
-Every package it compares, and every package they need, comes from Julia's General registry. NLLSModel 0.1.0 is among them; while its registration is pending, add it from its repository first, with `Pkg.add(url = "https://github.com/ojwoodford/NLLSModel.jl")`. The recommendations the published results ran are NLLSModel's at the commit each results file's header records.
+Every package it compares, and every package they need, comes from Julia's General registry. NLLSModel and SecondOrderOptimization are among them. The published results ran development checkouts of NLLSModel, SecondOrderOptimization and their sibling packages, at the commits `docs/src/data/environment.txt` records; the recommendations they ran are NLLSModel's at that commit.
 
 To re-run one problem and write its results file (a Markdown table per phase, as in `docs/src/data/`) to a folder of your own:
 
@@ -121,14 +121,8 @@ From a clone of this repository, `julia --project=. -e 'using Pkg; Pkg.instantia
 To run the full multi-scale benchmark suite, generate all log-log scaling plots in `docs/src/assets/plots/`, and build the `Documenter.jl` HTML site in `docs/build/`:
 
 ```bash
-julia --project=. scripts/benchmark_and_document.jl
+julia --project=. -t 8 scripts/benchmark_and_document.jl
 julia --project=docs docs/make.jl
-```
-
-For a fast smoke run (first 3 sizes per problem):
-
-```bash
-QUICK=true julia --project=. scripts/benchmark_and_document.jl
 ```
 
 Or from an interactive Julia session:
@@ -142,7 +136,7 @@ results = run_all_scaling_benchmarks()
 # Generate log-log model & optimizer scaling plots
 generate_all_plots(results)
 
-# The single-threaded table, stored separately
+# The single-threaded table, stored separately (in a Julia session started with `-t 1`)
 results_1t = run_all_scaling_benchmarks(data_dir=SINGLE_THREADED_DATA_DIR, numthreads=1, blas_threads=1)
 generate_all_plots(results_1t; outdir=SINGLE_THREADED_PLOTS_DIR, title_suffix=" (1 thread)")
 

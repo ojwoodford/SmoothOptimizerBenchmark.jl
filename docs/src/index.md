@@ -64,8 +64,9 @@ Each problem has one derivative mode, which its NLLSModel and Standalone models 
 
 ### Multi-Threaded and Single-Threaded Tables
 Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
-file's header, BLAS at its own default; the **single-threaded** table runs NLLSModel and BLAS on one thread
-(`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`) and is stored separately, in `docs/src/data/single_threaded/`.
+file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
+(Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
+and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
 Each problem page shows both.
 
 ---

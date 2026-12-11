@@ -62,7 +62,7 @@ The plot below shows the log-log scaling of **Optimizer Runtime to Convergence**
 
 ## 3. Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
 stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
 
 ![Multilateration Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/multilateration_models.png)
@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Dimension d = `16`, **`NLLSModel (Static)`** achieves the fastest Cost + Linear System evaluation at **2.26 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension d = `16` (11/12 solvers converged), **`LeastSquaresOptim (LM)`** is fastest at **27.19 μs** (5 iterations, final cost `2.79e-03`).
+- **Model Efficiency**: At Dimension d = `16`, **`NLLSModel (Static)`** achieves the fastest Cost + Linear System evaluation at **2.25 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Dimension d = `16` (11/12 solvers converged), **`LeastSquaresOptim (LM)`** is fastest at **28.50 μs** (5 iterations, final cost `2.79e-03`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

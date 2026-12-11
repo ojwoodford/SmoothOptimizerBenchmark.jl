@@ -61,7 +61,7 @@ The size is fixed, so this problem has no model-evaluation or runtime plot; the 
 
 ## 2. Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
 stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each condition number.
 
 ### Error in the solution and iterations, 1 thread
@@ -87,6 +87,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 4. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **479.12 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `3.0e6` (2/12 solvers converged), **`CaNNOLeS`** is fastest at **118.16 ms** (2 iterations, final cost `2.13e-19`).
+- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **473.25 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Condition Number κ = `3.0e6` (2/12 solvers converged), **`CaNNOLeS`** is fastest at **113.09 ms** (2 iterations, final cost `2.13e-19`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
