@@ -92,7 +92,7 @@ const STOPPING_GIVEN = (
     "JSOSolvers" => ("`atol = gtol`, `rtol = 0`", "—", "—", ""),
     "LeastSquaresOptim" => ("`g_tol`", "`x_tol`", "`f_tol`", ""),
     "MadNLP" => ("`tol` (KKT residual)", "—", "—", ""),
-    "Manopt" => ("`StopWhenGradientNormLess`", "`StopWhenChangeLess`", "—", "Manopt 0.6.15's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given."),
+    "Manopt" => ("`StopWhenGradientNormLess`", "`StopWhenChangeLess`", "—", "Manopt 1.0.1's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given."),
     "NonlinearSolve" => ("—", "—", "—", "None of the three: its default termination mode tests the residual norm, and stalls of the residual and of the step against that same tolerance, so it runs on its own defaults."),
     "Optim" => ("`g_abstol`", "`x_abstol`", "`f_reltol`", ""),
     "SecondOrderOptimization" => ("`gtol`", "`dstep`", "`reldcost`", ""),
