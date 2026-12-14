@@ -421,14 +421,10 @@ Invalidates any internal evaluation cache in NLP models (such as JuMP/ReverseAD-
 guaranteed to be fully recomputed rather than returning cached values.
 """
 function reset_nlp_cache!(nlp)
-    if hasproperty(nlp, :ceval) && hasproperty(nlp.ceval, :backend) && hasproperty(nlp.ceval.backend, :last_x)
-        fill!(nlp.ceval.backend.last_x, NaN)
-    end
-    if hasproperty(nlp, :Feval) && hasproperty(nlp.Feval, :backend) && hasproperty(nlp.Feval.backend, :last_x)
-        fill!(nlp.Feval.backend.last_x, NaN)
-    end
-    if hasproperty(nlp, :evaluator) && hasproperty(nlp.evaluator, :backend) && hasproperty(nlp.evaluator.backend, :last_x)
-        fill!(nlp.evaluator.backend.last_x, NaN)
+    # NLPModelsJuMP 0.15 wraps MOI's evaluator (`eval`, `Feval`) in `EvaluatorWithQuad` and `EvaluatorWithOracles`
+    # layers, each holding the next in `inner`: walk them down to the ReverseAD backend's `last_x`
+    for field in (:eval, :ceval, :Feval, :evaluator)
+        hasproperty(nlp, field) && reset_evaluator_cache!(getproperty(nlp, field))
     end
     if hasproperty(nlp, :cache_valid)
         nlp.cache_valid[] = false
@@ -439,6 +435,18 @@ function reset_nlp_cache!(nlp)
     return nlp
 end
 reset_nlp_cache!(m::ModelDefinition) = reset_nlp_cache!(m.model)
+
+function reset_evaluator_cache!(e)
+    for _ in 1:8
+        if hasproperty(e, :backend) && hasproperty(e.backend, :last_x)
+            fill!(e.backend.last_x, NaN)
+            return true
+        end
+        hasproperty(e, :inner) || return false
+        e = e.inner
+    end
+    return false
+end
 
 # -----------------------------------------------------------------------------
 # SecondOrderOptimization objectives
