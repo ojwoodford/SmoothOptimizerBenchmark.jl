@@ -64,6 +64,13 @@ function follow(package::AbstractString, model, recommendation)
         # A small dense problem runs SimpleTrustRegion or SimpleGaussNewton, which take no linear solver; the same rule for
         # every NonlinearSolve row, so that the mapping is one per package
         length(m.x) <= 16 && !(m.J isa SparseMatrixCSC) && return (nothing, "a small dense problem (16 unknowns or fewer) runs NonlinearSolve's Simple solvers, which take no linear solver")
+        # A sparse Jacobian: LinearSolve's QRFactorization and NormalCholeskyFactorization take tens of seconds a step
+        # on one (they time out where the default takes 2 s), so a Cholesky runs CHOLMODFactorization on the normal
+        # equations, and a QR has no sparse counterpart
+        if m.J isa SparseMatrixCSC
+            kind === :qr && return (nothing, "LinearSolve's QRFactorization is far slower than the default on a sparse Jacobian (no sparse QR option)")
+            return (FollowedOption("linsolve = CHOLMODFactorization()", NonlinearSolve.CHOLMODFactorization()), "")
+        end
         return kind === :qr ? (FollowedOption("linsolve = QRFactorization()", NonlinearSolve.QRFactorization()), "") :
             (FollowedOption("linsolve = NormalCholeskyFactorization()", NonlinearSolve.NormalCholeskyFactorization()), "")
     else # MadNLP: it factorizes its KKT system, the Hessian; dense when the recommendation's system is dense

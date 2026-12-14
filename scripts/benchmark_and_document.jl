@@ -8,6 +8,8 @@
 # which is run first; this script stops if a case of either table has no pin.
 #
 #   julia --project=. -t 8 scripts/benchmark_and_document.jl              # both tables, every problem, then plots and docs
+#   SKIP_MT="Multilateration,..." julia --project=. -t 8 scripts/benchmark_and_document.jl   # resume: skip finished multi-threaded tables
+#   ONLY="Multilateration,..." julia --project=. -t 8 scripts/benchmark_and_document.jl      # rerun both tables of these problems only
 #   REGEN_ONLY=true julia --project=. scripts/benchmark_and_document.jl    # plots and docs from the data files only
 using SmoothOptimizerBenchmark
 using Printf
@@ -49,7 +51,8 @@ if get(ENV, "REGEN_ONLY", "false") != "true"
     println("================================================================================")
 
     # The resolved environment of this run (Manifest.toml is not committed), next to the results
-    open(joinpath(data_dir, "environment.txt"), "w") do io
+    # (not rewritten by a partial rerun, which keeps the full run's description)
+    isempty(get(ENV, "ONLY", "")) && open(joinpath(data_dir, "environment.txt"), "w") do io
         println(io, "Julia $(VERSION). Multi-threaded tables started with -t $(Threads.nthreads()), single-threaded tables with -t 1, each problem in its own process")
         Pkg.status(; mode=Pkg.PKGMODE_MANIFEST, io)
     end
@@ -62,10 +65,14 @@ if get(ENV, "REGEN_ONLY", "false") != "true"
     end
 
     names = [p.name for p in SB.get_all_problems()]
+    only_names = filter(!isempty, strip.(split(get(ENV, "ONLY", ""), ",")))
+    isempty(only_names) || (filter!(in(only_names), names); length(names) == length(only_names) || error("ONLY names an unknown problem"))
     failed = String[]
     for single_threaded in (false, true)
         t_start = time()
         for name in names
+            # Resuming a stopped run: SKIP_MT names (comma-separated) the problems whose multi-threaded tables are done
+            !single_threaded && name in strip.(split(get(ENV, "SKIP_MT", ""), ",")) && continue
             run_problem_process(name, single_threaded) || push!(failed, "$name ($(single_threaded ? "1t" : "mt"))")
         end
         println(@sprintf("\n✓ %s scaling benchmarks completed in %.1f seconds.\n",

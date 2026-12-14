@@ -33,10 +33,12 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     @test occursin("no LDLᵀ option", why("LeastSquaresOptim", d_sa, ldl_dense))
     @test occursin("need a dense Jacobian", why("LeastSquaresOptim", s_sa, chol_sparse))
     @test occursin("LeastSquaresProblem only", why("LeastSquaresOptim", nlls, qr_dense))
-    # NonlinearSolve: QRFactorization() and NormalCholeskyFactorization(), dense or sparse; not where its Simple solvers run
+    # NonlinearSolve: QRFactorization() and NormalCholeskyFactorization() dense, CHOLMODFactorization() sparse, no sparse
+    # QR; not where its Simple solvers run
     @test label("NonlinearSolve", d_sa, qr_dense) == "linsolve = QRFactorization()"
-    @test label("NonlinearSolve", s_sa, chol_sparse) == "linsolve = NormalCholeskyFactorization()"
-    @test label("NonlinearSolve", s_sa, qr_sparse) == "linsolve = QRFactorization()"
+    @test label("NonlinearSolve", d_sa, chol_dense) == "linsolve = NormalCholeskyFactorization()"
+    @test label("NonlinearSolve", s_sa, chol_sparse) == "linsolve = CHOLMODFactorization()"
+    @test occursin("no sparse QR option", why("NonlinearSolve", s_sa, qr_sparse))
     @test occursin("no LDLᵀ option", why("NonlinearSolve", d_sa, ldl_dense))
     @test occursin("Simple solvers", why("NonlinearSolve", small_sa, qr_dense))
     @test occursin("LeastSquaresProblem path", why("NonlinearSolve", nlls, qr_dense))

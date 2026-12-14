@@ -128,15 +128,19 @@ const MODEL_ROWS = ["`BundleAdjustmentModel`", "JuMP model (`MathOptNLSModel`)",
     text = read(joinpath(FEATURES_ROOT, "docs", "src", "features.md"), String)
     sections = page_sections(split(text, '\n'))
     # M2: the section on following the recommendation, generated from the benchmark's mapping, comes last when present;
-    # its table has a row per recommended linear solve and storage, and a cell per package that says yes or no
+    # its tables have a cell per package that says yes or no
     following = filter(s -> first(s) == "Following the recommendation", sections)
     @test length(following) <= 1
     for (_, subs) in following
         @test last(sections) === only(following)
-        t = only([t for (_, lines) in subs for (t, _) in tables_in(lines)])
-        body = [row_cells(l) for l in t[3:end]]
-        @test length(body) == 6
-        @test all(row -> all(c -> startswith(c, "yes: ") || startswith(c, "no: "), row[2:end]), body)
+        # two tables: a row per recommended iterator and storage (4), then per linear solve and storage (6)
+        ts = [t for (_, lines) in subs for (t, _) in tables_in(lines)]
+        @test length(ts) == 2
+        for (t, nrows) in zip(ts, (4, 6))
+            body = [row_cells(l) for l in t[3:end]]
+            @test length(body) == nrows
+            @test all(row -> all(c -> startswith(c, "yes: ") || startswith(c, "no: "), row[2:end]), body)
+        end
     end
     sections = filter(s -> first(s) != "Following the recommendation", sections)
 
