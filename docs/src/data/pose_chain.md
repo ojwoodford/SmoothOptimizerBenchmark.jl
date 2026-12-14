@@ -5,13 +5,13 @@
 - **Optimizer Target Model**: Standalone (Sparse)
 - **Derivatives**: autodiff
 - **Convergence Criteria**: gtol=1.0e-8, xtol=1.0e-8, ftol=1.0e-8, maxiters=500, maxtime=30.0s; a row is ok when the solver reports convergence and its final cost, evaluated by the harness, is at most max(reference × (1 + 0.0001), 1.0e-8 × start cost), the reference being the known minimum or else the lowest cost of any row at that size, and, where the problem states its solution, its relative error in the solution is at most 0.0001 (wrong_solution if not); a row that claims convergence and fails is local_minimum if the Gauss–Newton predicted reduction is below 1.0e-8 × its cost, else above_reference
-- **Benchmark Date**: 2026-12-08T09:47:36
+- **Benchmark Date**: 2026-12-14T19:17:19
 - **Host CPU**: apple-m1 (10 cores)
 - **OS**: Darwin (arm64-apple-darwin27.2.0)
 - **Julia Version**: 1.13.4
 - **Threads**: NLLSModel numthreads=8, Julia threads=8, BLAS threads=8
-- **Git Commit**: 1dd96bb-dirty
-- **Dependency Commits**: BlockLinearSystems f6d1d13, DampedLinearSolve cb402d9, NLLSModel 744a105, OptimizationVariableInterface c2585f4, SecondOrderOptimization 85822ef
+- **Git Commit**: b267f1d-dirty
+- **Dependency Commits**: BlockLinearSystems v0.3.9, DampedLinearSolve v0.2.1, NLLSModel v0.3.1, OptimizationVariableInterface v0.3.0, SecondOrderOptimization v0.3.1
 
 ---
 
@@ -19,59 +19,59 @@
 
 | Size | Model | Cost Time (ns) | Cost Allocs | Cost Memory (bytes) | Linsys Time (ns) | Linsys Allocs | Linsys Memory (bytes) |
 |:---|:---|---:|---:|---:|---:|---:|---:|
-| 50 | JuMP | 834.0 | 5 | 80 | 34375.0 | 9 | 224 |
-| 50 | NLLSModel (Sparse) | 972.9 | 1 | 16 | 5729.25 | 1 | 64 |
-| 50 | Standalone (Sparse) | 935.6363636363636 | 1 | 16 | 17000.0 | 22 | 118000 |
-| 100 | JuMP | 856.0454545454545 | 5 | 80 | 69541.0 | 9 | 224 |
-| 100 | NLLSModel (Sparse) | 1519.2307692307693 | 1 | 16 | 7792.0 | 1 | 64 |
-| 100 | Standalone (Sparse) | 1825.7272727272727 | 1 | 16 | 32583.0 | 24 | 268704 |
-| 200 | JuMP | 1081.25 | 5 | 80 | 144667.0 | 9 | 224 |
-| 200 | NLLSModel (Sparse) | 1717.2142857142858 | 1 | 16 | 14583.0 | 1 | 64 |
-| 200 | Standalone (Sparse) | 3958.4 | 1 | 16 | 64083.0 | 24 | 504000 |
-| 400 | JuMP | 1333.357142857143 | 5 | 80 | 323666.0 | 9 | 224 |
-| 400 | NLLSModel (Sparse) | 1808.4 | 1 | 16 | 41417.0 | 1 | 64 |
-| 400 | Standalone (Sparse) | 8055.333333333333 | 1 | 16 | 153750.0 | 24 | 1007408 |
-| 800 | JuMP | 1958.4 | 5 | 80 | 1.04575e6 | 9 | 224 |
-| 800 | NLLSModel (Sparse) | 2946.4285714285716 | 1 | 16 | 51000.0 | 1 | 64 |
-| 800 | Standalone (Sparse) | 16500.0 | 1 | 16 | 294792.0 | 25 | 2014320 |
-| 1200 | JuMP | 2755.25 | 5 | 80 | 1.777083e6 | 9 | 224 |
-| 1200 | NLLSModel (Sparse) | 4358.2 | 1 | 16 | 72708.0 | 1 | 64 |
-| 1200 | Standalone (Sparse) | 24750.0 | 1 | 16 | 423083.0 | 25 | 3019376 |
-| 2000 | JuMP | 4408.4 | 5 | 80 | 4.745958e6 | 9 | 224 |
-| 2000 | NLLSModel (Sparse) | 6680.666666666667 | 1 | 16 | 193250.0 | 1 | 64 |
-| 2000 | Standalone (Sparse) | 41125.0 | 1 | 16 | 732084.0 | 25 | 5069424 |
-| 3500 | JuMP | 6875.0 | 5 | 80 | 8.72025e6 | 9 | 224 |
-| 3500 | NLLSModel (Sparse) | 11708.0 | 1 | 16 | 244708.0 | 1 | 64 |
-| 3500 | Standalone (Sparse) | 74333.0 | 1 | 16 | 1.135042e6 | 25 | 8794736 |
-| 5000 | JuMP | 9417.0 | 5 | 80 | 1.6167708e7 | 9 | 224 |
-| 5000 | NLLSModel (Sparse) | 15917.0 | 1 | 16 | 302125.0 | 1 | 64 |
-| 5000 | Standalone (Sparse) | 98500.0 | 1 | 16 | 1.675917e6 | 25 | 12583536 |
-| 7500 | JuMP | 14583.0 | 5 | 80 | 2.6226083e7 | 9 | 224 |
-| 7500 | NLLSModel (Sparse) | 24917.0 | 1 | 16 | 510750.0 | 1 | 64 |
-| 7500 | Standalone (Sparse) | 154416.0 | 1 | 16 | 2.496125e6 | 25 | 18866800 |
-| 10000 | JuMP | 18042.0 | 5 | 80 | 3.6572417e7 | 9 | 224 |
-| 10000 | NLLSModel (Sparse) | 31833.0 | 1 | 16 | 674375.0 | 1 | 64 |
-| 10000 | Standalone (Sparse) | 210792.0 | 1 | 16 | 3.265458e6 | 25 | 25133680 |
+| 50 | JuMP | 146.52808988764045 | 1 | 16 | 29167.0 | 1 | 32 |
+| 50 | NLLSModel (Sparse) | 983.35 | 1 | 16 | 5437.5 | 1 | 64 |
+| 50 | Standalone (Sparse) | 875.0 | 1 | 16 | 17500.0 | 22 | 118000 |
+| 100 | JuMP | 213.96875 | 1 | 16 | 58875.0 | 1 | 32 |
+| 100 | NLLSModel (Sparse) | 1130.25 | 1 | 16 | 10417.0 | 1 | 64 |
+| 100 | Standalone (Sparse) | 1795.1666666666667 | 1 | 16 | 33083.0 | 24 | 268704 |
+| 200 | JuMP | 308.96923076923076 | 1 | 16 | 116708.0 | 1 | 32 |
+| 200 | NLLSModel (Sparse) | 1410.7142857142858 | 1 | 16 | 13875.0 | 1 | 64 |
+| 200 | Standalone (Sparse) | 3777.6666666666665 | 1 | 16 | 64458.0 | 24 | 504000 |
+| 400 | JuMP | 500.0 | 1 | 16 | 238959.0 | 1 | 32 |
+| 400 | NLLSModel (Sparse) | 2012.5 | 1 | 16 | 38167.0 | 1 | 64 |
+| 400 | Standalone (Sparse) | 7625.0 | 1 | 16 | 141500.0 | 24 | 1007408 |
+| 800 | JuMP | 884.0869565217391 | 1 | 16 | 473958.0 | 1 | 32 |
+| 800 | NLLSModel (Sparse) | 3035.714285714286 | 1 | 16 | 76042.0 | 1 | 64 |
+| 800 | Standalone (Sparse) | 16500.0 | 1 | 16 | 281083.0 | 25 | 2014320 |
+| 1200 | JuMP | 1263.0 | 1 | 16 | 718042.0 | 1 | 32 |
+| 1200 | NLLSModel (Sparse) | 4200.0 | 1 | 16 | 96833.0 | 1 | 64 |
+| 1200 | Standalone (Sparse) | 25041.0 | 1 | 16 | 449833.0 | 25 | 3019376 |
+| 2000 | JuMP | 2041.6 | 1 | 16 | 1.273333e6 | 1 | 32 |
+| 2000 | NLLSModel (Sparse) | 6597.333333333333 | 1 | 16 | 146708.0 | 1 | 64 |
+| 2000 | Standalone (Sparse) | 39459.0 | 1 | 16 | 700416.0 | 25 | 5069424 |
+| 3500 | JuMP | 3569.3333333333335 | 1 | 16 | 2.237625e6 | 1 | 32 |
+| 3500 | NLLSModel (Sparse) | 11166.0 | 1 | 16 | 230208.0 | 1 | 64 |
+| 3500 | Standalone (Sparse) | 69167.0 | 1 | 16 | 1.182e6 | 25 | 8794736 |
+| 5000 | JuMP | 4966.6 | 1 | 16 | 3.285958e6 | 1 | 32 |
+| 5000 | NLLSModel (Sparse) | 16250.0 | 1 | 16 | 259750.0 | 1 | 64 |
+| 5000 | Standalone (Sparse) | 99292.0 | 1 | 16 | 1.653875e6 | 25 | 12583536 |
+| 7500 | JuMP | 7389.0 | 1 | 16 | 5.164875e6 | 1 | 32 |
+| 7500 | NLLSModel (Sparse) | 23291.0 | 1 | 16 | 432750.0 | 1 | 64 |
+| 7500 | Standalone (Sparse) | 150459.0 | 1 | 16 | 2.513709e6 | 25 | 18866800 |
+| 10000 | JuMP | 9750.0 | 1 | 16 | 7.104709e6 | 1 | 32 |
+| 10000 | NLLSModel (Sparse) | 31625.0 | 1 | 16 | 666333.0 | 1 | 64 |
+| 10000 | Standalone (Sparse) | 205042.0 | 1 | 16 | 3.3305e6 | 25 | 25133680 |
 
 ---
 
 ## Recommendations
 
-What NLLSModel's `recommendoptimizer` returned for each case, on the model the SecondOrderOptimization row runs on; that row ran exactly these settings. The recommender's time is not in any row's time.
+What NLLSModel's `recommendoptimizer` returned for each case, on the model the SecondOrderOptimization row runs on; that row ran exactly these settings. The recommendations are pinned: computed before this run (`data/pinned_recommendations.toml`), not asked again. The recommender's time is not in any row's time.
 
 | Size | Formulation | Reduction | Storage | Linear Solver | Iterator | Precision | Rules | Recommender Seconds |
 |:---|:---|:---|:---|:---|:---|:---|:---|---:|
-| 50 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.000184875 |
-| 100 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.027368167 |
-| 200 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.0319895 |
-| 400 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.000907041 |
-| 800 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.001458583 |
-| 1200 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.002174917 |
-| 2000 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.003565459 |
-| 3500 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.00622775 |
-| 5000 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.008871459 |
-| 7500 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.013319208 |
-| 10000 | hessian | none | sparse | ldl | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.017718 |
+| 50 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.000329 |
+| 100 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 1.136552875 |
+| 200 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 1.180816375 |
+| 400 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.025149458 |
+| 800 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.003016084 |
+| 1200 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.004490917 |
+| 2000 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.006796375 |
+| 3500 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.04509275 |
+| 5000 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.051946125 |
+| 7500 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.076947708 |
+| 10000 | hessian | none | sparse | cholesky | dogleg | Float64 | F\_wellconditioned, RS\_hessian, RS\_hessian, L\_sparse, I\_dogleg | 0.1073165 |
 
 ---
 
@@ -81,243 +81,177 @@ Each row runs on its package's native model, or on the problem's Standalone mode
 
 | Size | Optimizer | Runtime (ns) | Allocs | Memory (bytes) | Iterations | Final Cost | Converged | Status | Excess Cost | Solution Error | Message |
 |:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|:---|
-| 50 | CaNNOLeS | 308542.0 | 220 | 185760 | 5 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | Ipopt | 1.221959e6 | 431 | 100032 | 3 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | JSOSolvers (tron) | 3.065875e6 | 642 | 62224 | 19 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | JSOSolvers (trunk) | 2.7894375e6 | 518 | 45952 | 22 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | LeastSquaresOptim (Dogleg) | 418416.5 | 70 | 29696 | 4 | 1.0114e-01 | true | ok | NaN | NaN | converged |
-| 50 | LeastSquaresOptim (LM) | 785792.0 | 102 | 37664 | 8 | 1.0114e-01 | true | ok | NaN | NaN | converged |
-| 50 | MadNLP | 806916.5 | 619 | 126368 | 4 | 1.0114e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 50 | NonlinearSolve (LM) | 4.0765208e7 | 809 | 661392 | 124 | 1.0114e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 50 | NonlinearSolve (TrustRegion) | 865750.0 | 1048 | 1218352 | 37 | 1.0114e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 50 | Optim (Newton) | 428833.0 | 570 | 1528512 | 5 | 1.0114e-01 | true | ok | NaN | NaN | converged |
-| 50 | SecondOrderOptimization | 115916.0 | 228 | 206960 | 4 | 1.0114e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 100 | CaNNOLeS | 633875.0 | 244 | 378656 | 5 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | Ipopt | 2.406875e6 | 513 | 203184 | 4 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | JSOSolvers (tron) | 7.9521245e6 | 824 | 106320 | 25 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | JSOSolvers (trunk) | 7.5525005e6 | 712 | 79696 | 34 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | LeastSquaresOptim (Dogleg) | 937166.5 | 86 | 52944 | 4 | 1.0634e-01 | true | ok | NaN | NaN | converged |
-| 100 | LeastSquaresOptim (LM) | 1.6205e6 | 117 | 59632 | 8 | 1.0634e-01 | true | ok | NaN | NaN | converged |
-| 100 | MadNLP | 1.190854e6 | 654 | 205008 | 4 | 1.0634e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 100 | NonlinearSolve (LM) | 1.59388417e8 | 860 | 2053504 | 124 | 1.0634e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 100 | NonlinearSolve (TrustRegion) | 2.2357705e6 | 1211 | 3491824 | 48 | 1.0634e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 100 | Optim (Newton) | 775146.0 | 602 | 3324128 | 5 | 1.0634e-01 | true | ok | NaN | NaN | converged |
-| 100 | SecondOrderOptimization | 297125.0 | 382 | 462736 | 4 | 1.0634e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 200 | CaNNOLeS | 1.2478545e6 | 250 | 752512 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | Ipopt | 4.1310205e6 | 515 | 353456 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | JSOSolvers (tron) | 1.67084165e7 | 868 | 176304 | 26 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | JSOSolvers (trunk) | 1.70015e7 | 793 | 130048 | 40 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | LeastSquaresOptim (Dogleg) | 2.1106045e6 | 86 | 87952 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 200 | LeastSquaresOptim (LM) | 3.9002295e6 | 124 | 92848 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 200 | MadNLP | 2.3493335e6 | 678 | 362224 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 200 | NonlinearSolve (LM) | 6.157266665e8 | 21518 | 123827728 | 124 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 200 | NonlinearSolve (TrustRegion) | 3.4066665e6 | 1177 | 5623600 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 200 | Optim (Newton) | 1.4221045e6 | 622 | 6434528 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 200 | SecondOrderOptimization | 463666.5 | 397 | 944800 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 400 | CaNNOLeS | 2.683146e6 | 252 | 1541024 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | Ipopt | 8.1311045e6 | 519 | 694928 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | JSOSolvers (tron) | 3.63405e7 | 931 | 315120 | 27 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | JSOSolvers (trunk) | 3.38725205e7 | 791 | 223136 | 37 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | LeastSquaresOptim (Dogleg) | 4.8101255e6 | 86 | 157840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 400 | LeastSquaresOptim (LM) | 9.284667e6 | 126 | 161552 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 400 | MadNLP | 4.5356045e6 | 678 | 674608 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 400 | NonlinearSolve (LM) | 5.983293583e9 | 54962 | 661946544 | 323 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 400 | NonlinearSolve (TrustRegion) | 1.3606083e7 | 3996 | 12213312 | 49 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 400 | Optim (Newton) | 2.885708e6 | 622 | 12769664 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 400 | SecondOrderOptimization | 995083.5 | 421 | 1864032 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 800 | CaNNOLeS | 6.340229e6 | 254 | 3208128 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | Ipopt | 1.8598771e7 | 523 | 1488400 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | JSOSolvers (tron) | 7.9984e7 | 957 | 588000 | 27 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | JSOSolvers (trunk) | 8.29819585e7 | 869 | 413248 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | LeastSquaresOptim (Dogleg) | 9.949375e6 | 86 | 297744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 800 | LeastSquaresOptim (LM) | 1.90695835e7 | 126 | 292016 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 800 | MadNLP | 1.02858335e7 | 678 | 1348816 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 800 | NonlinearSolve (LM) | 3.0001608041e10 | 871 | 106151600 | 379 | 1.0651e-01 | false | timeout | NaN | NaN | MaxTime; cost test passes |
-| 800 | NonlinearSolve (TrustRegion) | 2.5357542e7 | 6800 | 26426528 | 42 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 800 | Optim (Newton) | 5.4880415e6 | 680 | 24949824 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 800 | SecondOrderOptimization | 1.676583e6 | 424 | 3709360 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 1200 | CaNNOLeS | 1.21914585e7 | 256 | 4584416 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | Ipopt | 3.1643833e7 | 527 | 2245200 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | JSOSolvers (tron) | 1.46834146e8 | 986 | 869456 | 28 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | JSOSolvers (trunk) | 1.54543667e8 | 843 | 596320 | 42 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | LeastSquaresOptim (Dogleg) | 1.50603125e7 | 86 | 445840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 1200 | LeastSquaresOptim (LM) | 2.6579584e7 | 126 | 428624 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 1200 | MadNLP | 1.7942104e7 | 678 | 2019952 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 1200 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 1200 | NonlinearSolve (TrustRegion) | 3.3926209e7 | 9549 | 36441696 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 1200 | Optim (Newton) | 9.5233125e6 | 660 | 37103360 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 1200 | SecondOrderOptimization | 2.521958e6 | 428 | 5490256 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 2000 | CaNNOLeS | 2.6392375e7 | 256 | 7369696 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | Ipopt | 6.0101083e7 | 529 | 3791184 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | JSOSolvers (tron) | 4.37658458e8 | 926 | 1392912 | 26 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | JSOSolvers (trunk) | 3.96557667e8 | 802 | 971184 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | LeastSquaresOptim (Dogleg) | 2.4920542e7 | 85 | 708368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 2000 | LeastSquaresOptim (LM) | 4.6300042e7 | 126 | 677264 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 2000 | MadNLP | 4.02920625e7 | 678 | 3358128 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 2000 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 2000 | NonlinearSolve (TrustRegion) | 5.70473335e7 | 15050 | 60565360 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 2000 | Optim (Newton) | 1.48743545e7 | 648 | 61412928 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 2000 | SecondOrderOptimization | 4.0439995e6 | 428 | 9082624 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 3500 | CaNNOLeS | 5.87006665e7 | 258 | 12628992 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | Ipopt | 1.705126709e9 | 537 | 6080976 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | JSOSolvers (tron) | 1.428304125e9 | 961 | 2514848 | 27 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | JSOSolvers (trunk) | 1.106598625e9 | 807 | 1708704 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | LeastSquaresOptim (Dogleg) | 5.2854792e7 | 85 | 1300368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 3500 | LeastSquaresOptim (LM) | 8.130275e7 | 124 | 1219216 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 3500 | MadNLP | 9.76125415e7 | 678 | 5714128 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 3500 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 3500 | NonlinearSolve (TrustRegion) | 1.363633335e8 | 25383 | 106609040 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 3500 | Optim (Newton) | 2.7457917e7 | 654 | 107914912 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 3500 | SecondOrderOptimization | 8.098375e6 | 432 | 15887504 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 5000 | CaNNOLeS | 8.0207625e7 | 260 | 19788832 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | Ipopt | 1.776025166e9 | 547 | 9255920 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | JSOSolvers (tron) | 2.361496333e9 | 964 | 3452976 | 27 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | JSOSolvers (trunk) | 2.030322417e9 | 859 | 2366560 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | LeastSquaresOptim (Dogleg) | 7.89704585e7 | 85 | 1778192 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 5000 | LeastSquaresOptim (LM) | 1.197517915e8 | 124 | 1667632 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 5000 | MadNLP | 1.46639167e8 | 678 | 7899248 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 5000 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 5000 | NonlinearSolve (TrustRegion) | 2.010345e8 | 35711 | 150872000 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 5000 | Optim (Newton) | 3.93320415e7 | 640 | 152749504 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 5000 | SecondOrderOptimization | 1.2100875e7 | 432 | 22532416 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 7500 | CaNNOLeS | 1.31431166e8 | 260 | 26735648 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | Ipopt | 1.767324625e9 | 547 | 12846064 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | JSOSolvers (tron) | 4.241347125e9 | 959 | 4804416 | 28 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | JSOSolvers (trunk) | 4.070403208e9 | 896 | 3302224 | 48 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | LeastSquaresOptim (Dogleg) | 1.13017375e8 | 89 | 2470608 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 7500 | LeastSquaresOptim (LM) | 1.74851271e8 | 133 | 2316256 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 7500 | MadNLP | 2.71123083e8 | 687 | 11529760 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 7500 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 7500 | NonlinearSolve (TrustRegion) | 2.96549771e8 | 52902 | 224944704 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 7500 | Optim (Newton) | 5.80313125e7 | 648 | 233211456 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 7500 | SecondOrderOptimization | 3.5400125e7 | 432 | 33442448 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 10000 | CaNNOLeS | 1.85390875e8 | 262 | 36697152 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | Ipopt | 1.952966375e9 | 551 | 17930288 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | JSOSolvers (tron) | 6.313348e9 | 1065 | 6456096 | 32 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | JSOSolvers (trunk) | 5.458708416e9 | 854 | 4414320 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | LeastSquaresOptim (Dogleg) | 1.92678916e8 | 89 | 3326672 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 10000 | LeastSquaresOptim (LM) | 2.622389585e8 | 133 | 3111904 | 9 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 10000 | MadNLP | 3.63804416e8 | 687 | 15258144 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 10000 | NonlinearSolve (LM) | NaN | 0 | 0 | 0 | NaN | false | timeout | NaN | NaN | timed out at size 800 |
-| 10000 | NonlinearSolve (TrustRegion) | 4.57557042e8 | 70098 | 303726288 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 10000 | Optim (Newton) | 8.1861875e7 | 644 | 341919232 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 10000 | SecondOrderOptimization | 3.5326375e7 | 432 | 50617328 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 50 | CaNNOLeS | 325208.0 | 236 | 188640 | 5 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | Ipopt | 1.263875e6 | 426 | 104544 | 3 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | JSOSolvers | 2.906854e6 | 2614 | 1332128 | 22 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | LeastSquaresOptim | 409333.0 | 70 | 29696 | 4 | 1.0114e-01 | true | ok | NaN | NaN | converged |
+| 50 | MadNLP | 591625.0 | 662 | 190688 | 4 | 1.0114e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 50 | NonlinearSolve | 3.263271e6 | 3360 | 7925024 | 37 | 1.0114e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 50 | Optim | 420958.0 | 570 | 1528512 | 5 | 1.0114e-01 | true | ok | NaN | NaN | converged |
+| 50 | SecondOrderOptimization | 207833.0 | 330 | 574144 | 4 | 1.0114e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 100 | CaNNOLeS | 644979.5 | 270 | 377856 | 5 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | Ipopt | 2.3940415e6 | 526 | 219744 | 4 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | JSOSolvers | 8.293917e6 | 4894 | 4080400 | 34 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | LeastSquaresOptim | 952354.0 | 86 | 52944 | 4 | 1.0634e-01 | true | ok | NaN | NaN | converged |
+| 100 | MadNLP | 899270.5 | 712 | 342880 | 4 | 1.0634e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 100 | NonlinearSolve | 7.6884585e6 | 5707 | 22487936 | 47 | 1.0634e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 100 | Optim | 755667.0 | 602 | 3324128 | 5 | 1.0634e-01 | true | ok | NaN | NaN | converged |
+| 100 | SecondOrderOptimization | 471666.0 | 477 | 1202144 | 4 | 1.0634e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 200 | CaNNOLeS | 1.303146e6 | 276 | 788576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | Ipopt | 4.2487295e6 | 528 | 425312 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | JSOSolvers | 1.81978335e7 | 5484 | 8995872 | 40 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | LeastSquaresOptim | 2.1455415e6 | 86 | 87952 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 200 | MadNLP | 1.726229e6 | 761 | 649712 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 200 | NonlinearSolve | 1.1419333e7 | 3873 | 35475408 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 200 | Optim | 1.396063e6 | 622 | 6434528 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 200 | SecondOrderOptimization | 780166.5 | 502 | 2421008 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 400 | CaNNOLeS | 2.566167e6 | 276 | 1585248 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | Ipopt | 8.1997705e6 | 530 | 811808 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | JSOSolvers | 3.52872915e7 | 5464 | 17800704 | 37 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | LeastSquaresOptim | 4.8595005e6 | 86 | 157840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 400 | MadNLP | 3.108896e6 | 761 | 1265200 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 400 | NonlinearSolve | 3.2437791e7 | 5555 | 93622160 | 49 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 400 | Optim | 2.706375e6 | 622 | 12769664 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 400 | SecondOrderOptimization | 1.473583e6 | 633 | 4905600 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 800 | CaNNOLeS | 5.9671045e6 | 276 | 3285088 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | Ipopt | 1.7143708e7 | 532 | 1711744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | JSOSolvers | 8.41940415e7 | 6059 | 39309760 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | LeastSquaresOptim | 9.9451875e6 | 86 | 297744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 800 | MadNLP | 5.894125e6 | 761 | 2586576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 800 | NonlinearSolve | 4.67782705e7 | 4231 | 133710544 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 800 | Optim | 5.4216665e6 | 628 | 24948992 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 800 | SecondOrderOptimization | 2.848e6 | 529 | 9507872 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 1200 | CaNNOLeS | 1.01026035e7 | 276 | 4530272 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | Ipopt | 2.65540205e7 | 534 | 2386592 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | JSOSolvers | 1.52431125e8 | 5861 | 50712032 | 42 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | LeastSquaresOptim | 1.53291665e7 | 86 | 445840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 1200 | MadNLP | 8.719833e6 | 856 | 3898208 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 1200 | NonlinearSolve | 6.9019625e7 | 4125 | 198726192 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 1200 | Optim | 8.1754375e6 | 628 | 37102848 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 1200 | SecondOrderOptimization | 4.247417e6 | 533 | 13848768 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 2000 | CaNNOLeS | 2.0134e7 | 276 | 7708768 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | Ipopt | 5.2117125e7 | 536 | 4522400 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | JSOSolvers | 4.33878375e8 | 5547 | 95710800 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | LeastSquaresOptim | 2.5228167e7 | 85 | 708368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 2000 | MadNLP | 1.4842833e7 | 761 | 6463664 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 2000 | NonlinearSolve | 1.14324e8 | 4117 | 325736880 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 2000 | Optim | 1.4816479e7 | 628 | 61412608 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 2000 | SecondOrderOptimization | 7.027104e6 | 533 | 22929776 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 3500 | CaNNOLeS | 4.4559208e7 | 276 | 12918880 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | Ipopt | 1.669221708e9 | 542 | 6959616 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | JSOSolvers | 1.179426417e9 | 5584 | 144749056 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | LeastSquaresOptim | 5.0325688e7 | 85 | 1300368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 3500 | MadNLP | 2.7494167e7 | 761 | 11129808 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 3500 | NonlinearSolve | 2.11717146e8 | 4173 | 581399856 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 3500 | Optim | 2.6277208e7 | 656 | 110732992 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 3500 | SecondOrderOptimization | 2.4678708e7 | 537 | 40056576 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 5000 | CaNNOLeS | 7.52062085e7 | 276 | 18653280 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | Ipopt | 1.69202225e9 | 550 | 10118144 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | JSOSolvers | 2.056002916e9 | 5983 | 232217120 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | LeastSquaresOptim | 7.0209125e7 | 85 | 1778192 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 5000 | MadNLP | 4.2442625e7 | 761 | 15346544 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 5000 | NonlinearSolve | 3.02915042e8 | 4167 | 823854288 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 5000 | Optim | 3.8284458e7 | 638 | 152749472 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 5000 | SecondOrderOptimization | 1.7985125e7 | 539 | 56583120 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 7500 | CaNNOLeS | 1.14121167e8 | 276 | 27500640 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | Ipopt | 1.724209166e9 | 550 | 14887936 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | JSOSolvers | 3.963290791e9 | 6266 | 351024784 | 48 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | LeastSquaresOptim | 1.04062104e8 | 89 | 2470608 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 7500 | MadNLP | 6.05205e7 | 770 | 22466848 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 7500 | NonlinearSolve | 4.56013375e8 | 4143 | 1230988112 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 7500 | Optim | 5.5483667e7 | 648 | 227640896 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 7500 | SecondOrderOptimization | 3.8011125e7 | 543 | 83645792 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 10000 | CaNNOLeS | 1.55332583e8 | 276 | 36462688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | Ipopt | 1.876187834e9 | 552 | 19365920 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | JSOSolvers | 5.169868e9 | 5945 | 435689040 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | LeastSquaresOptim | 1.38636083e8 | 89 | 3326672 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 10000 | MadNLP | 8.1482625e7 | 779 | 29816240 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 10000 | NonlinearSolve | 6.123344795e8 | 4159 | 1708098640 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 10000 | Optim | 7.63875e7 | 648 | 316180032 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 10000 | SecondOrderOptimization | 5.3098375e7 | 546 | 113190640 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
 
 ---
 
-## Linear Solve Followed
+## Recommendation Followed
 
-What each row other than SecondOrderOptimization's ran of the case's recommended linear solve: the package's option where it offers one, else its default.
+What each row other than SecondOrderOptimization's ran of the case's recommendation: its package's method for the recommended iterator where it has one, else its nearest, and the package's option for the recommended linear solve where it offers one, else its default.
 
-| Size | Row | Linear Solve |
-|:---|:---|:---|
-| 50 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 50 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 50 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 50 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 50 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 50 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 50 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 50 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 50 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 50 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 100 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 100 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 100 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 100 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 100 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 100 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 100 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 100 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 100 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 100 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 200 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 200 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 200 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 200 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 200 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 200 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 200 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 200 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 200 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 200 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 400 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 400 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 400 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 400 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 400 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 400 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 400 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 400 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 400 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 400 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 800 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 800 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 800 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 800 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 800 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 800 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 800 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 800 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 800 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 800 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 1200 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 1200 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 1200 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 1200 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 1200 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 1200 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 1200 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 1200 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 1200 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 1200 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 2000 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 2000 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 2000 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 2000 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 2000 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 2000 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 2000 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 2000 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 2000 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 2000 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 3500 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 3500 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 3500 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 3500 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 3500 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 3500 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 3500 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 3500 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 3500 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 3500 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 5000 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 5000 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 5000 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 5000 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 5000 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 5000 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 5000 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 5000 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 5000 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 5000 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 7500 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 7500 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 7500 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 7500 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 7500 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 7500 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 7500 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 7500 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 7500 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 7500 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
-| 10000 | CaNNOLeS | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| 10000 | Ipopt | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| 10000 | JSOSolvers (tron) | no: no counterpart: trunk and tron are matrix-free |
-| 10000 | JSOSolvers (trunk) | no: no counterpart: trunk and tron are matrix-free |
-| 10000 | LeastSquaresOptim (Dogleg) | no: no LDLᵀ option |
-| 10000 | LeastSquaresOptim (LM) | no: no LDLᵀ option |
-| 10000 | MadNLP | no: no sparse LDLᵀ option other than the default |
-| 10000 | NonlinearSolve (LM) | no: no LDLᵀ option for a least-squares problem |
-| 10000 | NonlinearSolve (TrustRegion) | no: no LDLᵀ option for a least-squares problem |
-| 10000 | Optim (Newton) | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| Size | Row | Iterator | Linear Solve |
+|:---|:---|:---|:---|
+| 50 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 50 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 50 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 50 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 50 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 50 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 50 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 100 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 100 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 100 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 100 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 100 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 100 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 100 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 200 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 200 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 200 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 200 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 200 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 200 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 200 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 400 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 400 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 400 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 400 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 400 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 400 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 400 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 800 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 800 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 800 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 800 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 800 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 800 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 800 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 1200 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 1200 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 1200 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 1200 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 1200 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 1200 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 1200 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 2000 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 2000 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 2000 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 2000 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 2000 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 2000 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 2000 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 3500 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 3500 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 3500 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 3500 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 3500 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 3500 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 3500 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 5000 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 5000 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 5000 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 5000 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 5000 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 5000 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 5000 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 7500 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 7500 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 7500 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 7500 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 7500 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 7500 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 7500 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| 10000 | CaNNOLeS | no: runs method = :Newton\_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| 10000 | Ipopt | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| 10000 | JSOSolvers | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| 10000 | LeastSquaresOptim | yes: Dogleg() | no: LeastSquaresOptim's QR() and Cholesky() need a dense Jacobian |
+| 10000 | MadNLP | no: MadNLP is an interior-point method with a line search, its one method | yes: linear\_solver = CHOLMODSolver |
+| 10000 | NonlinearSolve | yes: TrustRegion() (dogleg steps) | yes: linsolve = CHOLMODFactorization() |
+| 10000 | Optim | no: runs Newton() (backtracking line search): Optim's NewtonTrustRegion needs a dense Hessian | no: no counterpart: Optim's Newton methods have no linear-solver option |
