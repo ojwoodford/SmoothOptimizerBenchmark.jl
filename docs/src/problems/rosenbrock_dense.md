@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Dimension n = `32`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **6.99 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension n = `32` (10/12 solvers converged), **`SecondOrderOptimization`** is fastest at **120.92 μs** (6 iterations, final cost `1.84e-21`).
+- **Model Efficiency**: At Dimension n = `32`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **6.90 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Dimension n = `32` (7/8 solvers converged), **`SecondOrderOptimization`** is fastest at **123.10 μs** (6 iterations, final cost `1.84e-21`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

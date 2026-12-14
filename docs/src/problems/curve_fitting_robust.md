@@ -102,6 +102,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Data Points m = `65536`, **`NLLSModel (Static)`** achieves the fastest Cost + Linear System evaluation at **309.83 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Data Points m = `65536` (9/12 solvers converged), **`SecondOrderOptimization`** is fastest at **4.65 ms** (9 iterations, final cost `9.57e+02`).
+- **Model Efficiency**: At Data Points m = `65536`, **`NLLSModel (Static)`** achieves the fastest Cost + Linear System evaluation at **545.33 μs** (32 B allocated).
+- **Top Converged Optimizer**: At Data Points m = `65536` (6/8 solvers converged), **`SecondOrderOptimization`** is fastest at **4.73 ms** (9 iterations, final cost `9.57e+02`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

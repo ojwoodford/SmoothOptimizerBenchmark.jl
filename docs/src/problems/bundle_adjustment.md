@@ -47,7 +47,7 @@ The size is the number of cameras, ``N_{cam}``. The unknowns grow in proportion 
 ## Bundle adjustment's rows
 
 - **`SecondOrderOptimization`** forms the Gauss–Newton system ``\mathbf{J}^T \mathbf{J}`` (`formulation = :hessian`), eliminates the points from it (`reduction = :eliminate`: the Schur complement), and factorizes the reduced camera system by sparse Cholesky; its iterator is Levenberg–Marquardt. The recommender chooses the Hessian path because ``\mathbf{J}`` is rank-deficient by the gauge (the scene's position, orientation and scale are free), which damping handles.
-- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
+- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`; it has no trust region, and its `:LM` is not implemented in 0.8.0) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
 
 ---
 
@@ -91,6 +91,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Cameras Ncam = `256`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **28.37 ms** (155.0 MiB allocated).
-- **Top Converged Optimizer**: At Cameras Ncam = `256` (4/6 solvers converged), **`SecondOrderOptimization`** is fastest at **1.35 s** (3 iterations, final cost `2.39e-19`).
+- **Model Efficiency**: At Cameras Ncam = `256`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **17.79 ms** (448 B allocated).
+- **Top Converged Optimizer**: At Cameras Ncam = `256` (4/5 solvers converged), **`SecondOrderOptimization`** is fastest at **1.18 s** (3 iterations, final cost `2.39e-19`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

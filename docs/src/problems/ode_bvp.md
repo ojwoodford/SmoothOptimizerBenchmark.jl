@@ -90,6 +90,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Grid Points N = `32768`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **566.50 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Grid Points N = `32768` (8/12 solvers converged), **`SecondOrderOptimization`** is fastest at **23.20 ms** (4 iterations, final cost `4.22e-27`).
+- **Model Efficiency**: At Grid Points N = `32768`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **826.96 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Grid Points N = `32768` (7/8 solvers converged), **`SecondOrderOptimization`** is fastest at **36.59 ms** (4 iterations, final cost `2.07e-26`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

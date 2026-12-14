@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Dimension n = `32`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **41.01 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension n = `32` (7/12 solvers converged), **`Optim (Newton)`** is fastest at **228.82 ms** (4 iterations, final cost `1.13e-26`).
+- **Model Efficiency**: At Dimension n = `32`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **41.63 ms** (32 B allocated).
+- **Top Converged Optimizer**: At Dimension n = `32` (4/8 solvers converged), **`SecondOrderOptimization`** is fastest at **224.53 ms** (4 iterations, final cost `1.14e-26`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

@@ -4,12 +4,12 @@
 
 - **`CaNNOLeS.jl`**: Constrained and nonlinear least-squares solver exploiting equality-constrained KKT structure.
 - **`Ipopt.jl`**: Primal-dual interior-point nonlinear programming solver via `NLPModelsIpopt`.
-- **`JSOSolvers.jl`**: Matrix-free / trust-region solvers `trunk` and `tron` via `NLPModels`.
+- **`JSOSolvers.jl`**: The matrix-free trust-region solver `trunk` via `NLPModels`.
 - **`LeastSquaresOptim.jl`**: Levenberg-Marquardt and Dogleg algorithms for nonlinear least squares.
 - **`MadNLP.jl`**: Pure-Julia filter line-search interior-point solver via `NLPModels`.
 - **`Manopt.jl`**: Riemannian Levenberg-Marquardt optimization on matrix manifolds (`Manifolds.jl`).
-- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion`).
-- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`) and Line-Search Newton (`Newton`).
+- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion` with dogleg steps).
+- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`), or Line-Search Newton (`Newton`) on a sparse Hessian.
 - **`SecondOrderOptimization.jl`**: Levenberg-Marquardt and Dogleg trust-region algorithms with zero-allocation static, dense, and sparse linear system solvers.
 
 What each package supports (variables, derivatives, robust kernels, constraints, steps, linear solvers), and how each model in the benchmark reaches each optimizer, is on the [Package Features](features.md) page. It explains why a package is absent from a problem's table.
@@ -38,7 +38,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 | Optim | none: the Standalone model |
 | SecondOrderOptimization | `NLLSModel (Specialized)`, `NLLSModel (Static)`, `NLLSModel (Sparse)`, `NLLSModel` |
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = 500` and `maxtime = 30.0s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = 500` and `maxtime = 30.0s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. Each package has one row per problem. SecondOrderOptimization's runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returned for that case (iterator, linear solver, formulation, reduction, storage and precision), computed before the timing runs and pinned (`data/pinned_recommendations.toml`), so that every run times the same configurations. The other rows follow its iterator, running their package's matching method (a dogleg or other trust region, or Levenberg–Marquardt) or else its nearest, and its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ), and otherwise run their defaults; the [Package Features](features.md) page has the mapping, and each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 | Package | Gradient (`gtol`) | Step (`xtol`) | Relative cost change (`ftol`) | Note |
@@ -48,7 +48,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 | JSOSolvers | `atol = gtol`, `rtol = 0` | — | — |  |
 | LeastSquaresOptim | `g_tol` | `x_tol` | `f_tol` |  |
 | MadNLP | `tol` (KKT residual) | — | — |  |
-| Manopt | `StopWhenGradientNormLess` | `StopWhenChangeLess` | — | Manopt 0.6.15's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given. |
+| Manopt | `StopWhenGradientNormLess` | `StopWhenChangeLess` | — | Manopt 1.0.1's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given. |
 | NonlinearSolve | — | — | — | None of the three: its default termination mode tests the residual norm, and stalls of the residual and of the step against that same tolerance, so it runs on its own defaults. |
 | Optim | `g_abstol` | `x_abstol` | `f_reltol` |  |
 | SecondOrderOptimization | `gtol` | `dstep` | `reldcost` |  |

@@ -87,6 +87,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 4. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **473.25 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `3.0e6` (2/12 solvers converged), **`CaNNOLeS`** is fastest at **113.09 ms** (2 iterations, final cost `2.13e-19`).
+- **Model Efficiency**: At Condition Number κ = `1.0e8`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **564.00 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Condition Number κ = `1.0e8` (1/8 solvers converged), **`NonlinearSolve`** is fastest at **1.14 s** (28 iterations, final cost `2.38e-27`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
