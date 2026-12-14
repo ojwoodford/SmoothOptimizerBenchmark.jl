@@ -18,10 +18,7 @@ Base.eltype(::BALResidual) = Float64
 NLLSModel.ndeps(::BALResidual) = static(2)
 NLLSModel.nres(::BALResidual) = static(2)
 NLLSModel.varindices(r::BALResidual) = r.varind
-NLLSModel.getvars(r::BALResidual, vars::AbstractVector) = (
-    @inbounds(vars[r.varind[1]])::SVector{9, Float64},
-    @inbounds(vars[r.varind[2]])
-)
+NLLSModel.vartypes(::Type{BALResidual}) = Tuple{SVector{9, Float64}, BALPoint{Float64}}
 
 @inline function bal_project(cam::SVector{9, TC}, X::SVector{3, TX}) where {TC, TX}
     T = promote_type(TC, TX)

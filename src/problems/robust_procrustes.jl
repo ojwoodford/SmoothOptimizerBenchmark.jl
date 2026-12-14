@@ -41,7 +41,7 @@ Base.eltype(::ProcrustesOVIResidual) = Float64
 NLLSModel.ndeps(::ProcrustesOVIResidual) = static(1)
 NLLSModel.nres(res::ProcrustesOVIResidual) = length(res.a)
 NLLSModel.varindices(::ProcrustesOVIResidual) = 1
-NLLSModel.getvars(::ProcrustesOVIResidual, vars::AbstractVector) = (vars[1],)
+NLLSModel.vartypes(::Type{ProcrustesOVIResidual}) = Tuple{ManifoldVar}
 NLLSModel.computeresidual(res::ProcrustesOVIResidual, v::ManifoldVar) = res.a - v.point * res.b
 # Every model of this problem hands back the rotation as vec(R) (IT1)
 flat_point(v::ManifoldVar) = flat_point(v.point)
@@ -149,7 +149,7 @@ SpecializedProcrustesResidual{N}(A::SVector{N, Float64}, B::SVector{N, Float64})
 NLLSModel.ndeps(::SpecializedProcrustesResidual) = static(1)
 NLLSModel.nres(::SpecializedProcrustesResidual{N}) where N = static(N)
 NLLSModel.varindices(::SpecializedProcrustesResidual) = 1
-NLLSModel.getvars(::SpecializedProcrustesResidual, vars::AbstractVector) = (@inbounds(vars[1]),)
+NLLSModel.vartypes(::Type{<:SpecializedProcrustesResidual}) = Tuple{SpecializedRotation}
 @inline NLLSModel.computeresidual(res::SpecializedProcrustesResidual, var::SpecializedRotation) = res.A - var.R * res.B
 NLLSModel.robustkernel(::SpecializedProcrustesResidual) = procrustes_huber_kernel
 Base.eltype(::SpecializedProcrustesResidual) = Float64

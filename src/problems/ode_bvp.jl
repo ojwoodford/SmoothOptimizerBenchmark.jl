@@ -27,7 +27,7 @@ Base.eltype(::ODEBVPInternalResidual) = Float64
 NLLSModel.ndeps(::ODEBVPInternalResidual) = static(3)
 NLLSModel.nres(::ODEBVPInternalResidual) = static(1)
 NLLSModel.varindices(r::ODEBVPInternalResidual) = r.varind
-NLLSModel.getvars(r::ODEBVPInternalResidual, vars::AbstractVector) = (vars[r.varind[1]]::Float64, vars[r.varind[2]]::Float64, vars[r.varind[3]]::Float64)
+NLLSModel.vartypes(::Type{ODEBVPInternalResidual}) = Tuple{Float64, Float64, Float64}
 NLLSModel.computeresidual(r::ODEBVPInternalResidual, u_prev, u_curr, u_next) =
     (-u_prev + 2.0 * u_curr - u_next) * r.inv_h2 + r.reaction * u_curr - r.lambda * exp(u_curr)
 
@@ -42,7 +42,7 @@ Base.eltype(::ODEBVPBoundaryResidual) = Float64
 NLLSModel.ndeps(::ODEBVPBoundaryResidual) = static(2)
 NLLSModel.nres(::ODEBVPBoundaryResidual) = static(1)
 NLLSModel.varindices(r::ODEBVPBoundaryResidual) = r.varind
-NLLSModel.getvars(r::ODEBVPBoundaryResidual, vars::AbstractVector) = (vars[r.varind[1]]::Float64, vars[r.varind[2]]::Float64)
+NLLSModel.vartypes(::Type{ODEBVPBoundaryResidual}) = Tuple{Float64, Float64}
 function NLLSModel.computeresidual(r::ODEBVPBoundaryResidual, u1, u2)
     if r.is_left
         return (2.0 * u1 - u2) * r.inv_h2 + r.reaction * u1 - r.lambda * exp(u1)
@@ -75,14 +75,14 @@ function build_sparse_ode_bvp_jso(n::Int, lambda::Float64=bratu_lambda_default)
     x0 = ode_bvp_startpoint(n)
     @variable(model, u[i = 1:n], start = x0[i])
     if n == 1
-        @NLexpression(model, F[1], 2.0 * u[1] * inv_h2 + c * u[1] - lambda * exp(u[1]))
+        @expression(model, F[1], 2.0 * u[1] * inv_h2 + c * u[1] - lambda * exp(u[1]))
     else
-        @NLexpression(model, F_left, (2.0 * u[1] - u[2]) * inv_h2 + c * u[1] - lambda * exp(u[1]))
-        @NLexpression(model, F_mid[i = 2:n-1], (-u[i-1] + 2.0 * u[i] - u[i+1]) * inv_h2 + c * u[i] - lambda * exp(u[i]))
-        @NLexpression(model, F_right, (-u[n-1] + 2.0 * u[n]) * inv_h2 + c * u[n] - lambda * exp(u[n]))
+        @expression(model, F_left, (2.0 * u[1] - u[2]) * inv_h2 + c * u[1] - lambda * exp(u[1]))
+        @expression(model, F_mid[i = 2:n-1], (-u[i-1] + 2.0 * u[i] - u[i+1]) * inv_h2 + c * u[i] - lambda * exp(u[i]))
+        @expression(model, F_right, (-u[n-1] + 2.0 * u[n]) * inv_h2 + c * u[n] - lambda * exp(u[n]))
     end
     exprs = n == 1 ? [F[1]] : [F_left; [F_mid[i] for i in 2:n-1]; F_right]
-    return MathOptNLSModel(model, exprs)
+    return jump_nls_model(model, exprs)
 end
 
 function create_ode_bvp_problem()

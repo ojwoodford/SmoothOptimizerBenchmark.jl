@@ -9,7 +9,7 @@ end
 NLLSModel.ndeps(::ExpFitResidual) = static(1)
 NLLSModel.nres(::ExpFitResidual) = static(1)
 NLLSModel.varindices(::ExpFitResidual) = SVector(1)
-NLLSModel.getvars(::ExpFitResidual, vars::AbstractVector) = (vars[1]::SVector{3, Float64},)
+NLLSModel.vartypes(::Type{ExpFitResidual}) = Tuple{SVector{3, Float64}}
 NLLSModel.computeresidual(res::ExpFitResidual, p) = SVector(p[1] * exp(-p[2] * res.t) + p[3] - res.y)
 Base.eltype(::ExpFitResidual) = Float64
 
@@ -25,8 +25,8 @@ end
 function build_jump_curve_fitting(t_pts::Vector{Float64}, y_data::Vector{Float64}, p0::Vector{Float64})
     model = JuMP.Model()
     @variable(model, p[i = 1:3], start = p0[i])
-    F = [@NLexpression(model, p[1] * exp(-p[2] * t_pts[i]) + p[3] - y_data[i]) for i in eachindex(t_pts)]
-    return MathOptNLSModel(model, F)
+    F = [@expression(model, p[1] * exp(-p[2] * t_pts[i]) + p[3] - y_data[i]) for i in eachindex(t_pts)]
+    return jump_nls_model(model, F)
 end
 
 function create_curve_fitting_problem()

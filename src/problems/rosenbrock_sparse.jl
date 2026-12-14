@@ -16,7 +16,7 @@ Base.eltype(::RosenDiagSparse) = Float64
 NLLSModel.ndeps(::RosenDiagSparse) = static(1)
 NLLSModel.nres(::RosenDiagSparse) = static(1)
 NLLSModel.varindices(res::RosenDiagSparse) = res.varind
-NLLSModel.getvars(res::RosenDiagSparse, vars::AbstractVector) = (vars[res.varind]::Float64,)
+NLLSModel.vartypes(::Type{RosenDiagSparse}) = Tuple{Float64}
 NLLSModel.computeresidual(res::RosenDiagSparse, x) = res.weight * (x - 1.0)
 
 struct RosenOffDiagSparse <: NLLSModel.AbstractResidual
@@ -27,7 +27,7 @@ Base.eltype(::RosenOffDiagSparse) = Float64
 NLLSModel.ndeps(::RosenOffDiagSparse) = static(2)
 NLLSModel.nres(::RosenOffDiagSparse) = static(1)
 NLLSModel.varindices(res::RosenOffDiagSparse) = res.varind
-NLLSModel.getvars(res::RosenOffDiagSparse, vars::AbstractVector) = (vars[res.varind[1]]::Float64, vars[res.varind[2]]::Float64)
+NLLSModel.vartypes(::Type{RosenOffDiagSparse}) = Tuple{Float64, Float64}
 NLLSModel.computeresidual(res::RosenOffDiagSparse, x, y) = res.weight * (y - x^2)
 
 function build_sparse_nlls(n::Int)
@@ -41,9 +41,9 @@ function build_sparse_jso(n::Int)
     model = JuMP.Model()
     x0 = rosen_sparse_startpoint(n)
     @variable(model, x[i = 1:n], start = x0[i])
-    @NLexpression(model, FA[k = 1:(n - 1)], rosen_offdiag_w_sparse * (x[k + 1] - x[k]^2))
+    @expression(model, FA[k = 1:(n - 1)], rosen_offdiag_w_sparse * (x[k + 1] - x[k]^2))
     @expression(model, FB[k = 1:n], rosen_diag_w_sparse * (x[k] - 1.0))
-    return MathOptNLSModel(model, [FA; FB])
+    return jump_nls_model(model, [FA; FB])
 end
 
 function create_rosenbrock_sparse_problem()

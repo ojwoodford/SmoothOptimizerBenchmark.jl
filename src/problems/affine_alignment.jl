@@ -60,7 +60,7 @@ Base.eltype(::AffinePointResidual) = Float64
 NLLSModel.ndeps(::AffinePointResidual) = static(1)
 NLLSModel.nres(res::AffinePointResidual) = length(res.r)
 NLLSModel.varindices(::AffinePointResidual) = 1
-NLLSModel.getvars(::AffinePointResidual, vars::AbstractVector) = (vars[1]::Vector{Float64},)
+NLLSModel.vartypes(::Type{AffinePointResidual}) = Tuple{Vector{Float64}}
 
 # w = M·X[:, i] + t, in the order of the old whole-problem residual
 function affine_point!(res::AffinePointResidual, x::Vector{Float64})
@@ -139,9 +139,9 @@ function build_jump_affine_alignment(X::Matrix{Float64}, Y::Matrix{Float64}, D::
     x0[1:n+1:n*n] .= 1.0
     model = JuMP.Model()
     @variable(model, x[l = 1:(n * n + n)], start = x0[l])
-    @NLexpression(model, w[k = 1:n, i = 1:m], sum(x[(c - 1) * n + k] * X[c, i] for c in 1:n) + x[n * n + k])
-    F = [@NLexpression(model, D[i, j] - sqrt(sum((w[k, i] - Y[k, j])^2 for k in 1:n))) for i in 1:m for j in 1:size(Y, 2)]
-    return MathOptNLSModel(model, F)
+    @expression(model, w[k = 1:n, i = 1:m], sum(x[(c - 1) * n + k] * X[c, i] for c in 1:n) + x[n * n + k])
+    F = [@expression(model, D[i, j] - sqrt(sum((w[k, i] - Y[k, j])^2 for k in 1:n))) for i in 1:m for j in 1:size(Y, 2)]
+    return jump_nls_model(model, F)
 end
 
 function create_affine_alignment_problem()

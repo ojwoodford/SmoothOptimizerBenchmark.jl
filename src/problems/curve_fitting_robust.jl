@@ -45,7 +45,7 @@ end
 NLLSModel.ndeps(::RobustExpFitResidual) = static(1)
 NLLSModel.nres(::RobustExpFitResidual) = static(1)
 NLLSModel.varindices(::RobustExpFitResidual) = SVector(1)
-NLLSModel.getvars(::RobustExpFitResidual, vars::AbstractVector) = (vars[1]::SVector{3, Float64},)
+NLLSModel.vartypes(::Type{RobustExpFitResidual}) = Tuple{SVector{3, Float64}}
 NLLSModel.computeresidual(res::RobustExpFitResidual, p) = NLLSModel.computeresidual(ExpFitResidual(res.t, res.y), p)
 NLLSModel.robustkernel(::RobustExpFitResidual) = exp_huber_kernel
 Base.eltype(::RobustExpFitResidual) = Float64
@@ -93,9 +93,9 @@ end
 function build_jump_curve_fitting_robust(t_pts::Vector{Float64}, y_data::Vector{Float64}, p0::Vector{Float64}; w::Float64=EXP_HUBER_WIDTH)
     model = JuMP.Model()
     @variable(model, p[i = 1:3], start = p0[i])
-    r = [@NLexpression(model, p[1] * exp(-p[2] * t_pts[i]) + p[3] - y_data[i]) for i in eachindex(t_pts)]
-    F = [@NLexpression(model, ifelse(abs(ri) <= w, ri, sign(ri) * sqrt(max(2w * abs(ri) - w^2, w^2)))) for ri in r]
-    return MathOptNLSModel(model, F)
+    r = [@expression(model, p[1] * exp(-p[2] * t_pts[i]) + p[3] - y_data[i]) for i in eachindex(t_pts)]
+    F = [@expression(model, ifelse(abs(ri) <= w, ri, sign(ri) * sqrt(max(2w * abs(ri) - w^2, w^2)))) for ri in r]
+    return jump_nls_model(model, F)
 end
 
 """

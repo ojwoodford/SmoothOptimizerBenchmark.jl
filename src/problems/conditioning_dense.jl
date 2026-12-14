@@ -55,7 +55,7 @@ Base.eltype(::DenseConditioningResidual) = Float64
 NLLSModel.ndeps(::DenseConditioningResidual) = static(1)
 NLLSModel.nres(::DenseConditioningResidual) = 1
 NLLSModel.varindices(::DenseConditioningResidual) = 1
-NLLSModel.getvars(::DenseConditioningResidual, vars::AbstractVector) = (vars[1]::Vector{Float64},)
+NLLSModel.vartypes(::Type{DenseConditioningResidual}) = Tuple{Vector{Float64}}
 
 function NLLSModel.computeresidual(res::DenseConditioningResidual, x::Vector{Float64})
     acc = -res.b
@@ -84,9 +84,9 @@ function build_jump_dense_conditioning(A::Matrix{Float64}, b::Vector{Float64}, x
     n = size(A, 2)
     model = JuMP.Model()
     @variable(model, x[k = 1:n], start = x0[k])
-    @NLexpression(model, phi[k = 1:n], x[k] + 0.1 * sin(x[k]))
-    F = [@NLexpression(model, sum(A[i, k] * phi[k] for k in 1:n) - b[i]) for i in axes(A, 1)]
-    return MathOptNLSModel(model, F)
+    @expression(model, phi[k = 1:n], x[k] + 0.1 * sin(x[k]))
+    F = [@expression(model, sum(A[i, k] * phi[k] for k in 1:n) - b[i]) for i in axes(A, 1)]
+    return jump_nls_model(model, F)
 end
 
 function create_dense_conditioning_problem()

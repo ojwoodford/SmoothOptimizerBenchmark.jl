@@ -21,7 +21,7 @@ end
 
 # The method of computeresjac that evaluates the first cost of each vector, with every dependency unfixed
 dm_methods(costs, vars) = [which(DMN.computeresjac, Tuple{typeof(DMB.allunfixed(DMN.ndeps(first(cv)))), typeof(first(cv)),
-    map(typeof, DMN.getvars(first(cv), vars))...}) for cv in costs if !isempty(cv)]
+    map(typeof, SmoothOptimizerBenchmark.costvars(first(cv), vars))...}) for cv in costs if !isempty(cv)]
 
 rel(a, b) = DMB.norm(a - b) / max(DMB.norm(b), floatmin())
 

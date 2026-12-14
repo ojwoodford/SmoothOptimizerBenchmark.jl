@@ -1,9 +1,21 @@
 # The JuMP models (IND3)
 #
-# A problem's JuMP model is its residuals written as JuMP expressions (`@NLexpression`, or `@expression` where they are
+# A problem's JuMP model is its residuals written as JuMP expressions (`@expression`, nonlinear where they are not
 # affine), wrapped by NLPModelsJuMP's `MathOptNLSModel`, the native model of JSOSolvers, Ipopt, MadNLP and CaNNOLeS.
 # JuMP differentiates its own expressions: its derivatives do not follow the problem's derivative mode (item 27, as
 # restated 2026-11-19). The variables are in the Standalone model's order, so a point handed back needs no conversion.
+
+# jump_nls_model(model, F) -> MathOptNLSModel
+# NLPModelsJuMP's `MathOptNLSModel(model, F)` on a task with a 1 GiB stack. NLPModelsJuMP 0.15 builds the objective as
+# `0.5 * sum(r^2 for r in residuals)`, which JuMP nests one level per nonlinear residual, and JuMP walks that expression
+# recursively while building the model: on the default stack it overflows from about 40000 nonlinear residuals (exponential
+# curve fitting at 65536 points, for example). Evaluation afterwards runs on MathOptInterface's flat tape and needs no
+# large stack. Internal.
+function jump_nls_model(model, F)
+    task = Task(() -> MathOptNLSModel(model, F), 1 << 30)
+    schedule(task)
+    return fetch(task)
+end
 
 """
     jump_model(name, nls::MathOptNLSModel, x0) -> ModelDefinition

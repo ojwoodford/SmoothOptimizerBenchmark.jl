@@ -24,7 +24,7 @@ end
 NLLSModel.ndeps(::MultilaterationResidual) = static(1)
 NLLSModel.nres(::MultilaterationResidual) = static(1)
 NLLSModel.varindices(::MultilaterationResidual) = SVector(1)
-NLLSModel.getvars(::MultilaterationResidual{D}, vars::AbstractVector) where {D} = (vars[1]::SVector{D, Float64},)
+NLLSModel.vartypes(::Type{MultilaterationResidual{D}}) where {D} = Tuple{SVector{D, Float64}}
 NLLSModel.computeresidual(res::MultilaterationResidual, x) = SVector(norm(x - res.anchor) - res.range)
 Base.eltype(::MultilaterationResidual) = Float64
 # The hand-written Jacobian: with δ = x − a and ρ = ‖δ‖, the residual ρ − range and its Jacobian δᵀ/ρ, ρ computed once.
@@ -115,8 +115,8 @@ function build_jump_multilateration(data)
     d, m = size(data.anchors)
     model = JuMP.Model()
     @variable(model, x[k = 1:d], start = data.x0[k])
-    F = [@NLexpression(model, sqrt(sum((x[k] - data.anchors[k, i])^2 for k in 1:d)) - data.ranges[i]) for i in 1:m]
-    return MathOptNLSModel(model, F)
+    F = [@expression(model, sqrt(sum((x[k] - data.anchors[k, i])^2 for k in 1:d)) - data.ranges[i]) for i in 1:m]
+    return jump_nls_model(model, F)
 end
 
 """

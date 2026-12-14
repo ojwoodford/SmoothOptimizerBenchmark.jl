@@ -1095,33 +1095,6 @@ end
 const IPOPT_CONVERGED = (:first_order, :acceptable, :small_step)
 
 """
-    UnconstrainedHessView(nlp)
-
-Forwards an unconstrained `AbstractNLPModel` to MadNLP, routing the Lagrangian Hessian
-`hess_coord!(nlp, x, y, vals)` (always called by MadNLP) to the objective-only Hessian.
-Works around NLPModelsJuMP v0.13.6, whose `hess_coord!(::MathOptNLSModel, x, y, vals)`
-accesses a non-existent `nls.nnln` field whenever the residuals are nonlinear.
-"""
-struct UnconstrainedHessView{T, S, M <: AbstractNLPModel{T, S}} <: AbstractNLPModel{T, S}
-    inner::M
-    meta::NLPModels.NLPModelMeta{T, S}
-    counters::NLPModels.Counters
-end
-UnconstrainedHessView(nlp::AbstractNLPModel) = UnconstrainedHessView(nlp, nlp.meta, NLPModels.Counters())
-
-NLPModels.obj(v::UnconstrainedHessView, x::AbstractVector) = NLPModels.obj(v.inner, x)
-NLPModels.grad!(v::UnconstrainedHessView, x::AbstractVector, g::AbstractVector) = NLPModels.grad!(v.inner, x, g)
-NLPModels.cons!(v::UnconstrainedHessView, x::AbstractVector, c::AbstractVector) = c
-NLPModels.jac_structure!(v::UnconstrainedHessView, rows::AbstractVector{<:Integer}, cols::AbstractVector{<:Integer}) = (rows, cols)
-NLPModels.jac_coord!(v::UnconstrainedHessView, x::AbstractVector, vals::AbstractVector) = vals
-NLPModels.hess_structure!(v::UnconstrainedHessView, rows::AbstractVector{<:Integer}, cols::AbstractVector{<:Integer}) =
-    NLPModels.hess_structure!(v.inner, rows, cols)
-NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, vals::AbstractVector; obj_weight::Real=one(eltype(x))) =
-    NLPModels.hess_coord!(v.inner, x, vals; obj_weight=Float64(obj_weight))
-NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, y::AbstractVector, vals::AbstractVector; obj_weight::Real=one(eltype(x))) =
-    NLPModels.hess_coord!(v.inner, x, vals; obj_weight=Float64(obj_weight))
-
-"""
     optimize_madnlp(model; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `MadNLP.jl`, with `blas_num_threads` the BLAS count in force (MadNLP's default, 1, would set BLAS
@@ -1131,9 +1104,6 @@ MadNLP's default.
 """
 function optimize_madnlp(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     nlp = as_nlpmodel(target)
-    if nlp isa NLPModelsJuMP.MathOptNLSModel && nlp.meta.ncon == 0
-        nlp = UnconstrainedHessView(nlp)
-    end
     NLPModels.reset!(nlp)
     start_c = NLPModels.obj(nlp, nlp.meta.x0)
     actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
