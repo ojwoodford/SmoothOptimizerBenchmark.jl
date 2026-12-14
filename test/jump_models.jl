@@ -60,7 +60,7 @@ end
     @test !SB.is_built(jm)
     @test all(SB.is_built, filter(m -> m !== jm, models))
     rows = filter(o -> SB.resolve_optimizer_model(o, models) === jm, p.compatible_optimizers)
-    @test sort([o.name for o in rows]) == ["CaNNOLeS", "Ipopt", "JSOSolvers (tron)", "JSOSolvers (trunk)", "MadNLP"]
+    @test sort([o.name for o in rows]) == ["CaNNOLeS", "Ipopt", "JSOSolvers", "MadNLP"]
     res = run_optimizer_benchmarks(rows, get_standard_optimizer_model(models); all_models=models, samples=1)
     for o in rows
         @test res[o.name].status === :skipped

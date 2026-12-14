@@ -40,9 +40,8 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     # Rows (step 9; IND4c): the one SecondOrderOptimization row, then the others, the residual-only packages' renamed
     names = [o.name for o in prob.compatible_optimizers]
     # (alphabetical, IND8)
-    @test names == ["CaNNOLeS (fudged)", "Ipopt", "JSOSolvers (tron)", "JSOSolvers (trunk)", "LeastSquaresOptim (Dogleg, fudged)",
-        "LeastSquaresOptim (LM, fudged)", "MadNLP", "NonlinearSolve (LM, fudged)", "NonlinearSolve (TrustRegion, fudged)", "Optim (Newton)",
-        "Optim (NewtonTrustRegion)", "SecondOrderOptimization"]
+    @test names == ["CaNNOLeS (fudged)", "Ipopt", "JSOSolvers", "LeastSquaresOptim (fudged)", "MadNLP", "NonlinearSolve (fudged)",
+        "Optim", "SecondOrderOptimization"]
     @test SB.fudged_name("CaNNOLeS") == "CaNNOLeS (fudged)" && SB.fudged_name("NonlinearSolve (LM)") == "NonlinearSolve (LM, fudged)"
     standard = Dict(o.name => o for o in get_standard_optimizers())
 

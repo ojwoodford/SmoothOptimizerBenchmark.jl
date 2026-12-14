@@ -284,9 +284,8 @@ Maps an optimizer name to a consistent (color, linestyle, marker) tuple:
   - NonlinearSolve: :deeppink
   - Optim: :darkorange
   - SecondOrderOptimization: :red
-- Different flavours (e.g. LM, Dogleg, tron, trunk) use distinct linestyles and markers:
-  - LM / trunk / default Newton, and the one SecondOrderOptimization row: :solid with :circle
-  - Dogleg / tron / TrustRegion: :dash with :square
+- Each package has one row (I1), drawn :solid with :circle; a row whose name says it is a dogleg or other trust-region
+  method (as rows did before each package had one) is drawn :dash with :square
 """
 function optimizer_style(opt_name::String)
     name_lower = lowercase(opt_name)

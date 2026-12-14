@@ -43,6 +43,7 @@ const TEST_FILES = [
     ("One trait per problem: conditioning and iterations across sizes (CN13)", "conditioning.jl", :integration),
     ("A row that times out is not run at larger sizes (IND6)", "timeouts.jl", :serial),
     ("The other rows follow the recommendation's linear solve (M1)", "following.jl", :integration),
+    ("Pinned recommendations", "pinned_recommendations.jl", :serial),
     ("Quick Single-Size Benchmark", "quick_benchmark.jl", :integration),
     ("Scaling Benchmark, Markdown Serialization & Plotting", "scaling_markdown_plotting.jl", :serial),
     ("Problem pages: header, The Problem section and its numbers (PP3)", "problem_pages.jl", :serial),

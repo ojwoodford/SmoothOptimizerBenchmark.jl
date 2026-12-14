@@ -4,7 +4,8 @@
 # slowing or stalling the next): the multi-threaded table on the thread count this script was started with, NLLSModel on
 # the same and BLAS at its own default (all recorded in each header), into docs/src/data/; the single-threaded table with
 # Julia started on `-t 1`, and NLLSModel and BLAS on one thread, into docs/src/data/single_threaded/. The plots and pages
-# are then made from every data file.
+# are then made from every data file. Every case runs the recommendation pinned for it by scripts/pin_recommendations.jl,
+# which is run first; this script stops if a case of either table has no pin.
 #
 #   julia --project=. -t 8 scripts/benchmark_and_document.jl              # both tables, every problem, then plots and docs
 #   REGEN_ONLY=true julia --project=. scripts/benchmark_and_document.jl    # plots and docs from the data files only
@@ -51,6 +52,13 @@ if get(ENV, "REGEN_ONLY", "false") != "true"
     open(joinpath(data_dir, "environment.txt"), "w") do io
         println(io, "Julia $(VERSION). Multi-threaded tables started with -t $(Threads.nthreads()), single-threaded tables with -t 1, each problem in its own process")
         Pkg.status(; mode=Pkg.PKGMODE_MANIFEST, io)
+    end
+
+    # Every case runs its pinned recommendation (scripts/pin_recommendations.jl), for both tables
+    for nt in unique((Threads.nthreads(), 1))
+        missing = SB.missing_pins(SB.get_all_problems(); numthreads=nt)
+        isempty(missing) || error("$(length(missing)) cases have no pinned recommendation for numthreads = $nt, the first " *
+            "$(first(missing)): run scripts/pin_recommendations.jl with -t $(Threads.nthreads()) first")
     end
 
     names = [p.name for p in SB.get_all_problems()]

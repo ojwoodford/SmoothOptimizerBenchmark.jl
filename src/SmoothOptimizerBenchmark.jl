@@ -8,6 +8,7 @@ using Random
 using SparseArrays
 using Printf
 using Statistics
+using TOML
 
 using SecondOrderOptimization
 using NLLSModel
@@ -37,6 +38,7 @@ include("point_evaluation.jl")
 include("row_status.jl")
 include("markdown_storage.jl")
 include("pairing.jl")
+include("pinned_recommendations.jl")
 include("harness.jl")
 include("plotting.jl")
 

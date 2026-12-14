@@ -170,12 +170,12 @@ function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; 
 
 - **`CaNNOLeS.jl`**: Constrained and nonlinear least-squares solver exploiting equality-constrained KKT structure.
 - **`Ipopt.jl`**: Primal-dual interior-point nonlinear programming solver via `NLPModelsIpopt`.
-- **`JSOSolvers.jl`**: Matrix-free / trust-region solvers `trunk` and `tron` via `NLPModels`.
+- **`JSOSolvers.jl`**: The matrix-free trust-region solver `trunk` via `NLPModels`.
 - **`LeastSquaresOptim.jl`**: Levenberg-Marquardt and Dogleg algorithms for nonlinear least squares.
 - **`MadNLP.jl`**: Pure-Julia filter line-search interior-point solver via `NLPModels`.
 - **`Manopt.jl`**: Riemannian Levenberg-Marquardt optimization on matrix manifolds (`Manifolds.jl`).
-- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion`).
-- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`) and Line-Search Newton (`Newton`).
+- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion` with dogleg steps).
+- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`), or Line-Search Newton (`Newton`) on a sparse Hessian.
 - **`SecondOrderOptimization.jl`**: Levenberg-Marquardt and Dogleg trust-region algorithms with zero-allocation static, dense, and sparse linear system solvers.
 
 What each package supports (variables, derivatives, robust kernels, constraints, steps, linear solvers), and how each model in the benchmark reaches each optimizer, is on the [Package Features](features.md) page. It explains why a package is absent from a problem's table.
@@ -194,7 +194,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 
 $(pairing_table())
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. Each package has one row per problem. SecondOrderOptimization's runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returned for that case (iterator, linear solver, formulation, reduction, storage and precision), computed before the timing runs and pinned (`data/pinned_recommendations.toml`), so that every run times the same configurations. The other rows follow its iterator, running their package's matching method (a dogleg or other trust region, or Levenberg–Marquardt) or else its nearest, and its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ), and otherwise run their defaults; the [Package Features](features.md) page has the mapping, and each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 $(stopping_table())
@@ -273,27 +273,28 @@ const UNBUILT_NOTES = Dict(
 
 The section of a problem's page of how its rows were run (PG1) that says which model each row runs on (the pairing, IND1) and which stopping criteria
 its package is given (IND5), from the problem's own definition at its smallest size, and how the SecondOrderOptimization
-row is configured (D1). The column "Follows the recommendation" is read from the data files of `tables` (the
-multi-threaded and single-threaded results; `follows_cell`).
+row is configured (D1). The columns "Follows the recommended iterator" and "Follows the recommended linear solve" are read
+from the data files of `tables` (the multi-threaded and single-threaded results; `follows_iterator_cell`, `follows_cell`).
 """
 function rows_section(problem_name::AbstractString, slug::AbstractString; tables=ProblemScalingBenchmarkResult[])
     prob = registered_problem(problem_name)
     models = prob.generate_models(first(prob.default_sizes))
     rows = map(prob.compatible_optimizers) do o
         m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
-        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_cell(o.name, tables)) |"
+        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_iterator_cell(o.name, tables)) | $(follows_cell(o.name, tables)) |"
     end
     every = SmoothOptimizerBenchmark.is_conditioning_sweep(prob) ? "condition number" : "size"
     soo_line = "The `SecondOrderOptimization` row runs, at each $(every), exactly what NLLSModel's `recommendoptimizer` " *
-        "returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code."
+        "returned for that case, on the model above, with the table's thread count, computed before the timing runs and pinned " *
+        "(`data/pinned_recommendations.toml`); nothing is fixed in the problem's code."
     unbuilt = haskey(UNBUILT_NOTES, slug) ? "\n\n" * UNBUILT_NOTES[slug] : ""
     return """
 ## Which model each row runs on, and how it stops
 
 Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the [overview](../index.md)). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
-| Row | Model | Stopping criteria given | Follows the recommendation |
-|:---|:---|:---|:---|
+| Row | Model | Stopping criteria given | Follows the recommended iterator | Follows the recommended linear solve |
+|:---|:---|:---|:---|:---|
 $(join(rows, "\n"))
 
 $(soo_line)$(unbuilt)
@@ -303,19 +304,26 @@ $(soo_line)$(unbuilt)
 end
 
 
-# The column "Follows the recommendation" of a row (M2), from the data files' "Linear Solve Followed" sections: "yes: linear
-# solve" where the row followed at every size of every table, "no: <why>" where at none, else "partly", with the sizes at
+# The column "Follows the recommended linear solve" of a row (M2), from the data files' "Recommendation Followed" sections:
+# "yes" where the row followed at every size of every table, "no: <why>" where at none, else "partly", with the sizes at
 # which it ran its default and why. The SecondOrderOptimization row runs the recommendation itself
-function follows_cell(row::AbstractString, tables)
+follows_cell(row::AbstractString, tables) = follows_summary(row, tables, :followed, "its default")
+
+# The column "Follows the recommended iterator" of a row (I1), from the same sections: "yes: <method>" where the row ran
+# the recommended iterator at every size of every table, "no: runs <method>: <why>" where at none, else "partly"
+follows_iterator_cell(row::AbstractString, tables) = follows_summary(row, tables, :followed_iterators, "another method")
+
+function follows_summary(row::AbstractString, tables, field::Symbol, other::AbstractString)
     SmoothOptimizerBenchmark.row_package(row) == "SecondOrderOptimization" && return "yes: it runs the recommendation"
-    entries = [(t, sz, v) for t in tables for ((sz, r), v) in t.followed if r == row]
+    entries = [(t, sz, v) for t in tables for ((sz, r), v) in getfield(t, field) if r == row]
     isempty(entries) && return "not recorded in this data file"
     no = filter(e -> startswith(e[3], "no: "), entries)
-    isempty(no) && return "yes: linear solve"
+    yeses = unique(replace(e[3], r"^yes: " => "") for e in entries if startswith(e[3], "yes: "))
+    isempty(no) && return "yes: " * join(yeses, "; ")
     whys = unique(replace(e[3], r"^no: " => "") for e in no)
     length(no) == length(entries) && return "no: " * join(whys, "; ")
     at = join(unique(string(e[2]) for e in sort(no; by=e -> string(e[2]))), ", ")
-    return "partly: its default at $(at) ($(join(whys, "; ")))"
+    return "partly: $(join(yeses, "; ")), and $(other) at $(at) ($(join(whys, "; ")))"
 end
 
 # A recommendation in a few words, for a page
@@ -329,7 +337,7 @@ function recommendations_section(res::ProblemScalingBenchmarkResult, single_thre
     head = """
 ## What the recommender returned
 
-At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" below). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+At each case the `SecondOrderOptimization` row runs the configuration NLLSModel's `recommendoptimizer` returned for it, on the model that row runs on and with the table's thread count; the other rows follow its iterator and its linear solve where their package offers them (the columns "Follows the recommended iterator" and "Follows the recommended linear solve" below). The benchmark chooses nothing itself. The recommender's answer depends on timings it takes, so it can differ between the two tables and between runs; the recommendations are therefore computed once, before the timing runs (`scripts/pin_recommendations.jl`), and pinned in `data/pinned_recommendations.toml`, so that every run times the same configurations. The recommender's own time, below, is from that computation and is not in any row's time. This is what each case ran.
 """
     has_any || return head * "\nThis data file was written before the recommendations were recorded.\n\n---\n"
     sizes = res.sizes
@@ -360,11 +368,20 @@ function following_section()
     for (label, f, l) in cases, (kind, m) in (("dense", dense), ("sparse", sparse))
         push!(rows, "| $(label), $(kind) | " * join([replace(SB.follow_cell(p, m, rec(f, l, Symbol(kind))), "|" => "/") for p in pkgs], " | ") * " |")
     end
+    irec(it) = SB.CaseRecommendation(:jacobian, :none, :dense, :qr, it, Float64, Symbol[], 0.0)
+    irows = String[]
+    for (label, it) in (("Dogleg (`:dogleg`)", :dogleg), ("Levenberg–Marquardt (`:levenbergmarquardt`)", :levenbergmarquardt)), (kind, m) in (("dense", dense), ("sparse", sparse))
+        push!(irows, "| $(label), $(kind) | " * join([replace(SB.follow_iterator_cell(p, m, irec(it)), "|" => "/") for p in pkgs], " | ") * " |")
+    end
     return """
 $(FOLLOWING_BEGIN)
 ## Following the recommendation
 
-On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returns for the case. Every other row follows the recommended linear solve where its package offers it as an option on the model the row is given, and otherwise runs its default; the iterator is not followed (each package has a row per method), and reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. This table is generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem's page of how its rows were run, linked from the foot of its problem page, says, row by row, whether it followed.
+On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returned for the case, computed before the timing runs and pinned (`data/pinned_recommendations.toml`). Every other package has one row, which follows the recommended iterator and the recommended linear solve where its package offers them as options on the model the row is given: for the iterator, the package's matching method, else its nearest; for the linear solve, the package's option, else its default. Reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. These tables are generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem's page of how its rows were run, linked from the foot of its problem page, says, row by row, whether it followed.
+
+| Recommended iterator | $(join(pkgs, " | ")) |
+|:---|$(join(fill(":---", length(pkgs)), "|"))|
+$(join(irows, "\n"))
 
 | Recommended linear solve | $(join(pkgs, " | ")) |
 |:---|$(join(fill(":---", length(pkgs)), "|"))|
@@ -390,7 +407,7 @@ const PROBLEM_NOTES = Dict(
 ## Bundle adjustment's rows
 
 - **`SecondOrderOptimization`** forms the Gauss–Newton system ``\mathbf{J}^T \mathbf{J}`` (`formulation = :hessian`), eliminates the points from it (`reduction = :eliminate`: the Schur complement), and factorizes the reduced camera system by sparse Cholesky; its iterator is Levenberg–Marquardt. The recommender chooses the Hessian path because ``\mathbf{J}`` is rank-deficient by the gauge (the scene's position, orientation and scale are free), which damping handles.
-- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
+- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`; it has no trust region, and its `:LM` is not implemented in 0.8.0) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
 
 ---
 """,

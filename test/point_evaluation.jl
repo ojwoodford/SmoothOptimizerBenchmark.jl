@@ -74,7 +74,7 @@ end
         end
     end
     # Every adapter appears; Ipopt's own cost on the ODE BVP is within the floor too (above)
-    @test length(checked) >= 40
+    @test length(checked) >= 30   # one row per package (I1)
 
     # The ManifoldVar model, which no row runs on by default, hands back the same rotation layout
     pr = create_robust_procrustes_problem()

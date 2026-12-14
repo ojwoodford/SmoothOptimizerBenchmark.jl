@@ -151,8 +151,8 @@ function create_pose_chain_problem()
 
             return [m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        # The standard rows but Optim (NewtonTrustRegion), which needs a dense Hessian (a feature limit)
-        filter(o -> o.name != "Optim (NewtonTrustRegion)", get_standard_optimizers()),
+        # The standard rows; Optim's runs Newton, as its NewtonTrustRegion needs a dense Hessian (`follow_iterator`)
+        get_standard_optimizers(),
         "Poses N";
         # Derivatives (DM1): every cost has at most 6 inputs
         derivatives = :autodiff

@@ -6,14 +6,14 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     @test SmoothOptimizerBenchmark.model_style("Manifolds")[1] == :blue
     # IND3a: the JuMP models keep the colour the "NLPModels (MathOptNLSModel)" models had
     @test SmoothOptimizerBenchmark.model_style("JuMP")[1] == :forestgreen
-    @test SmoothOptimizerBenchmark.optimizer_style("Manopt (LevenbergMarquardt)")[1] == :blue
+    @test SmoothOptimizerBenchmark.optimizer_style("Manopt")[1] == :blue
     @test SmoothOptimizerBenchmark.optimizer_style("CaNNOLeS")[1] == :chocolate
     @test SmoothOptimizerBenchmark.optimizer_style("MadNLP")[1] == :teal
-    @test SmoothOptimizerBenchmark.optimizer_style("NonlinearSolve (LM)")[1] == :deeppink
+    @test SmoothOptimizerBenchmark.optimizer_style("NonlinearSolve")[1] == :deeppink
     # IND4c: the one SecondOrderOptimization row is red, solid, with a circle; the flavours of the other packages remain
     @test SmoothOptimizerBenchmark.optimizer_style("SecondOrderOptimization") == (:red, :solid, :circle)
-    @test SmoothOptimizerBenchmark.optimizer_style("JSOSolvers (tron)") == (:forestgreen, :dash, :square)
-    @test SmoothOptimizerBenchmark.optimizer_style("LeastSquaresOptim (LM)") == (:blue, :solid, :circle)
+    @test SmoothOptimizerBenchmark.optimizer_style("JSOSolvers") == (:forestgreen, :solid, :circle)
+    @test SmoothOptimizerBenchmark.optimizer_style("LeastSquaresOptim") == (:blue, :solid, :circle)
     @test problem_slug(create_polynomial_fitting_problem().name) == "polynomial_fitting"
     @test length(unique(problem_slug(p.name) for p in problems)) == length(problems)
 

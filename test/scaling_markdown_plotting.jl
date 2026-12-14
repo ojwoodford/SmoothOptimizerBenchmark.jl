@@ -76,11 +76,15 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         @test scaling_res.size_results[findfirst(==(sz), test_sizes)].optimizer_results["SecondOrderOptimization"].status === :ok
     end
     # M1: what each other row followed is recorded per size, and read back; SecondOrderOptimization's row is not listed
-    @test occursin("\n## Linear Solve Followed\n", md_text)
+    @test occursin("\n## Recommendation Followed\n", md_text)
     @test !isempty(scaling_res.followed) && loaded.followed == scaling_res.followed
     @test all(k -> k[2] != "SecondOrderOptimization", keys(loaded.followed))
     @test all(v -> startswith(v, "yes: ") || startswith(v, "no: "), values(loaded.followed))
     @test loaded.followed[(4, "Ipopt")] == "no: no counterpart: " * SmoothOptimizerBenchmark.NO_COUNTERPART["Ipopt"]
+    # I1: and which method each ran for the recommended iterator
+    @test !isempty(scaling_res.followed_iterators) && loaded.followed_iterators == scaling_res.followed_iterators
+    @test keys(loaded.followed_iterators) == keys(loaded.followed)
+    @test loaded.followed_iterators[(4, "Ipopt")] == "no: " * SmoothOptimizerBenchmark.NO_ITERATOR_OPTION["Ipopt"]
     # A case without a recommendation is written with its reason, and read back as one; Float32 reads back
     rec_md = joinpath(tmp_data_dir, "recs", "r.md")
     mkpath(dirname(rec_md))

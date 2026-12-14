@@ -244,7 +244,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
                 @test !occursin("| `$(o.name)` | `$(m.name)` | ", page)
             end
             @test occursin("The `SecondOrderOptimization` row runs, at each ", setup)
-            @test occursin("exactly what NLLSModel's `recommendoptimizer` returns for that case", setup)
+            @test occursin("exactly what NLLSModel's `recommendoptimizer` returned for that case", setup)
             @test occursin("model is built up to", setup) == (slug == "affine_alignment")   # decision 18
             @test !occursin("model is built up to", page)
 
@@ -333,12 +333,17 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     mk(recs, errs, followed) = ProblemScalingBenchmarkResult("Multilateration", :small_dense, "Dimension d", Any[2, 3], SingleSizeBenchmarkResult[],
         Dict{Any, SB.CaseRecommendation}(recs), Dict{Any, String}(errs), Dict{Tuple{Any, String}, String}(followed))
     yes_both = mk([2 => r1, 3 => r1], [], [(2, "MadNLP") => "yes: a", (3, "MadNLP") => "yes: a", (2, "Ipopt") => "no: no counterpart: x",
-        (3, "Ipopt") => "no: no counterpart: x", (2, "NonlinearSolve (LM)") => "no: too small", (3, "NonlinearSolve (LM)") => "yes: b"])
-    @test follows_cell("MadNLP", [yes_both]) == "yes: linear solve"
+        (3, "Ipopt") => "no: no counterpart: x", (2, "NonlinearSolve") => "no: too small", (3, "NonlinearSolve") => "yes: b"])
+    @test follows_cell("MadNLP", [yes_both]) == "yes: a"
     @test follows_cell("Ipopt", [yes_both]) == "no: no counterpart: x"
-    @test follows_cell("NonlinearSolve (LM)", [yes_both]) == "partly: its default at 2 (too small)"
+    @test follows_cell("NonlinearSolve", [yes_both]) == "partly: b, and its default at 2 (too small)"
     @test follows_cell("SecondOrderOptimization", [yes_both]) == "yes: it runs the recommendation"
-    @test follows_cell("Optim (Newton)", [yes_both]) == "not recorded in this data file"
+    @test follows_cell("Optim", [yes_both]) == "not recorded in this data file"
+    @test follows_iterator_cell("MadNLP", [yes_both]) == "not recorded in this data file"
+    its = ProblemScalingBenchmarkResult("Multilateration", :small_dense, "Dimension d", Any[2, 3], SingleSizeBenchmarkResult[],
+        Dict{Any, SB.CaseRecommendation}(), Dict{Any, String}(), Dict{Tuple{Any, String}, String}(),
+        Dict{Tuple{Any, String}, String}((2, "Optim") => "yes: NewtonTrustRegion()", (3, "Optim") => "no: runs NewtonTrustRegion(): Optim has no Levenberg–Marquardt"))
+    @test follows_iterator_cell("Optim", [its]) == "partly: NewtonTrustRegion(), and another method at 3 (runs NewtonTrustRegion(): Optim has no Levenberg–Marquardt)"
     other = mk([2 => r2], [3 => "recommendoptimizer threw: X"], [])
     sec = recommendations_section(yes_both, other)
     @test occursin("## What the recommender returned", sec)
@@ -351,7 +356,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     # PG1: the table of rows and the recommendations are on the page of how the rows were run, not on the problem page
     pg = generate_problem_markdown(yes_both, "multilateration"; single_threaded=other)
     st = setup_page_markdown(yes_both, "multilateration"; single_threaded=other)
-    @test occursin("| Row | Model | Stopping criteria given | Follows the recommendation |", st)
+    @test occursin("| Row | Model | Stopping criteria given | Follows the recommended iterator | Follows the recommended linear solve |", st)
     @test occursin("| `Ipopt` | `JuMP` | ", st) && occursin(" | no: no counterpart: x |", st)
     @test occursin(sec, st)
     @test !occursin("| Row | Model |", pg) && !occursin(sec, pg)

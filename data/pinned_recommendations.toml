@@ -1,0 +1,3931 @@
+# The recommendations the benchmark's SecondOrderOptimization rows run: NLLSModel's recommendoptimizer at every
+# case, for each table's NLLSModel thread count. Written by scripts/pin_recommendations.jl; do not edit by hand.
+# Last written 2026-12-14 15:00, Julia 1.13.4, apple-m1 (10 threads),
+# NLLSModel 0.3.1, SecondOrderOptimization 0.3.1.
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 32
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 0.00010675
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.627841875
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000196375
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000310792
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000521208
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.001031584
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.001657875
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024533917
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.030939833
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.012442583
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 1
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024950875
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 1
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 8.5292e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 7.2375e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 2.65e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 4
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.018230458
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000250666
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000334292
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 12
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001808917
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.008236
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 20
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.025917
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 24
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.099873583
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 28
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.25906625
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 1
+size = 32
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.660441333
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.00144825
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 10.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001352667
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 100.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001436542
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001458583
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 10000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001334959
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 100000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001346375
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001337792
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.494680042
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.002027708
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e9
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.022505875
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.00198075
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e11
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.001973125
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 1
+size = 1.0e12
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.001968375
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 6.0791e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 9.0875e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 2.4375e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 1.7625e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 6
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.1e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 8
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.5458e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 10
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 2.0584e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 14
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 2.6625e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 18
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.4667e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 22
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.2459e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 26
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 8.1916e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 32
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 0.000237958
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.5542e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.7042e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.775e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.725e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 8.5542e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000126208
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000182958
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000291459
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000534042
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.001132375
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 1
+size = 65536
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.002075458
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 4
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000164458
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 5
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.02028925
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 7
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000112541
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000122167
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 14
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000204166
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 19
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.00026425
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 25
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000371167
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 35
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000545875
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 47
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000837708
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 1
+size = 64
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.001407833
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.975e-5
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.121768292
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.347076291
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.37242975
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 6
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.395121834
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 7
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.534741875
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 8
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.782276375
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 10
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.189326333
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 12
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.706804125
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 14
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.067520667
+
+[[case]]
+problem = "Multilateration"
+numthreads = 1
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.955385166
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 50
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000347708
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 100
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000519167
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 200
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000830833
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 400
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.001612584
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 800
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.003087041
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 1200
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.004050792
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 2000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.006608666
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 3500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.011503792
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 5000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.016310625
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 7500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024512208
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 1
+size = 10000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.03472875
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.2041e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.525e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.7542e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 6.525e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 8.7375e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000128875
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000214833
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000395834
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000746709
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.001494333
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 1
+size = 65536
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.002858541
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.1542e-5
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.126505541
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 3.128273125
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.179592042
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.018663166
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.997471041
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 13
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.02552075
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.101708167
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 20
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.157994625
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 26
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.355515333
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 1
+size = 32
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.837488292
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 4
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.000388875
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 8
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.398290084
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 12
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.001849792
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 16
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.002786292
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 24
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.007235583
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 32
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.013439958
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 48
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.038333125
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 64
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.08213475
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 96
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.262846375
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 128
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.715409416
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 192
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 2.105393708
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 1
+size = 256
+formulation = "hessian"
+reduction = "eliminate"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 6.795621917
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 10.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024757
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 30.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024589875
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 100.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.02470075
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 300.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024244834
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 1000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.028241
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 3000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024406917
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 10000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024384083
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 30000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025124791
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 100000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024370875
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 300000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.02425025
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 1.0e6
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024350791
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 3.0e6
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 1.363680709
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 1.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.746062666
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 3.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.751673542
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 1
+size = 1.0e8
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.750710792
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 100
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000203417
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 250
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000325584
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000402792
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 1000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000717
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 2500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.001788666
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 5000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.003393167
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 10000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.048945833
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 20000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.011451
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 35000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.020109625
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 50000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.098848125
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 1
+size = 75000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.043384
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 32
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 0.000127083
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.713372625
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.00021475
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.017497625
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000644458
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 1.137463375
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 1.17137875
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.003522292
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.02376775
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.013010625
+
+[[case]]
+problem = "1D ODE Boundary Value Problem"
+numthreads = 8
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.026384917
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 1
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.7625e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 7.5542e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 2.8833e-5
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 4
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.501080792
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000300208
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.018543417
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 12
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.001354375
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.012744833
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 20
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.020008375
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 24
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.058115833
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 28
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.13859025
+
+[[case]]
+problem = "Dense Affine Alignment"
+numthreads = 8
+size = 32
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.229628208
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000768417
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 10.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.00507025
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 100.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000656916
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.006748667
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 10000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.00337025
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 100000.0
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.000708542
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 0.003793
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.517574958
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.013249208
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e9
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.040937042
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.00104
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e11
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.004453625
+
+[[case]]
+problem = "Dense Conditioning Sweep"
+numthreads = 8
+size = 1.0e12
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.006285958
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 5.65e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 8.7834e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 1.8792e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 1.4333e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 6
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 1.3375e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 8
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 3.4042e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 10
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 7.9458e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 14
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 3.05e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 18
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 6.375e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 22
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 0.015596542
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 26
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 8.1e-5
+
+[[case]]
+problem = "Dense Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 32
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_dense", "I_dogleg"]
+seconds = 0.000255417
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.7125e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 5.4667e-5
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.024340583
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000115334
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.386745208
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.281499166
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000166125
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000214875
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000373917
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000496
+
+[[case]]
+problem = "Exponential Curve Fitting"
+numthreads = 8
+size = 65536
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000735583
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 4
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000155459
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 5
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.021351583
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 7
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000153834
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.511125667
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 14
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.296848917
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 19
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000309417
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 25
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000348709
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 35
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.018233084
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 47
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000544084
+
+[[case]]
+problem = "Ill-Conditioned Polynomial Fitting"
+numthreads = 8
+size = 64
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.000616083
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 2
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.4208e-5
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.229162
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.385181417
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.459382834
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 6
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.48659575
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 7
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.589909708
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 8
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 1.89585075
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 10
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.245525833
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 12
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.733577167
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 14
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.42233775
+
+[[case]]
+problem = "Multilateration"
+numthreads = 8
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 1.24257425
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 50
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000329
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 100
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 1.136552875
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 200
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 1.180816375
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 400
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025149458
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 800
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.003016084
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 1200
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.004490917
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 2000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.006796375
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 3500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.04509275
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 5000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.051946125
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 7500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.076947708
+
+[[case]]
+problem = "Nonlinear 3D Pose Chain"
+numthreads = 8
+size = 10000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.1073165
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 64
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.8625e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 128
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 6.275e-5
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 256
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.022937416
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 512
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.0001475
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 1024
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.396719167
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 2048
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.27497225
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 4096
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000170209
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 8192
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000207792
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 16384
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000322625
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 32768
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.000571
+
+[[case]]
+problem = "Robust Exponential Curve Fitting"
+numthreads = 8
+size = 65536
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 0.002113
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 3
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.9625e-5
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 4
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 2.646615542
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 5
+formulation = "hessian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_static", "I_dogleg"]
+seconds = 4.442454584
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 6
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.27756475
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 8
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.025189209
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 10
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.055483375
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 13
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.079474209
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 16
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.266086958
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 20
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.247721334
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 26
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.487385042
+
+[[case]]
+problem = "Robust Procrustes on SO(d)"
+numthreads = 8
+size = 32
+formulation = "jacobian"
+reduction = "none"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_normalequations", "RS_jacobian_dense", "RS_jacobian_dense", "L_jacobian_normal", "I_dogleg"]
+seconds = 2.722112834
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 4
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.000525625
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 8
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.450305459
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 12
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.001867125
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 16
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.003100083
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 24
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.026976
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 32
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.043802375
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 48
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.161128792
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 64
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.354929583
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 96
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.489089917
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 128
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 0.50188125
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 192
+formulation = "hessian"
+reduction = "eliminate"
+storage = "dense"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 1.043581458
+
+[[case]]
+problem = "Sparse Bundle Adjustment"
+numthreads = 8
+size = 256
+formulation = "hessian"
+reduction = "eliminate"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "levenbergmarquardt"
+precision = "Float64"
+rules = ["F_rankdeficient", "RS_hessian", "RS_hessian", "L_schur", "I_rankdeficient"]
+seconds = 4.983075708
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 10.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025624125
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 30.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025364375
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 100.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.023767458
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 300.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025032916
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 1000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024754542
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 3000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.02427075
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 10000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025202041
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 30000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024449125
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 100000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024342333
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 300000.0
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.025734042
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 1.0e6
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.024494542
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 3.0e6
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 1.167784958
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 1.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.530098834
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 3.0e7
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.5529135
+
+[[case]]
+problem = "Sparse Conditioning Sweep"
+numthreads = 8
+size = 1.0e8
+formulation = "jacobian"
+reduction = "none"
+storage = "sparse"
+linsolver = "qr"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_illconditioned", "RS_jacobian", "RS_jacobian", "L_jacobian", "I_dogleg"]
+seconds = 0.551689792
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 100
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000187667
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 250
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.015731708
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.018685041
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 1000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.000790209
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 2500
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 1.30975
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 5000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.0030785
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 10000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.005836875
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 20000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.013008167
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 35000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.01929625
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 50000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.056136708
+
+[[case]]
+problem = "Sparse Multi-dimensional Rosenbrock"
+numthreads = 8
+size = 75000
+formulation = "hessian"
+reduction = "none"
+storage = "sparse"
+linsolver = "cholesky"
+iterator = "dogleg"
+precision = "Float64"
+rules = ["F_wellconditioned", "RS_hessian", "RS_hessian", "L_sparse", "I_dogleg"]
+seconds = 0.042533542
+

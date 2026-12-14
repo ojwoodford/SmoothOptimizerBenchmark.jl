@@ -227,7 +227,7 @@ with_solution_error(r::OptimizerResult, solution_error) =
     OptimizerDefinition
 
 Defines a compatible optimizer for a problem:
-- `name`: Human-readable identifier (e.g. "SecondOrderOptimization (LM)", "Ipopt", "JSOSolvers (tron)")
+- `name`: Human-readable identifier (the row's package, e.g. "Ipopt", optionally followed by " (<variant>)", e.g. "CaNNOLeS (fudged)")
 - `optimize`: Function `(model_def) -> OptimizerResult` executing optimization on the given model
 - `model_name`: `nothing` (the two-argument constructor), or the exact name of a model. When set, the row runs on the
   model of that name; otherwise on the model the pairing table gives the row's package (`resolve_optimizer_model`).
@@ -411,6 +411,8 @@ Aggregated multi-size benchmark results across >= 10 problem sizes:
 - `recommendation_errors`: size ⇒ why that case had no recommendation
 - `followed`: (size, row name) ⇒ what that row ran of the recommendation's linear solve (`follow_cell`: "yes: <option>"
   or "no: <why>"), for every row but SecondOrderOptimization's
+- `followed_iterators`: (size, row name) ⇒ which method that row ran for the recommended iterator
+  (`follow_iterator_cell`: "yes: <method>" or "no: runs <method>: <why>"); empty for a results file written before it
 """
 struct ProblemScalingBenchmarkResult
     problem::String
@@ -421,6 +423,7 @@ struct ProblemScalingBenchmarkResult
     recommendations::Dict{Any, CaseRecommendation}
     recommendation_errors::Dict{Any, String}
     followed::Dict{Tuple{Any, String}, String}
+    followed_iterators::Dict{Tuple{Any, String}, String}
 end
 ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results) =
     ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, Dict{Any, CaseRecommendation}(),
@@ -428,6 +431,9 @@ ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_r
 ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations, recommendation_errors) =
     ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations,
         recommendation_errors, Dict{Tuple{Any, String}, String}())
+ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations, recommendation_errors, followed) =
+    ProblemScalingBenchmarkResult(problem, category, size_metric_name, sizes, size_results, recommendations,
+        recommendation_errors, followed, Dict{Tuple{Any, String}, String}())
 
 # Whether a problem, or its results, is a conditioning sweep (CN11, CN12): what it sweeps is the condition number at one
 # fixed size. The one place this is decided (CS1): the plots (`generate_all_plots`) and the problem pages both ask it, so
