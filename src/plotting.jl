@@ -159,6 +159,25 @@ function compute_mean_ranks(item_names::Vector{String}, sizes, get_time::Functio
     return Dict{String, Float64}(name => rank_sums[name] / n_sizes for name in item_names)
 end
 
+# A size-scaling problem's speed scores: at each size, each `ok` row's time over the fastest `ok` row's time; a row's
+# score is the geometric mean of its ratios over all sizes, for the rows `ok` at every size (1 = fastest at every size).
+# Returns (name, score) pairs, best first. Internal, so a comment
+# and not a docstring
+function speed_scores(res::ProblemScalingBenchmarkResult)
+    okt(r) = r.status === :ok && isfinite(r.time_ns) && r.time_ns > 0
+    srs = filter(sr -> !isempty(sr.optimizer_results), res.size_results)
+    isempty(srs) && return Tuple{String, Float64}[]
+    names = sort(unique(n for sr in srs for n in keys(sr.optimizer_results)))
+    everywhere = filter(n -> all(sr -> haskey(sr.optimizer_results, n) && okt(sr.optimizer_results[n]), srs), names)
+    scores = Tuple{String, Float64}[]
+    for n in everywhere
+        logs = [log(sr.optimizer_results[n].time_ns / minimum(r.time_ns for r in values(sr.optimizer_results) if okt(r))) for sr in srs]
+        push!(scores, (n, exp(sum(logs) / length(logs))))
+    end
+    return sort(scores; by = last)
+end
+
+
 """
     plot_model_scaling(res::ProblemScalingBenchmarkResult; outdir=DEFAULT_PLOTS_DIR, title_suffix="") -> String
 
@@ -392,10 +411,54 @@ function plot_optimizer_scaling(res::ProblemScalingBenchmarkResult; outdir=DEFAU
 
     if plotted_count == 0
         plot!(p, [sizes[1]], [NaN], label="(no converged solvers)", ylims=(0.01, 1000.0))
+    else
+        label_speed_scores!(p, res, sizes)
     end
 
     savefig(p, filepath)
     return filepath
+end
+
+# Writes each scored row's speed score (`speed_scores`), to one decimal place, right of the plot, against the end of its
+# line, in the order of the lines at the largest size, spread apart where they would overlap, each joined to its line's
+# end by a short black line (maintainer, 2026-12-15). Widens the x-axis to make room, and fixes the y-axis to the data
+# so that the spreading is computed in its frame. Internal
+function label_speed_scores!(p, res::ProblemScalingBenchmarkResult, sizes)
+    scores = speed_scores(res)
+    isempty(scores) && return p
+    last_sr = res.size_results[end]
+    ends = [(n, last_sr.optimizer_results[n].time_ns / 1e6, sc) for (n, sc) in scores]
+    # the y-range, in log10, of every plotted point
+    ys = [r.time_ns / 1e6 for sr in res.size_results for r in values(sr.optimizer_results)
+          if r.converged && isfinite(r.time_ns) && r.time_ns > 0]
+    ylo, yhi = log10(minimum(ys)), log10(maximum(ys))
+    yspan = max(yhi - ylo, 1.0)
+    ylo, yhi = ylo - 0.05 * yspan, yhi + 0.05 * yspan
+    gap = 0.045 * (yhi - ylo)                            # the least space between two labels, in log10
+    # the labels top to bottom, in the order of the line ends; pushed down, then back up if they leave the axis
+    sort!(ends; by = e -> -e[2])
+    pos = [log10(e[2]) for e in ends]
+    for i in 2:length(pos)
+        pos[i] = min(pos[i], pos[i - 1] - gap)
+    end
+    lowest = ylo + 0.5 * gap
+    if pos[end] < lowest
+        pos[end] = lowest
+        for i in length(pos)-1:-1:1
+            pos[i] = max(pos[i], pos[i + 1] + gap)
+        end
+    end
+    xlo, xhi = log10(minimum(sizes)), log10(maximum(sizes))
+    xspan = max(xhi - xlo, 0.3)
+    x_end = maximum(sizes)
+    x_elbow, x_text = 10^(xhi + 0.04 * xspan), 10^(xhi + 0.06 * xspan)
+    xmin = haskey(size_axis(sizes), :xlims) ? size_axis(sizes).xlims[1] : 10^(xlo - 0.02 * xspan)
+    plot!(p; xlims = (xmin, 10^(xhi + 0.14 * xspan)), ylims = (10^ylo, 10^max(yhi, pos[1] + 0.5 * gap)))
+    for ((n, y, sc), py) in zip(ends, pos)
+        plot!(p, [x_end, x_elbow, x_text * 0.995], [y, 10^py, 10^py]; color = :black, linewidth = 0.8, label = "")
+        annotate!(p, x_text, 10^py, text(@sprintf("%.1f", sc), 8, :left, :black))
+    end
+    return p
 end
 
 """

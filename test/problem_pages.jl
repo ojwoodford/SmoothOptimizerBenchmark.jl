@@ -438,7 +438,7 @@ end
     # A fastest at size 1, B at size 2 (A 2x slower there), C 1.05x B everywhere, D fastest at size 1 but not ok at size 2
     mt = res([Dict("A" => orr(100), "B" => orr(200), "C" => orr(210), "D" => orr(50)),
               Dict("A" => orr(200), "B" => orr(100), "C" => orr(105), "D" => orr(10, :timeout))])
-    sc = Dict(speed_scores(mt))
+    sc = Dict(SB.speed_scores(mt))
     @test !haskey(sc, "D")
     @test sc["A"] ≈ sqrt(2 * 2) && sc["B"] ≈ sqrt(4 * 1) && sc["C"] ≈ sqrt(4.2 * 1.05)
     s = speed_summary(mt, nothing)
