@@ -90,6 +90,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Grid Points N = `32768`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **483.38 μs** (64 B allocated).
-- **Speed across sizes**: **`Optim`** is fastest multi-threaded, with a speed score of **1.38** (7 solvers are `ok` at every size). Within 10% of it: `SecondOrderOptimization` (1.39). Single-threaded, **`SecondOrderOptimization`** is fastest, with a score of **1.00**. A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
+- **Model Efficiency**: At Grid Points N = `32768`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **506.58 μs** (64 B allocated).
+- **Speed across sizes**: **`SecondOrderOptimization`** is fastest multi-threaded, with a speed score of **1.04** (7 solvers are `ok` at every size). No other solver is within 10% of it. It is also fastest single-threaded (1.00). A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
