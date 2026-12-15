@@ -59,7 +59,7 @@ if get(ENV, "REGEN_ONLY", "false") != "true"
 
     # Every case runs its pinned recommendation (scripts/pin_recommendations.jl), for both tables
     for nt in unique((Threads.nthreads(), 1))
-        missing = SB.missing_pins(SB.get_all_problems(); numthreads=nt)
+        missing = SB.missing_pins(filter(p -> nt != 1 || !SB.is_conditioning_sweep(p), SB.get_all_problems()); numthreads=nt)
         isempty(missing) || error("$(length(missing)) cases have no pinned recommendation for numthreads = $nt, the first " *
             "$(first(missing)): run scripts/pin_recommendations.jl with -t $(Threads.nthreads()) first")
     end
@@ -73,6 +73,9 @@ if get(ENV, "REGEN_ONLY", "false") != "true"
         for name in names
             # Resuming a stopped run: SKIP_MT names (comma-separated) the problems whose multi-threaded tables are done
             !single_threaded && name in strip.(split(get(ENV, "SKIP_MT", ""), ",")) && continue
+            # A conditioning sweep's pages show no times (its errors and iterations do not depend on the thread count),
+            # so it has no single-threaded table
+            single_threaded && SB.is_conditioning_sweep(only(p for p in SB.get_all_problems() if p.name == name)) && continue
             run_problem_process(name, single_threaded) || push!(failed, "$name ($(single_threaded ? "1t" : "mt"))")
         end
         println(@sprintf("\n✓ %s scaling benchmarks completed in %.1f seconds.\n",

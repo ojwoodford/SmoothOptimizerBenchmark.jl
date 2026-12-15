@@ -85,5 +85,5 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 ## 5. Analysis & Key Takeaways
 
 - **Model Efficiency**: At Coefficients n = `64`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **81.42 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Coefficients n = `64` (6/8 solvers converged), **`Optim`** is fastest at **12.64 ms** (24 iterations, final cost `1.34e-07`).
+- **Speed across sizes**: **`LeastSquaresOptim`** is fastest multi-threaded, with a speed score of **1.44** (2 solvers are `ok` at every size). No other solver is within 10% of it. It is also fastest single-threaded (1.17). A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

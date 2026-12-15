@@ -63,11 +63,12 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 Each problem has one derivative mode, which its NLLSModel and Standalone models follow, and which its page states. A problem is **automatic** when every cost depends on at most 8 scalar inputs at every size: each cost's Jacobian is then computed by NLLSModel's forward-mode automatic differentiation. Otherwise it is **analytic**, and each cost has a hand-written Jacobian. Either way the `Standalone` model fills its residuals and Jacobian by calling the same per-cost functions in a plain single-threaded loop, so their rows differ by how the linear system is assembled and how it is solved, not by how a cost is differentiated; bundle adjustment, whose two models are separate formulations, is exempt (**mixed**). A package's native model differentiates itself, as part of the package under test: JuMP its own expressions, exactly and with exact second derivatives, on every problem, the analytic ones included; `BundleAdjustmentModels` its own Jacobian; the `Manifolds` model its hand-written blocks.
 
 ### Multi-Threaded and Single-Threaded Tables
-Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
+Every problem but the two conditioning sweeps is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
 file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
 (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
 and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
-Each problem page shows both.
+Each problem page shows both. The conditioning sweeps are run multi-threaded only: their pages show the error in the
+solution and the iterations, which do not depend on the thread count.
 
 ---
 

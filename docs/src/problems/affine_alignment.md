@@ -85,5 +85,5 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 ## 5. Analysis & Key Takeaways
 
 - **Model Efficiency**: At Dimension n = `32`, **`Standalone`** achieves the fastest Cost + Linear System evaluation at **41.09 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Dimension n = `32` (4/8 solvers converged), **`SecondOrderOptimization`** is fastest at **259.31 ms** (4 iterations, final cost `1.14e-26`).
+- **Speed across sizes**: **`LeastSquaresOptim`** is fastest multi-threaded, with a speed score of **1.11** (4 solvers are `ok` at every size). No other solver is within 10% of it. It is also fastest single-threaded (1.15). A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

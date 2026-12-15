@@ -1,4 +1,4 @@
-All 26 tables are from one run on 2026-12-14/15 of the benchmark at 47f0ed1, on registered releases, Julia 1.13.4. Multi-threaded tables started with -t 8, single-threaded tables with -t 1, each problem in its own process. The single-threaded Sparse Multi-dimensional Rosenbrock table was rerun alone afterwards, to retime an outlier (SecondOrderOptimization at size 75000).
+All 24 tables (the conditioning sweeps have no single-threaded table) are from one run on 2026-12-14/15 of the benchmark at 47f0ed1, on registered releases, Julia 1.13.4. Multi-threaded tables started with -t 8, single-threaded tables with -t 1, each problem in its own process. The single-threaded Sparse Multi-dimensional Rosenbrock table was rerun alone afterwards, to retime an outlier (SecondOrderOptimization at size 75000).
 Project SmoothOptimizerBenchmark v0.1.1
 Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [47edcb42] ADTypes v1.25.0

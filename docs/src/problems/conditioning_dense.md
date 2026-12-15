@@ -59,24 +59,8 @@ The size is fixed, so this problem has no model-evaluation or runtime plot; the 
 
 ---
 
-## 2. Single-Threaded Results
 
-The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each condition number.
-
-### Error in the solution and iterations, 1 thread
-
-The first plot shows each row's relative error in the solution, ``\lVert \mathbf{x} - \mathbf{x}^\star \rVert / \lVert \mathbf{x}^\star \rVert``, at the point it stopped, against Condition Number κ (an error below 1e-16 is drawn at 1e-16), and the second its iteration count. A row that is not `ok` at a value is missing there.
-
-![Dense Conditioning Sweep Error in the Solution, 1 thread](../assets/plots/single_threaded/conditioning_dense_solution_error.png)
-
-![Dense Conditioning Sweep Iterations, 1 thread](../assets/plots/single_threaded/conditioning_dense_iterations.png)
-
-- [View Single-Threaded Raw Benchmark Results Data (Markdown Table)](../data/single_threaded/conditioning_dense.md)
-
----
-
-## 3. Raw Data
+## 2. Raw Data
 
 The full numeric benchmark measurements (cost, linear system assembly times, outer iterations, memory, and convergence status across all sizes) are persisted in the streaming Markdown data file, and how each row was run is on a page of its own:
 
@@ -85,8 +69,20 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ---
 
-## 4. Analysis & Key Takeaways
+## 3. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Condition Number κ = `1.0e12`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **141.04 μs** (32 B allocated).
-- **Top Converged Optimizer**: At Condition Number κ = `1.0e12` (2/8 solvers converged), **`LeastSquaresOptim`** is fastest at **7.36 ms** (4 iterations, final cost `1.74e-29`).
-- **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
+The problem's size is fixed and only its condition number κ changes, so what this sweep measures is accuracy: whether each
+row still finds the solution as the problem becomes ill-conditioned. A row is `ok` at a case when it reports convergence,
+its cost passes the cost test, and its relative error in the solution, `‖x − x*‖ / ‖x*‖`, is at most
+`0.0001`; a row that claims convergence at a point further away is `wrong_solution`.
+Times are in the raw data tables.
+
+- **Summary**: `LeastSquaresOptim`, `SecondOrderOptimization` solve every case, up to κ = `1e12`.
+- **`CaNNOLeS`** solves every case up to κ = `1e7`, then `wrong_solution` at κ = `1e8`. At κ = `1e12`: error in the solution 1.0e-01; 3 iterations where `ok`.
+- **`Ipopt`** solves every case up to κ = `1e9`, then `wrong_solution` at κ = `1e10`. At κ = `1e12`: error in the solution 1.3e+00; 3 iterations where `ok`.
+- **`JSOSolvers`** solves every case up to κ = `1e2`, then `wrong_solution` at κ = `1e3`. At κ = `1e12`: error in the solution 2.1e-01; 7–9 iterations where `ok`.
+- **`LeastSquaresOptim`** solves every case, up to κ = `1e12`. At κ = `1e12`: error in the solution 1.1e-06; 4–6 iterations where `ok`.
+- **`MadNLP`** solves every case up to κ = `1e4`, then `wrong_solution` at κ = `1e5`. At κ = `1e12`: error in the solution 1.4e-01; 3–4 iterations where `ok`.
+- **`NonlinearSolve`** solves every case up to κ = `1e8`, then `not_converged` at κ = `1e9`. At κ = `1e12`: error in the solution 1.5e-02; 7–191 iterations where `ok`.
+- **`Optim`** solves every case up to κ = `1e7`, then `wrong_solution` at κ = `1e8`. At κ = `1e12`: error in the solution 3.2e+00; 5–6 iterations where `ok`.
+- **`SecondOrderOptimization`** solves every case, up to κ = `1e12`. At κ = `1e12`: error in the solution 1.2e-06; 3 iterations where `ok`.

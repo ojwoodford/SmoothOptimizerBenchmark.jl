@@ -88,5 +88,5 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 ## 5. Analysis & Key Takeaways
 
 - **Model Efficiency**: At Matrix Dimension d = `32`, **`Manifolds`** achieves the fastest Cost + Linear System evaluation at **149.85 ms** (32 B allocated).
-- **Top Converged Optimizer**: At Matrix Dimension d = `32` (2/2 solvers converged), **`SecondOrderOptimization`** is fastest at **366.04 ms** (5 iterations, final cost `5.30e-05`).
+- **Speed across sizes**: **`SecondOrderOptimization`** is fastest multi-threaded, with a speed score of **1.22** (2 solvers are `ok` at every size). No other solver is within 10% of it. It is also fastest single-threaded (1.00). A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

@@ -209,11 +209,12 @@ $(stopping_table())
 Each problem has one derivative mode, which its NLLSModel and Standalone models follow, and which its page states. A problem is **automatic** when every cost depends on at most $(SmoothOptimizerBenchmark.AUTODIFF_MAX_INPUTS) scalar inputs at every size: each cost's Jacobian is then computed by NLLSModel's forward-mode automatic differentiation. Otherwise it is **analytic**, and each cost has a hand-written Jacobian. Either way the `Standalone` model fills its residuals and Jacobian by calling the same per-cost functions in a plain single-threaded loop, so their rows differ by how the linear system is assembled and how it is solved, not by how a cost is differentiated; bundle adjustment, whose two models are separate formulations, is exempt (**mixed**). A package's native model differentiates itself, as part of the package under test: JuMP its own expressions, exactly and with exact second derivatives, on every problem, the analytic ones included; `BundleAdjustmentModels` its own Jacobian; the `Manifolds` model its hand-written blocks.
 
 ### Multi-Threaded and Single-Threaded Tables
-Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
+Every problem but the two conditioning sweeps is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
 file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
 (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
 and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
-Each problem page shows both.
+Each problem page shows both. The conditioning sweeps are run multi-threaded only: their pages show the error in the
+solution and the iterations, which do not depend on the thread count.
 
 ---
 
@@ -234,7 +235,8 @@ $(HOLDS_FIXED)
 
     # 2. Generate per-problem pages, and each problem's page of how its rows were run
     for res in ordered_results
-        st_idx = findfirst(r -> r.problem == res.problem, single_threaded)
+        # A conditioning sweep shows no times, so it has no single-threaded table (the run script runs none)
+        st_idx = SmoothOptimizerBenchmark.is_conditioning_sweep(res) ? nothing : findfirst(r -> r.problem == res.problem, single_threaded)
         write_problem_pages(res, problem_slug(res.problem); single_threaded = st_idx === nothing ? nothing : single_threaded[st_idx], docs_dir)
     end
 end
@@ -873,6 +875,89 @@ The first plot shows each row's relative error in the solution, ``\\lVert \\math
 """
 end
 
+# A conditioning sweep's takeaways (its size is fixed, so they are about accuracy, not time): for each row, the largest
+# condition number up to which it solves every case (`ok`: converged, cost test passed and its error in the solution at
+# most SOLUTION_ERROR_MAX), its error in the solution and iterations at the largest condition number, and how its
+# iterations grow; then which rows solve every case. Internal
+function sweep_analysis(res::ProblemScalingBenchmarkResult)
+    sizes = res.sizes
+    rows = sort(unique(name for sr in res.size_results for name in keys(sr.optimizer_results)))
+    fmtk(k) = replace(@sprintf("%.0e", Float64(k)), "e+0" => "e", "e+" => "e")
+    fmte(e) = isnan(e) ? "not recorded" : @sprintf("%.1e", e)
+    lines = String[]
+    all_ok = String[]
+    for name in rows
+        rs = [(sr.size, sr.optimizer_results[name]) for sr in res.size_results if haskey(sr.optimizer_results, name)]
+        isempty(rs) && continue
+        all(r -> r[2].status === :skipped, rs) && continue
+        okmask = [r.status === :ok for (_, r) in rs]
+        first_bad = findfirst(!, okmask)
+        reach = first_bad === nothing ? "solves every case, up to κ = `$(fmtk(rs[end][1]))`" :
+            first_bad == 1 ? "fails from the first case (κ = `$(fmtk(rs[1][1]))`, `$(rs[1][2].status)`)" :
+            "solves every case up to κ = `$(fmtk(rs[first_bad - 1][1]))`, then `$(rs[first_bad][2].status)` at κ = `$(fmtk(rs[first_bad][1]))`"
+        first_bad === nothing && push!(all_ok, "`$(name)`")
+        later_ok = first_bad === nothing ? 0 : count(okmask[first_bad:end])
+        later = later_ok > 0 ? " ($(later_ok) of the $(length(okmask) - first_bad + 1) cases above it are `ok` again)" : ""
+        (k_last, r_last) = rs[end]
+        its = [r.iterations for (_, r) in rs if r.status === :ok]
+        itstr = isempty(its) ? "" : minimum(its) == maximum(its) ? "; $(minimum(its)) iterations where `ok`" :
+            "; $(minimum(its))–$(maximum(its)) iterations where `ok`"
+        push!(lines, "- **`$(name)`** $(reach)$(later). At κ = `$(fmtk(k_last))`: error in the solution $(fmte(r_last.solution_error))$(itstr).")
+    end
+    summary = isempty(all_ok) ? "No row solves every case." :
+        "$(join(all_ok, ", ")) solve$(length(all_ok) == 1 ? "s" : "") every case, up to κ = `$(fmtk(sizes[end]))`."
+    return """
+The problem's size is fixed and only its condition number κ changes, so what this sweep measures is accuracy: whether each
+row still finds the solution as the problem becomes ill-conditioned. A row is `ok` at a case when it reports convergence,
+its cost passes the cost test, and its relative error in the solution, `‖x − x*‖ / ‖x*‖`, is at most
+`$(SmoothOptimizerBenchmark.SOLUTION_ERROR_MAX)`; a row that claims convergence at a point further away is `wrong_solution`.
+Times are in the raw data tables.
+
+- **Summary**: $(summary)
+$(join(lines, "\n"))"""
+end
+
+# A size-scaling problem's speed scores: at each size, each `ok` row's time over the fastest `ok` row's time; a row's
+# score is the geometric mean of its ratios over all sizes, for the rows `ok` at every size (1 = fastest at every size).
+# Returns (name, score) pairs, best first. Internal
+function speed_scores(res::ProblemScalingBenchmarkResult)
+    okt(r) = r.status === :ok && isfinite(r.time_ns) && r.time_ns > 0
+    srs = filter(sr -> !isempty(sr.optimizer_results), res.size_results)
+    isempty(srs) && return Tuple{String, Float64}[]
+    names = sort(unique(n for sr in srs for n in keys(sr.optimizer_results)))
+    everywhere = filter(n -> all(sr -> haskey(sr.optimizer_results, n) && okt(sr.optimizer_results[n]), srs), names)
+    scores = Tuple{String, Float64}[]
+    for n in everywhere
+        logs = [log(sr.optimizer_results[n].time_ns / minimum(r.time_ns for r in values(sr.optimizer_results) if okt(r))) for sr in srs]
+        push!(scores, (n, exp(sum(logs) / length(logs))))
+    end
+    return sort(scores; by = last)
+end
+
+# The takeaway line on speed (maintainer, 2026-12-15): the fastest multi-threaded row by speed score, the rows within 10%
+# of its score, and the fastest single-threaded row if that is another row. Internal
+function speed_summary(res::ProblemScalingBenchmarkResult, single_threaded)
+    fmt(x) = @sprintf("%.2f", x)
+    mt = speed_scores(res)
+    isempty(mt) && return "No solver is `ok` at every $(lowercase(res.size_metric_name)) in the multi-threaded table, so none has a speed score."
+    best, best_score = mt[1]
+    near = [(n, sc) for (n, sc) in mt[2:end] if sc <= 1.1 * best_score]
+    line = "**`$(best)`** is fastest multi-threaded, with a speed score of **$(fmt(best_score))** ($(length(mt)) solver$(length(mt) == 1 ? " is" : "s are") `ok` at every size)."
+    line *= isempty(near) ? " No other solver is within 10% of it." :
+        " Within 10% of it: " * join(["`$(n)` ($(fmt(sc)))" for (n, sc) in near], ", ") * "."
+    if single_threaded !== nothing
+        st = speed_scores(single_threaded)
+        if isempty(st)
+            line *= " No solver is `ok` at every size in the single-threaded table."
+        elseif st[1][1] != best
+            line *= " Single-threaded, **`$(st[1][1])`** is fastest, with a score of **$(fmt(st[1][2]))**."
+        else
+            line *= " It is also fastest single-threaded ($(fmt(st[1][2])))."
+        end
+    end
+    return line
+end
+
 function generate_problem_markdown(res::ProblemScalingBenchmarkResult, slug::String; single_threaded=nothing)
     target_model_name = isempty(res.size_results) ? "Standard" : first(res.size_results).target_model
     num_sizes = length(res.sizes)
@@ -908,6 +993,8 @@ function generate_problem_markdown(res::ProblemScalingBenchmarkResult, slug::Str
     # A conditioning sweep (CS1) has no time plots, as `generate_all_plots` makes none for it: its page has the error in the
     # solution and the iterations in their place, and its sections are numbered without a gap
     sweep = SmoothOptimizerBenchmark.is_conditioning_sweep(res)
+    # Its plots show no times, so its single-threaded table would repeat them: it has none
+    sweep && (single_threaded = nothing)
 
     phase1_section = if has_phase1
         """
@@ -1004,9 +1091,9 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## $(analysis_n). Analysis & Key Takeaways
 
-$(model_summary_line)
-- **Top Converged Optimizer**: $(opt_summary_str)
-- **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) within `$(DEFAULT_MAXITERS)` iterations and `$(DEFAULT_MAXTIME)s` are plotted.
+$(sweep ? sweep_analysis(res) : """$(model_summary_line)
+- **Speed across sizes**: $(speed_summary(res, single_threaded)) A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
+- **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) within `$(DEFAULT_MAXITERS)` iterations and `$(DEFAULT_MAXTIME)s` are plotted.""")
 """
 
     return md
