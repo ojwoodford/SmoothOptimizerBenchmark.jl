@@ -295,6 +295,11 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
                                         "4. Raw Data", "5. Analysis & Key Takeaways"]
         @test numbered_sections(generate_problem_markdown(res_err, "rosenbrock_sparse"))[1:2] ==
               ["1. Model Evaluation Scaling", "2. Optimizer Evaluation Scaling"]
+        # The speed scores' definition is a footnote of the "Speed across sizes" takeaway
+        sz_page = generate_problem_markdown(res_err, "rosenbrock_sparse")
+        @test occursin("**Speed across sizes**[^1]:", sz_page)
+        @test occursin("\n[^1]: A solver's speed score is the geometric mean", sz_page)
+        @test occursin("Values therefore indicate how many times slower that method is than the fastest", sz_page)
 
         # CS1: a conditioning sweep's page has neither time section and no link to a time plot; its two plots are links to
         # files the plotting made; its sections are numbered without a gap. It has no single-threaded section, given a
@@ -316,7 +321,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
             @test !occursin("single_threaded", sp)
             # Its takeaways are about accuracy, not time: a line per row, and none of the time summaries
             @test occursin("what this sweep measures is accuracy", sp)
-            @test !occursin("Top Converged Optimizer", sp) && !occursin("Model Efficiency", sp)
+            @test !occursin("Top Converged Optimizer", sp) && !occursin("Model Efficiency", sp) && !occursin("[^1]", sp)
             @test all(n -> occursin("- **`$(n)`**", sp), unique(n for sr in sweep_err.size_results for n in keys(sr.optimizer_results)
                                                                if sr.optimizer_results[n].status !== :skipped))
             @test occursin("no model-evaluation or runtime plot; the times are in the raw data tables", sp)
@@ -451,4 +456,20 @@ end
     @test occursin("Single-threaded, **`A`** is fastest, with a score of **1.00**", speed_summary(mt2, st))
     @test occursin("It is also fastest single-threaded", speed_summary(st, st))
     @test occursin("No solver is `ok` at every", speed_summary(res([Dict("A" => orr(1, :timeout)), Dict("A" => orr(1))]), nothing))
+    # The overview page's table: a row per problem, a column per package, a hyphen where a package has no score
+    tab = speed_score_table([mt], [res([Dict("A" => orr(100), "D" => orr(100)), Dict("A" => orr(100), "D" => orr(100))])])
+    @test occursin("| Problem | A | B | C | D |", tab)
+    # (each cell single-threaded / multi-threaded, joined by no-break spaces)
+    # (the lowest of a row's scores at a thread count, and those within 10% of it, in bold)
+    @test occursin("| **1.0**\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.1** | **1.0**\u00a0/\u00a0- |", tab)
+    @test occursin("| -\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.1** | - |\n", speed_score_table([mt]) * "\n")
+    wide = res([Dict("A" => orr(100), "B" => orr(115)), Dict("A" => orr(100), "B" => orr(115))])
+    @test occursin("| -\u00a0/\u00a0**1.0** | -\u00a0/\u00a01.2 |", speed_score_table([wide]))
+    # two significant figures, written plainly
+    @test SmoothOptimizerBenchmark.format_speed_score.([1.0, 1.04, 2.86, 9.96, 25.2, 729.3, 0.5]) ==
+          ["1.0", "1.0", "2.9", "10", "25", "730", "0.50"]
+    @test occursin("Values therefore indicate how many times slower that method", tab) && !occursin("[^1]", tab)
+    # A size-scaling page's runtime plot description refers to the speed score footnote
+    named = ProblemScalingBenchmarkResult("Sparse Multi-dimensional Rosenbrock", :general, "Size", mt.sizes, mt.size_results)
+    @test occursin("speed score[^1]", generate_problem_markdown(named, "rosenbrock_sparse"))
 end

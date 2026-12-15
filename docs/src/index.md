@@ -16,6 +16,37 @@ What each package supports (variables, derivatives, robust kernels, constraints,
 
 ---
 
+## Speed Scores: the Headline Result
+
+This table is the benchmark's headline result: it summarizes the whole benchmark in one place. For each problem that is
+run at a range of sizes, it shows how many times slower each package is than the fastest package on that problem,
+averaged over the sizes, both when run on a single thread and when run on several. The problem pages, their plots and
+raw data give the detail behind each score. The table is generated from the data files, with the plots and pages, every time they are regenerated.
+
+Each package's speed scores on each size-scaling problem, as *single-threaded / multi-threaded*, to two significant figures. A solver's speed score
+is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at
+every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
+fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
+run on the problem. On robust curve fitting, a package is scored on the fudged model, where it has one.
+In bold and underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+sweeps, whose size is fixed, have no score.
+
+| Problem | CaNNOLeS | Ipopt | JSOSolvers | LeastSquaresOptim | MadNLP | Manopt | NonlinearSolve | Optim | SecondOrderOptimization |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| [Sparse Multi-dimensional Rosenbrock](problems/rosenbrock_sparse.md) | 1.2 / **1.1** | 10 / 25 | - | 1.4 / 1.4 | 3.5 / 3.3 | - | 3.5 / 3.2 | 1.4 / 1.4 | **1.0** / **1.1** |
+| [Exponential Curve Fitting](problems/curve_fitting.md) | 39 / 83 | 220 / 730 | - | 2.3 / 4.8 | - | - | - | 2.4 / 5.2 | **1.0** / **1.0** |
+| [Robust Exponential Curve Fitting](problems/curve_fitting_robust.md) | 74 / 150 | 330 / 750 | - | 2.0 / 4.0 | - | - | - | 2.2 / 4.4 | **1.0** / **1.0** |
+| [Ill-Conditioned Polynomial Fitting](problems/polynomial_fitting.md) | - | - | - | **1.2** / **1.4** | - | - | - | - | **1.3** / 2.8 |
+| [Dense Multi-dimensional Rosenbrock](problems/rosenbrock_dense.md) | 2.7 / 2.7 | 64 / 64 | - | 1.2 / 1.2 | 34 / 34 | - | 4.3 / 4.5 | 3.7 / 3.7 | **1.0** / **1.0** |
+| [Multilateration](problems/multilateration.md) | 19 / 19 | 230 / 220 | 30 / 29 | 2.1 / 2.1 | 87 / 85 | - | - | 7.3 / 7.3 | **1.0** / **1.0** |
+| [Dense Affine Alignment](problems/affine_alignment.md) | - | - | - | **1.2** / **1.1** | - | - | 2.8 / 2.3 | 3.7 / 4.4 | **1.2** / 2.5 |
+| [Nonlinear 3D Pose Chain](problems/pose_chain.md) | 2.5 / 2.2 | 6.7 / 14 | 44 / 40 | 3.1 / 2.8 | 2.2 / 1.9 | - | 17 / 15 | 1.9 / 1.7 | **1.0** / **1.0** |
+| [1D ODE Boundary Value Problem](problems/ode_bvp.md) | 2.3 / 2.1 | 7.8 / 11 | - | 37 / 36 | 3.0 / 3.0 | - | 5.8 / 5.7 | 1.5 / 1.4 | **1.0** / **1.0** |
+| [Sparse Bundle Adjustment](problems/bundle_adjustment.md) | 7.3 / 7.4 | 4.7 / 4.0 | - | - | 5.6 / 3.1 | - | - | - | **1.0** / **1.1** |
+| [Robust Procrustes on SO(d)](problems/robust_procrustes.md) | - | - | - | - | - | 6.6 / 6.4 | - | - | **1.0** / **1.2** |
+
+---
+
 ## Benchmarking Methodology
 
 ### Two-Phase Decoupled Architecture

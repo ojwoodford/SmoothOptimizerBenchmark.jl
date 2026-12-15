@@ -8,7 +8,8 @@ makedocs(
     format = Documenter.HTML(
         prettyurls = get(ENV, "CI", nothing) == "true",
         sidebar_sitename = true,
-        canonical = "https://ojwoodford.github.io/SmoothOptimizerBenchmark.jl"
+        canonical = "https://ojwoodford.github.io/SmoothOptimizerBenchmark.jl",
+        assets = ["assets/custom.css"]
     ),
     modules = [SmoothOptimizerBenchmark],
     warnonly = true,

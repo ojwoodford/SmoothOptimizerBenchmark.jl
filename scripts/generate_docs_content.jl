@@ -143,6 +143,45 @@ Each problem shows how performance changes with one thing, its size (or, for the
 | Robust Procrustes on SO(d) | dimension ``d`` | random unit points, spread in every direction; one outlier in about ten | 1.43, 1.99, 1.72 (``d`` = 3, 8, 20) |
 """
 
+# The overview page's table of speed scores (maintainer, 2026-12-15): a row per size-scaling problem, a column per
+# package, each cell its single-threaded and multi-threaded scores (`speed_scores`), a hyphen for a missing one, the
+# lowest of a row's scores at a thread count and those within 10% of it in bold. Internal
+function speed_score_table(results, single_threaded=ProblemScalingBenchmarkResult[])
+    rs = filter(r -> !SmoothOptimizerBenchmark.is_conditioning_sweep(r), results)
+    # a row on a fudged model (robust curve fitting) is its package's row
+    pkg(n) = replace(n, " (fudged)" => "")
+    table_scores(r) = Dict(pkg(n) => sc for (n, sc) in SmoothOptimizerBenchmark.speed_scores(r))
+    mt = Dict(r.problem => table_scores(r) for r in rs)
+    st = Dict(r.problem => table_scores(r) for r in single_threaded)
+    pkgs = sort(unique(pkg(n) for r in rs for sr in r.size_results for n in keys(sr.optimizer_results)))
+    # bold: in each problem's row and each table, the lowest score and those within 10% of it
+    near_best(scores, sc) = !isempty(scores) && sc <= 1.1 * minimum(values(scores))
+    one(scores, sc) = sc === nothing ? "-" :
+        (f = SmoothOptimizerBenchmark.format_speed_score(sc); near_best(scores, sc) ? "**$(f)**" : f)
+    # single-threaded first; no-break spaces keep the cell on one line
+    cell(prob, p) = (sts = get(st, prob, Dict{String, Float64}()); a = get(mt[prob], p, nothing); b = get(sts, p, nothing);
+                     a === nothing && b === nothing ? "-" : "$(one(sts, b))\u00a0/\u00a0$(one(mt[prob], a))")
+    rows = ["| [$(r.problem)](problems/$(problem_slug(r.problem)).md) | " *
+            join([cell(r.problem, p) for p in pkgs], " | ") * " |" for r in rs]
+    return """
+This table is the benchmark's headline result: it summarizes the whole benchmark in one place. For each problem that is
+run at a range of sizes, it shows how many times slower each package is than the fastest package on that problem,
+averaged over the sizes, both when run on a single thread and when run on several. The problem pages, their plots and
+raw data give the detail behind each score. The table is generated from the data files, with the plots and pages, every time they are regenerated.
+
+Each package's speed scores on each size-scaling problem, as *single-threaded / multi-threaded*, to two significant figures. A solver's speed score
+is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at
+every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
+fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
+run on the problem. On robust curve fitting, a package is scored on the fudged model, where it has one.
+In bold and underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+sweeps, whose size is fixed, have no score.
+
+| Problem | $(join(pkgs, " | ")) |
+|:---|$(join(fill(":---:", length(pkgs)), "|"))|
+$(join(rows, "\n"))"""
+end
+
 function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; single_threaded::Vector{ProblemScalingBenchmarkResult}=ProblemScalingBenchmarkResult[], docs_dir=DEFAULT_DOCS_DIR)
     mkpath(joinpath(docs_dir, "problems"))
     mkpath(joinpath(docs_dir, "assets", "plots"))
@@ -162,6 +201,8 @@ function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; 
     end
     suite_table = join(suite_rows, "\n")
 
+    speed_table = speed_score_table(ordered_results, single_threaded)
+
     # 1. Generate index.md
     index_md = """
 # SmoothOptimizerBenchmark.jl
@@ -179,6 +220,12 @@ function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; 
 - **`SecondOrderOptimization.jl`**: Levenberg-Marquardt and Dogleg trust-region algorithms with zero-allocation static, dense, and sparse linear system solvers.
 
 What each package supports (variables, derivatives, robust kernels, constraints, steps, linear solvers), and how each model in the benchmark reaches each optimizer, is on the [Package Features](features.md) page. It explains why a package is absent from a problem's table.
+
+---
+
+## Speed Scores: the Headline Result
+
+$(speed_table)
 
 ---
 
@@ -999,7 +1046,7 @@ This problem uses `$(target_model_name)` universally across all solvers via its 
     optimizer_section = """
 ## 2. Optimizer Evaluation Scaling
 
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/$(slug).md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
+The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/$(slug).md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted. The number at the right of a line is that solver's speed score[^1], for the solvers `ok` at every size.
 
 ![$(res.problem) Optimizer Scaling](../assets/plots/$(slug)_optimizers.png)
 $(SmoothOptimizerBenchmark.has_solution_errors(res) ? solution_error_section(res, slug, "../assets/plots", "") : "")
@@ -1033,7 +1080,7 @@ The size is fixed, so this problem has no model-evaluation or runtime plot; the 
 ## $(st_n). Single-Threaded Results
 
 The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).
+stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).$(sweep ? "" : " The numbers at the right of the runtime plot's lines are this table's speed scores[^1].")
 $(model_plot)$(optimizer_plot)$(st_error_plots)
 - [View Single-Threaded Raw Benchmark Results Data (Markdown Table)](../data/single_threaded/$(slug).md)
 
@@ -1076,8 +1123,10 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 ## $(analysis_n). Analysis & Key Takeaways
 
 $(sweep ? sweep_analysis(res) : """$(model_summary_line)
-- **Speed across sizes**: $(speed_summary(res, single_threaded)) A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size; 1 means fastest at every size.
-- **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) within `$(DEFAULT_MAXITERS)` iterations and `$(DEFAULT_MAXTIME)s` are plotted.""")
+- **Speed across sizes**[^1]: $(speed_summary(res, single_threaded))
+- **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) within `$(DEFAULT_MAXITERS)` iterations and `$(DEFAULT_MAXTIME)s` are plotted.
+
+[^1]: A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means fastest at every size.""")
 """
 
     return md

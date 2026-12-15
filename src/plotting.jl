@@ -419,7 +419,16 @@ function plot_optimizer_scaling(res::ProblemScalingBenchmarkResult; outdir=DEFAU
     return filepath
 end
 
-# Writes each scored row's speed score (`speed_scores`), to one decimal place, right of the plot, against the end of its
+# A speed score to two significant figures, written plainly: 1.0, 2.8, 25, 730 (maintainer, 2026-12-15). Internal
+function format_speed_score(sc::Real)
+    sc <= 0 && return "0"
+    d = floor(Int, log10(sc))                 # the power of 10 of its first significant figure
+    r = round(sc; sigdigits = 2)
+    floor(Int, log10(r)) > d && (d += 1)      # 9.96 rounds to 10
+    return d >= 1 ? string(round(Int, r)) : @sprintf("%.*f", 1 - d, r)
+end
+
+# Writes each scored row's speed score (`speed_scores`), to two significant figures (`format_speed_score`), right of the plot, against the end of its
 # line, in the order of the lines at the largest size, spread apart where they would overlap, each joined to its line's
 # end by a short black line (maintainer, 2026-12-15). Widens the x-axis to make room, and fixes the y-axis to the data
 # so that the spreading is computed in its frame. Internal
@@ -456,7 +465,7 @@ function label_speed_scores!(p, res::ProblemScalingBenchmarkResult, sizes)
     plot!(p; xlims = (xmin, 10^(xhi + 0.14 * xspan)), ylims = (10^ylo, 10^max(yhi, pos[1] + 0.5 * gap)))
     for ((n, y, sc), py) in zip(ends, pos)
         plot!(p, [x_end, x_elbow, x_text * 0.995], [y, 10^py, 10^py]; color = :black, linewidth = 0.8, label = "")
-        annotate!(p, x_text, 10^py, text(@sprintf("%.1f", sc), 8, :left, :black))
+        annotate!(p, x_text, 10^py, text(format_speed_score(sc), 8, :left, :black))
     end
     return p
 end
