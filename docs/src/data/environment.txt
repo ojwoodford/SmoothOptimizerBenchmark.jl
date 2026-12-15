@@ -1,4 +1,4 @@
-All 26 tables are from runs on 2026-12-14 of the benchmark at b267f1d (with the uncommitted run-script changes), on registered releases, Julia 1.13.4. Multi-threaded tables started with -t 8, single-threaded tables with -t 1, each problem in its own process. The four sparse problems with a NonlinearSolve row (Sparse Conditioning Sweep, 1D ODE Boundary Value Problem, Nonlinear 3D Pose Chain, Sparse Multi-dimensional Rosenbrock) were rerun, both tables, after NonlinearSolve's sparse linear solve was changed to CHOLMODFactorization; the other tables are from the first pass. The multi-threaded Robust Exponential Curve Fitting table was rerun alone afterwards, to retime an outlier (SecondOrderOptimization at size 1024).
+All 26 tables are from one run on 2026-12-14/15 of the benchmark at 47f0ed1, on registered releases, Julia 1.13.4. Multi-threaded tables started with -t 8, single-threaded tables with -t 1, each problem in its own process. The single-threaded Sparse Multi-dimensional Rosenbrock table was rerun alone afterwards, to retime an outlier (SecondOrderOptimization at size 75000).
 Project SmoothOptimizerBenchmark v0.1.1
 Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [47edcb42] ADTypes v1.25.0
@@ -100,7 +100,7 @@ Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [d3d80556] LineSearches v7.8.2
   [7a12625a] LinearMaps v3.11.5
   [5c8ed15e] LinearOperators v2.14.4
-  [7ed4a6bd] LinearSolve v5.19.1
+⌃ [7ed4a6bd] LinearSolve v5.19.1
   [2ab3a3ac] LogExpFunctions v1.0.6
   [e6f89c97] LoggingExtras v1.3.0
   [bdcacae8] LoopVectorization v0.12.176
@@ -125,7 +125,7 @@ Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [792afdf1] NLPModelsJuMP v0.15.0
   [e01155f1] NLPModelsModifiers v0.8.0
   [d41bc354] NLSolversBase v8.0.1
-  [77ba4419] NaNMath v1.1.5
+⌃ [77ba4419] NaNMath v1.1.5
   [356022a1] NamedDims v1.2.3
   [8913a72c] NonlinearSolve v4.32.0
   [be0214bd] NonlinearSolveBase v2.56.0
@@ -183,7 +183,7 @@ Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [699a6c99] SimpleTraits v0.9.6
   [47aef6b3] SimpleWeightedGraphs v1.7.0
   [ed01d8cd] Sobol v1.5.0
-  [ff4d7338] SolverCore v0.3.10
+⌃ [ff4d7338] SolverCore v0.3.10
   [d076d87d] SolverParameters v0.1.2
   [b5612192] SolverTools v0.10.2
   [a2af1166] SortingAlgorithms v1.2.3
@@ -363,5 +363,5 @@ Status `~/.julia/dev/SmoothOptimizerBenchmark.jl/Manifest.toml`
   [8e850b90] libblastrampoline_jll v5.15.0+0
   [8e850ede] nghttp2_jll v1.70.0+0
   [3f19e933] p7zip_jll v17.8.5+0
-Info Packages marked with ⌅ have new versions available but compatibility constraints restrict them from upgrading. To see why use `status --outdated -m`
+Info Packages marked with ⌃ and ⌅ have new versions available. Those with ⌃ may be upgradable, but those with ⌅ are restricted by compatibility constraints from upgrading. To see why use `status --outdated -m`
 Warning The project dependencies or compat requirements have changed since the manifest was last resolved. It is recommended to `Pkg.resolve()` or consider `Pkg.update()` if necessary.

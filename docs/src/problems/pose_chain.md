@@ -86,6 +86,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Poses N = `10000`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **666.33 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Poses N = `10000` (8/8 solvers converged), **`SecondOrderOptimization`** is fastest at **53.10 ms** (4 iterations, final cost `1.07e-01`).
+- **Model Efficiency**: At Poses N = `10000`, **`NLLSModel (Sparse)`** achieves the fastest Cost + Linear System evaluation at **781.92 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Poses N = `10000` (8/8 solvers converged), **`SecondOrderOptimization`** is fastest at **46.83 ms** (4 iterations, final cost `1.07e-01`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.

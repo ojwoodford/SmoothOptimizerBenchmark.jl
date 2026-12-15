@@ -5,12 +5,12 @@
 - **Optimizer Target Model**: Standalone (Sparse)
 - **Derivatives**: autodiff
 - **Convergence Criteria**: gtol=1.0e-8, xtol=1.0e-8, ftol=1.0e-8, maxiters=500, maxtime=30.0s; a row is ok when the solver reports convergence and its final cost, evaluated by the harness, is at most max(reference × (1 + 0.0001), 1.0e-8 × start cost), the reference being the known minimum or else the lowest cost of any row at that size, and, where the problem states its solution, its relative error in the solution is at most 0.0001 (wrong_solution if not); a row that claims convergence and fails is local_minimum if the Gauss–Newton predicted reduction is below 1.0e-8 × its cost, else above_reference
-- **Benchmark Date**: 2026-12-14T19:33:45
+- **Benchmark Date**: 2026-12-15T00:05:22
 - **Host CPU**: apple-m1 (10 cores)
 - **OS**: Darwin (arm64-apple-darwin27.2.0)
 - **Julia Version**: 1.13.4
 - **Threads**: NLLSModel numthreads=1, Julia threads=1, BLAS threads=1
-- **Git Commit**: b267f1d-dirty
+- **Git Commit**: 47f0ed1
 - **Dependency Commits**: BlockLinearSystems v0.3.9, DampedLinearSolve v0.2.1, NLLSModel v0.3.1, OptimizationVariableInterface v0.3.0, SecondOrderOptimization v0.3.1
 
 ---
@@ -19,39 +19,39 @@
 
 | Size | Model | Cost Time (ns) | Cost Allocs | Cost Memory (bytes) | Linsys Time (ns) | Linsys Allocs | Linsys Memory (bytes) |
 |:---|:---|---:|---:|---:|---:|---:|---:|
-| 50 | JuMP | 153.0 | 1 | 16 | 28667.0 | 1 | 32 |
-| 50 | NLLSModel (Sparse) | 960.2272727272727 | 1 | 16 | 5489.75 | 1 | 64 |
-| 50 | Standalone (Sparse) | 860.5217391304348 | 1 | 16 | 16792.0 | 22 | 118000 |
-| 100 | JuMP | 209.62886597938143 | 1 | 16 | 57917.0 | 1 | 32 |
-| 100 | NLLSModel (Sparse) | 1924.2727272727273 | 1 | 16 | 11209.0 | 1 | 64 |
-| 100 | Standalone (Sparse) | 1729.1666666666667 | 1 | 16 | 32375.0 | 24 | 268704 |
-| 200 | JuMP | 303.030303030303 | 1 | 16 | 114500.0 | 1 | 32 |
-| 200 | NLLSModel (Sparse) | 4020.8333333333335 | 1 | 16 | 22792.0 | 1 | 64 |
-| 200 | Standalone (Sparse) | 3631.8333333333335 | 1 | 16 | 65417.0 | 24 | 504000 |
-| 400 | JuMP | 490.38461538461536 | 1 | 16 | 235083.0 | 1 | 32 |
-| 400 | NLLSModel (Sparse) | 8194.333333333334 | 1 | 16 | 46167.0 | 1 | 64 |
-| 400 | Standalone (Sparse) | 7347.333333333333 | 1 | 16 | 130750.0 | 24 | 1007408 |
-| 800 | JuMP | 862.8333333333334 | 1 | 16 | 465125.0 | 1 | 32 |
-| 800 | NLLSModel (Sparse) | 16458.0 | 1 | 16 | 91541.0 | 1 | 64 |
-| 800 | Standalone (Sparse) | 14917.0 | 1 | 16 | 276416.0 | 25 | 2014320 |
-| 1200 | JuMP | 1240.1764705882354 | 1 | 16 | 717583.0 | 1 | 32 |
-| 1200 | NLLSModel (Sparse) | 24750.0 | 1 | 16 | 137000.0 | 1 | 64 |
-| 1200 | Standalone (Sparse) | 22584.0 | 1 | 16 | 407291.0 | 25 | 3019376 |
-| 2000 | JuMP | 2007.5454545454545 | 1 | 16 | 1.254583e6 | 1 | 32 |
-| 2000 | NLLSModel (Sparse) | 41792.0 | 1 | 16 | 228541.0 | 1 | 64 |
-| 2000 | Standalone (Sparse) | 37917.0 | 1 | 16 | 692041.0 | 25 | 5069424 |
-| 3500 | JuMP | 3479.1666666666665 | 1 | 16 | 2.191625e6 | 1 | 32 |
-| 3500 | NLLSModel (Sparse) | 73833.0 | 1 | 16 | 400750.0 | 1 | 64 |
-| 3500 | Standalone (Sparse) | 68541.0 | 1 | 16 | 1.122958e6 | 25 | 8794736 |
-| 5000 | JuMP | 4875.0 | 1 | 16 | 3.230125e6 | 1 | 32 |
-| 5000 | NLLSModel (Sparse) | 106417.0 | 1 | 16 | 576000.0 | 1 | 64 |
-| 5000 | Standalone (Sparse) | 97250.0 | 1 | 16 | 1.632041e6 | 25 | 12583536 |
-| 7500 | JuMP | 7208.333333333333 | 1 | 16 | 5.070375e6 | 1 | 32 |
-| 7500 | NLLSModel (Sparse) | 160875.0 | 1 | 16 | 866917.0 | 1 | 64 |
-| 7500 | Standalone (Sparse) | 187750.0 | 1 | 16 | 2.417417e6 | 25 | 18866800 |
-| 10000 | JuMP | 9667.0 | 1 | 16 | 7.032083e6 | 1 | 32 |
-| 10000 | NLLSModel (Sparse) | 218708.0 | 1 | 16 | 1.164125e6 | 1 | 64 |
-| 10000 | Standalone (Sparse) | 200584.0 | 1 | 16 | 3.179125e6 | 25 | 25133680 |
+| 50 | JuMP | 21083.0 | 1 | 16 | 49958.0 | 1 | 32 |
+| 50 | NLLSModel (Sparse) | 967.7727272727273 | 1 | 16 | 5479.25 | 1 | 64 |
+| 50 | Standalone (Sparse) | 878.6521739130435 | 1 | 16 | 16792.0 | 22 | 118000 |
+| 100 | JuMP | 43500.0 | 1 | 16 | 100416.0 | 1 | 32 |
+| 100 | NLLSModel (Sparse) | 1928.0 | 1 | 16 | 11209.0 | 1 | 64 |
+| 100 | Standalone (Sparse) | 1750.0 | 1 | 16 | 36500.0 | 24 | 268704 |
+| 200 | JuMP | 86000.0 | 1 | 16 | 200875.0 | 1 | 32 |
+| 200 | NLLSModel (Sparse) | 3993.1666666666665 | 1 | 16 | 22875.0 | 1 | 64 |
+| 200 | Standalone (Sparse) | 3625.0 | 1 | 16 | 68292.0 | 24 | 504000 |
+| 400 | JuMP | 173375.0 | 1 | 16 | 405875.0 | 1 | 32 |
+| 400 | NLLSModel (Sparse) | 8125.0 | 1 | 16 | 45875.0 | 1 | 64 |
+| 400 | Standalone (Sparse) | 7347.333333333333 | 1 | 16 | 144708.0 | 24 | 1007408 |
+| 800 | JuMP | 349833.0 | 1 | 16 | 825083.0 | 1 | 32 |
+| 800 | NLLSModel (Sparse) | 16416.0 | 1 | 16 | 91625.0 | 1 | 64 |
+| 800 | Standalone (Sparse) | 14917.0 | 1 | 16 | 275292.0 | 25 | 2014320 |
+| 1200 | JuMP | 524417.0 | 1 | 16 | 1.244416e6 | 1 | 32 |
+| 1200 | NLLSModel (Sparse) | 24875.0 | 1 | 16 | 137084.0 | 1 | 64 |
+| 1200 | Standalone (Sparse) | 22708.0 | 1 | 16 | 432458.0 | 25 | 3019376 |
+| 2000 | JuMP | 878458.0 | 1 | 16 | 2.136209e6 | 1 | 32 |
+| 2000 | NLLSModel (Sparse) | 41875.0 | 1 | 16 | 228500.0 | 1 | 64 |
+| 2000 | Standalone (Sparse) | 38000.0 | 1 | 16 | 683542.0 | 25 | 5069424 |
+| 3500 | JuMP | 1.539667e6 | 1 | 16 | 3.73775e6 | 1 | 32 |
+| 3500 | NLLSModel (Sparse) | 74000.0 | 1 | 16 | 401417.0 | 1 | 64 |
+| 3500 | Standalone (Sparse) | 67541.0 | 1 | 16 | 1.121e6 | 25 | 8794736 |
+| 5000 | JuMP | 2.860542e6 | 1 | 16 | 6.0775e6 | 1 | 32 |
+| 5000 | NLLSModel (Sparse) | 106709.0 | 1 | 16 | 576708.0 | 1 | 64 |
+| 5000 | Standalone (Sparse) | 97791.0 | 1 | 16 | 1.612542e6 | 25 | 12583536 |
+| 7500 | JuMP | 3.349541e6 | 1 | 16 | 8.453667e6 | 1 | 32 |
+| 7500 | NLLSModel (Sparse) | 160834.0 | 1 | 16 | 867292.0 | 1 | 64 |
+| 7500 | Standalone (Sparse) | 148416.0 | 1 | 16 | 2.399708e6 | 25 | 18866800 |
+| 10000 | JuMP | 4.419333e6 | 1 | 16 | 1.140275e7 | 1 | 32 |
+| 10000 | NLLSModel (Sparse) | 218250.0 | 1 | 16 | 1.165041e6 | 1 | 64 |
+| 10000 | Standalone (Sparse) | 199625.0 | 1 | 16 | 3.170125e6 | 25 | 25133680 |
 
 ---
 
@@ -81,94 +81,94 @@ Each row runs on its package's native model, or on the problem's Standalone mode
 
 | Size | Optimizer | Runtime (ns) | Allocs | Memory (bytes) | Iterations | Final Cost | Converged | Status | Excess Cost | Solution Error | Message |
 |:---|:---|---:|---:|---:|---:|---:|:---|:---|---:|---:|:---|
-| 50 | CaNNOLeS | 315416.0 | 236 | 188640 | 5 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | Ipopt | 1.2338125e6 | 426 | 104544 | 3 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | JSOSolvers | 3.0158955e6 | 2614 | 1332128 | 22 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
-| 50 | LeastSquaresOptim | 402125.0 | 70 | 29696 | 4 | 1.0114e-01 | true | ok | NaN | NaN | converged |
-| 50 | MadNLP | 585875.0 | 662 | 190688 | 4 | 1.0114e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 50 | NonlinearSolve | 3.1816875e6 | 3360 | 7925024 | 37 | 1.0114e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 50 | Optim | 415292.0 | 570 | 1528512 | 5 | 1.0114e-01 | true | ok | NaN | NaN | converged |
-| 50 | SecondOrderOptimization | 209979.5 | 330 | 574144 | 4 | 1.0114e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 100 | CaNNOLeS | 635666.5 | 270 | 377856 | 5 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | Ipopt | 2.3357915e6 | 526 | 219744 | 4 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | JSOSolvers | 8.126042e6 | 4894 | 4080400 | 34 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
-| 100 | LeastSquaresOptim | 992749.5 | 86 | 52944 | 4 | 1.0634e-01 | true | ok | NaN | NaN | converged |
-| 100 | MadNLP | 857354.5 | 712 | 342880 | 4 | 1.0634e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 100 | NonlinearSolve | 7.3265005e6 | 4503 | 22468672 | 47 | 1.0634e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 100 | Optim | 710625.0 | 602 | 3324128 | 5 | 1.0634e-01 | true | ok | NaN | NaN | converged |
-| 100 | SecondOrderOptimization | 380354.0 | 352 | 1156272 | 4 | 1.0634e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 200 | CaNNOLeS | 1.2706045e6 | 276 | 788576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | Ipopt | 4.172729e6 | 528 | 425312 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | JSOSolvers | 1.755625e7 | 5484 | 8995872 | 40 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 200 | LeastSquaresOptim | 2.1035415e6 | 86 | 87952 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 200 | MadNLP | 1.66525e6 | 761 | 649712 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 200 | NonlinearSolve | 1.1334479e7 | 3873 | 35475408 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 200 | Optim | 1.366146e6 | 858 | 6438304 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 200 | SecondOrderOptimization | 763750.0 | 371 | 2298352 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 400 | CaNNOLeS | 2.542271e6 | 276 | 1585248 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | Ipopt | 8.1398335e6 | 530 | 811808 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | JSOSolvers | 3.48161455e7 | 5464 | 17800704 | 37 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 400 | LeastSquaresOptim | 4.7688125e6 | 86 | 157840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 400 | MadNLP | 3.113938e6 | 761 | 1265200 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 400 | NonlinearSolve | 3.2015583e7 | 5569 | 93622384 | 49 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 400 | Optim | 2.680271e6 | 622 | 12769664 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 400 | SecondOrderOptimization | 1.467271e6 | 394 | 4667552 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 800 | CaNNOLeS | 5.8448955e6 | 276 | 3285088 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | Ipopt | 1.72972495e7 | 532 | 1711744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | JSOSolvers | 8.26273955e7 | 6059 | 39309760 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 800 | LeastSquaresOptim | 9.7939585e6 | 86 | 297744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 800 | MadNLP | 5.8983755e6 | 761 | 2586576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 800 | NonlinearSolve | 4.60174375e7 | 4049 | 133707632 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 800 | Optim | 5.306021e6 | 688 | 24949952 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 800 | SecondOrderOptimization | 2.867604e6 | 397 | 9044208 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 1200 | CaNNOLeS | 1.02312915e7 | 276 | 4530272 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | Ipopt | 2.7568042e7 | 534 | 2386592 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | JSOSolvers | 1.61182292e8 | 5861 | 50712032 | 42 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 1200 | LeastSquaresOptim | 1.50809375e7 | 86 | 445840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 1200 | MadNLP | 8.816146e6 | 761 | 3896688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 1200 | NonlinearSolve | 6.8681959e7 | 4129 | 198726256 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 1200 | Optim | 7.97725e6 | 628 | 37102848 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 1200 | SecondOrderOptimization | 4.2717295e6 | 401 | 13151632 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 2000 | CaNNOLeS | 2.1606542e7 | 276 | 7708768 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | Ipopt | 5.0884208e7 | 536 | 4522400 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | JSOSolvers | 4.4594825e8 | 5547 | 95710800 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 2000 | LeastSquaresOptim | 2.4792354e7 | 85 | 708368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 2000 | MadNLP | 1.48036875e7 | 761 | 6463664 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 2000 | NonlinearSolve | 1.14174166e8 | 4121 | 325736944 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 2000 | Optim | 1.46140835e7 | 660 | 61413120 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 2000 | SecondOrderOptimization | 7.0834585e6 | 401 | 21839424 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 3500 | CaNNOLeS | 5.0411771e7 | 276 | 12918880 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | Ipopt | 9.9219125e7 | 542 | 6959616 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | JSOSolvers | 1.007400458e9 | 5584 | 144749056 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 3500 | LeastSquaresOptim | 4.4141583e7 | 85 | 1300368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 3500 | MadNLP | 2.5870959e7 | 761 | 11129808 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 3500 | NonlinearSolve | 1.984070415e8 | 4119 | 577597904 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 3500 | Optim | 2.4397083e7 | 640 | 107914688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 3500 | SecondOrderOptimization | 1.2451167e7 | 405 | 38130640 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 5000 | CaNNOLeS | 7.5434542e7 | 276 | 18653280 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | Ipopt | 1.4638375e8 | 550 | 10118144 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | JSOSolvers | 2.01395525e9 | 5983 | 232217120 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 5000 | LeastSquaresOptim | 6.3724354e7 | 85 | 1778192 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 5000 | MadNLP | 3.8174875e7 | 761 | 15346544 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 5000 | NonlinearSolve | 2.87332e8 | 4143 | 812893008 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 5000 | Optim | 3.4244291e7 | 628 | 152749312 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 5000 | SecondOrderOptimization | 1.79891665e7 | 415 | 53868832 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 7500 | CaNNOLeS | 1.12037209e8 | 276 | 27500640 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | Ipopt | 2.19731917e8 | 550 | 14887936 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | JSOSolvers | 3.823621375e9 | 6266 | 351024784 | 48 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 7500 | LeastSquaresOptim | 9.6377375e7 | 89 | 2470608 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 7500 | MadNLP | 5.705625e7 | 770 | 22466848 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 7500 | NonlinearSolve | 4.32014458e8 | 4147 | 1264001936 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 7500 | Optim | 5.3322229e7 | 684 | 233212032 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 7500 | SecondOrderOptimization | 2.6813125e7 | 417 | 80769680 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
-| 10000 | CaNNOLeS | 1.57100583e8 | 276 | 36462688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | Ipopt | 2.89930396e8 | 552 | 19365920 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | JSOSolvers | 4.862885791e9 | 5945 | 435689040 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
-| 10000 | LeastSquaresOptim | 1.28142417e8 | 89 | 3326672 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 10000 | MadNLP | 7.7271042e7 | 779 | 29816240 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
-| 10000 | NonlinearSolve | 5.788056455e8 | 4153 | 1708098544 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
-| 10000 | Optim | 7.4519166e7 | 628 | 312837376 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
-| 10000 | SecondOrderOptimization | 3.6377875e7 | 416 | 105874400 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 50 | CaNNOLeS | 315083.0 | 236 | 188640 | 5 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | Ipopt | 1.2315e6 | 426 | 104544 | 3 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | JSOSolvers | 2.786437e6 | 2614 | 1332128 | 22 | 1.0114e-01 | true | ok | NaN | NaN | first\_order |
+| 50 | LeastSquaresOptim | 404458.0 | 70 | 29696 | 4 | 1.0114e-01 | true | ok | NaN | NaN | converged |
+| 50 | MadNLP | 576687.5 | 662 | 190688 | 4 | 1.0114e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 50 | NonlinearSolve | 3.1915e6 | 3360 | 7925024 | 37 | 1.0114e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 50 | Optim | 391958.5 | 570 | 1528512 | 5 | 1.0114e-01 | true | ok | NaN | NaN | converged |
+| 50 | SecondOrderOptimization | 198583.0 | 330 | 574144 | 4 | 1.0114e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 100 | CaNNOLeS | 632228.5 | 270 | 377856 | 5 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | Ipopt | 2.351854e6 | 526 | 219744 | 4 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | JSOSolvers | 8.1301875e6 | 4894 | 4080400 | 34 | 1.0634e-01 | true | ok | NaN | NaN | first\_order |
+| 100 | LeastSquaresOptim | 936375.0 | 86 | 52944 | 4 | 1.0634e-01 | true | ok | NaN | NaN | converged |
+| 100 | MadNLP | 869000.0 | 712 | 342880 | 4 | 1.0634e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 100 | NonlinearSolve | 7.3378955e6 | 4503 | 22468672 | 47 | 1.0634e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 100 | Optim | 714771.0 | 602 | 3324128 | 5 | 1.0634e-01 | true | ok | NaN | NaN | converged |
+| 100 | SecondOrderOptimization | 379458.0 | 352 | 1156272 | 4 | 1.0634e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 200 | CaNNOLeS | 1.258125e6 | 276 | 788576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | Ipopt | 4.157417e6 | 528 | 425312 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | JSOSolvers | 1.7632604e7 | 5484 | 8995872 | 40 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 200 | LeastSquaresOptim | 2.1044375e6 | 86 | 87952 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 200 | MadNLP | 1.6771045e6 | 761 | 649712 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 200 | NonlinearSolve | 1.15826245e7 | 3873 | 35475408 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 200 | Optim | 1.3736665e6 | 858 | 6438304 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 200 | SecondOrderOptimization | 760791.5 | 371 | 2298352 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 400 | CaNNOLeS | 2.5227705e6 | 276 | 1585248 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | Ipopt | 8.1113545e6 | 530 | 811808 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | JSOSolvers | 3.4449479e7 | 5464 | 17800704 | 37 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 400 | LeastSquaresOptim | 4.7600835e6 | 86 | 157840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 400 | MadNLP | 3.058813e6 | 761 | 1265200 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 400 | NonlinearSolve | 3.1766292e7 | 5559 | 93622224 | 49 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 400 | Optim | 2.703437e6 | 742 | 12771584 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 400 | SecondOrderOptimization | 1.4590005e6 | 394 | 4667552 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 800 | CaNNOLeS | 5.858709e6 | 276 | 3285088 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | Ipopt | 1.6755292e7 | 532 | 1711744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | JSOSolvers | 8.2263729e7 | 6059 | 39309760 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 800 | LeastSquaresOptim | 9.7756665e6 | 86 | 297744 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 800 | MadNLP | 5.879104e6 | 761 | 2586576 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 800 | NonlinearSolve | 4.6053667e7 | 4232 | 133710560 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 800 | Optim | 5.3517915e6 | 692 | 24950016 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 800 | SecondOrderOptimization | 2.8576665e6 | 397 | 9044208 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 1200 | CaNNOLeS | 1.0078229e7 | 276 | 4530272 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | Ipopt | 2.6586458e7 | 534 | 2386592 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | JSOSolvers | 1.50357625e8 | 5861 | 50712032 | 42 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 1200 | LeastSquaresOptim | 1.5065125e7 | 86 | 445840 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 1200 | MadNLP | 8.8068545e6 | 761 | 3896688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 1200 | NonlinearSolve | 6.866025e7 | 4129 | 198726256 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 1200 | Optim | 8.0674165e6 | 676 | 37103616 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 1200 | SecondOrderOptimization | 4.3111045e6 | 401 | 13151632 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 2000 | CaNNOLeS | 2.05692915e7 | 276 | 7708768 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | Ipopt | 5.08443545e7 | 536 | 4522400 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | JSOSolvers | 4.23547e8 | 5547 | 95710800 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 2000 | LeastSquaresOptim | 2.4770958e7 | 85 | 708368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 2000 | MadNLP | 1.48540835e7 | 821 | 6464624 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 2000 | NonlinearSolve | 1.13928e8 | 4121 | 325736944 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 2000 | Optim | 1.4746104e7 | 656 | 61413056 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 2000 | SecondOrderOptimization | 7.0864795e6 | 401 | 21839424 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 3500 | CaNNOLeS | 4.46206455e7 | 276 | 12918880 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | Ipopt | 9.352025e7 | 542 | 6959616 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | JSOSolvers | 9.345652505e8 | 5584 | 144749056 | 38 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 3500 | LeastSquaresOptim | 4.4223084e7 | 85 | 1300368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 3500 | MadNLP | 2.57634585e7 | 761 | 11129808 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 3500 | NonlinearSolve | 1.98082458e8 | 4115 | 577597840 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 3500 | Optim | 2.463475e7 | 640 | 107914688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 3500 | SecondOrderOptimization | 1.2810083e7 | 405 | 38130640 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 5000 | CaNNOLeS | 7.16453125e7 | 276 | 18653280 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | Ipopt | 1.43517459e8 | 550 | 10118144 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | JSOSolvers | 1.758697667e9 | 5983 | 232217120 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 5000 | LeastSquaresOptim | 6.36456875e7 | 85 | 1778192 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 5000 | MadNLP | 4.0142084e7 | 784 | 15346912 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 5000 | NonlinearSolve | 2.85148354e8 | 4143 | 812893008 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 5000 | Optim | 3.4696208e7 | 628 | 152749312 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 5000 | SecondOrderOptimization | 1.7757292e7 | 405 | 53868672 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 7500 | CaNNOLeS | 1.10594083e8 | 290 | 27500864 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | Ipopt | 2.13956334e8 | 550 | 14887936 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | JSOSolvers | 3.656061834e9 | 6266 | 351024784 | 48 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 7500 | LeastSquaresOptim | 9.6194792e7 | 89 | 2470608 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 7500 | MadNLP | 5.7002667e7 | 785 | 22467088 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 7500 | NonlinearSolve | 4.29243208e8 | 4157 | 1204954160 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 7500 | Optim | 5.3839667e7 | 688 | 227641536 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 7500 | SecondOrderOptimization | 2.68815205e7 | 417 | 79655568 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
+| 10000 | CaNNOLeS | 1.57030292e8 | 276 | 36462688 | 5 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | Ipopt | 2.89240104e8 | 552 | 19365920 | 4 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | JSOSolvers | 4.821504166e9 | 5945 | 435689040 | 44 | 1.0651e-01 | true | ok | NaN | NaN | first\_order |
+| 10000 | LeastSquaresOptim | 1.278792915e8 | 89 | 3326672 | 4 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 10000 | MadNLP | 7.642025e7 | 781 | 29816272 | 5 | 1.0651e-01 | true | ok | NaN | NaN | SOLVE\_SUCCEEDED |
+| 10000 | NonlinearSolve | 5.78758854e8 | 4149 | 1708098480 | 39 | 1.0651e-01 | true | ok | NaN | NaN | StalledSuccess |
+| 10000 | Optim | 7.2169917e7 | 628 | 304809216 | 5 | 1.0651e-01 | true | ok | NaN | NaN | converged |
+| 10000 | SecondOrderOptimization | 3.60395835e7 | 414 | 105874368 | 4 | 1.0651e-01 | true | ok | NaN | NaN | rel\_dcost |
 
 ---
 

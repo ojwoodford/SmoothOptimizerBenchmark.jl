@@ -84,6 +84,6 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **919.25 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Variables n = `75000` (8/8 solvers converged), **`Optim`** is fastest at **83.15 ms** (5 iterations, final cost `0.00e+00`).
+- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **873.38 μs** (64 B allocated).
+- **Top Converged Optimizer**: At Variables n = `75000` (8/8 solvers converged), **`CaNNOLeS`** is fastest at **81.85 ms** (4 iterations, final cost `3.35e-17`).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
