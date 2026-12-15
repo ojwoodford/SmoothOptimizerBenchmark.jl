@@ -13,10 +13,17 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
     @test isfinite(cost1)
 
     # reset_nlp_cache! sets last_x back to NaN
+    # (unconditionally: the objective's and the residuals' evaluators are both reached, through NLPModelsJuMP's
+    # wrapper layers, so that a model benchmark never times a cache hit)
     reset_nlp_cache!(nls)
-    if hasproperty(nls, :ceval) && hasproperty(nls.ceval, :backend)
-        @test any(isnan, nls.ceval.backend.last_x)
+    for e in (nls.eval, nls.Feval)
+        while !hasproperty(e, :backend)
+            e = e.inner
+        end
+        @test all(isnan, e.backend.last_x)
     end
+    @test SmoothOptimizerBenchmark.reset_evaluator_cache!(nls.eval)
+    @test SmoothOptimizerBenchmark.reset_evaluator_cache!(nls.Feval)
 
     # eval_cost recomputes and returns consistent cost
     cost2 = nlp_m.eval_cost()

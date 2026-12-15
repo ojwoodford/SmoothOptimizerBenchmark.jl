@@ -6,66 +6,66 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
 # package's native model, else the Standalone model. Model name => the rows that run on it
 const PAIRED_MODELS = Dict(
     "Sparse Multi-dimensional Rosenbrock" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel" => ["SecondOrderOptimization"],
-        "Standalone (Sparse)" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone (Sparse)" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Exponential Curve Fitting" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel (Static)" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Robust Exponential Curve Fitting" => Dict(
-        "JuMP (fudged)" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS (fudged)"],
+        "JuMP (fudged)" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS (fudged)"],
         "NLLSModel (Static)" => ["SecondOrderOptimization"],
-        "Standalone (fudged)" => ["LeastSquaresOptim (Dogleg, fudged)", "LeastSquaresOptim (LM, fudged)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM, fudged)", "NonlinearSolve (TrustRegion, fudged)"],
+        "Standalone (fudged)" => ["LeastSquaresOptim (fudged)", "Optim", "NonlinearSolve (fudged)"],
     ),
     "Ill-Conditioned Polynomial Fitting" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Sparse Conditioning Sweep" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel (Sparse)" => ["SecondOrderOptimization"],
-        "Standalone (Sparse)" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone (Sparse)" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Dense Conditioning Sweep" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Dense Affine Alignment" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Dense Multi-dimensional Rosenbrock" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Multilateration" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel (Static)" => ["SecondOrderOptimization"],
-        "Standalone" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Nonlinear 3D Pose Chain" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel (Sparse)" => ["SecondOrderOptimization"],
-        "Standalone (Sparse)" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone (Sparse)" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "1D ODE Boundary Value Problem" => Dict(
-        "JuMP" => ["JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP", "CaNNOLeS"],
+        "JuMP" => ["JSOSolvers", "Ipopt", "MadNLP", "CaNNOLeS"],
         "NLLSModel (Sparse)" => ["SecondOrderOptimization"],
-        "Standalone (Sparse)" => ["LeastSquaresOptim (Dogleg)", "LeastSquaresOptim (LM)", "Optim (NewtonTrustRegion)", "Optim (Newton)", "NonlinearSolve (LM)", "NonlinearSolve (TrustRegion)"],
+        "Standalone (Sparse)" => ["LeastSquaresOptim", "Optim", "NonlinearSolve"],
     ),
     "Robust Procrustes on SO(d)" => Dict(
-        "Manifolds" => ["Manopt (LevenbergMarquardt)"],
+        "Manifolds" => ["Manopt"],
         "NLLSModel (Specialized)" => ["SecondOrderOptimization"],
     ),
     "Sparse Bundle Adjustment" => Dict(
-        "BundleAdjustmentModels" => ["CaNNOLeS", "JSOSolvers (trunk)", "JSOSolvers (tron)", "Ipopt", "MadNLP"],
+        "BundleAdjustmentModels" => ["CaNNOLeS", "JSOSolvers", "Ipopt", "MadNLP"],
         "NLLSModel" => ["SecondOrderOptimization"],
     ),
 )
@@ -116,8 +116,8 @@ pinned_models(name) = Dict(k => sort(v) for (k, v) in PAIRED_MODELS[name])
     err = try resolve(stranger, models); nothing catch e; e end
     @test err isa ArgumentError && occursin("NoSuchPackage", err.msg) && occursin("pairing table", err.msg)
     # A row with neither a native model nor a Standalone model on the problem is an ArgumentError
-    err = try resolve(OptimizerDefinition("Optim (Newton)", f), [m_nlls]); nothing catch e; e end
-    @test err isa ArgumentError && occursin("Optim (Newton)", err.msg)
+    err = try resolve(OptimizerDefinition("Optim", f), [m_nlls]); nothing catch e; e end
+    @test err isa ArgumentError && occursin("Optim", err.msg)
     # The standard model, by exact name; none is an ArgumentError
     @test get_standard_optimizer_model(models) === m_sa
     @test_throws ArgumentError get_standard_optimizer_model([m_nlls])

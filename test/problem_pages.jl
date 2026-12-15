@@ -244,7 +244,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
                 @test !occursin("| `$(o.name)` | `$(m.name)` | ", page)
             end
             @test occursin("The `SecondOrderOptimization` row runs, at each ", setup)
-            @test occursin("exactly what NLLSModel's `recommendoptimizer` returns for that case", setup)
+            @test occursin("exactly what NLLSModel's `recommendoptimizer` returned for that case", setup)
             @test occursin("model is built up to", setup) == (slug == "affine_alignment")   # decision 18
             @test !occursin("model is built up to", page)
 
@@ -295,9 +295,15 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
                                         "4. Raw Data", "5. Analysis & Key Takeaways"]
         @test numbered_sections(generate_problem_markdown(res_err, "rosenbrock_sparse"))[1:2] ==
               ["1. Model Evaluation Scaling", "2. Optimizer Evaluation Scaling"]
+        # The speed scores' definition is a footnote of the "Speed across sizes" takeaway
+        sz_page = generate_problem_markdown(res_err, "rosenbrock_sparse")
+        @test occursin("**Speed across sizes**[^1]:", sz_page)
+        @test occursin("\n[^1]: A solver's speed score is the geometric mean", sz_page)
+        @test occursin("Values therefore indicate how many times slower that method is than the fastest", sz_page)
 
-        # CS1: a conditioning sweep's page has neither time section and no link to a time plot; its two plots, in both
-        # tables, are links to files the plotting made; its sections are numbered without a gap
+        # CS1: a conditioning sweep's page has neither time section and no link to a time plot; its two plots are links to
+        # files the plotting made; its sections are numbered without a gap. It has no single-threaded section, given a
+        # single-threaded table or not: its plots show no times
         as_sweep(res) = ProblemScalingBenchmarkResult(res.problem, res.category, "Condition Number κ", res.sizes, res.size_results)
         sweep_err = as_sweep(res_err)
         sweep_root = mktempdir()
@@ -309,19 +315,23 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
             @test !occursin("Optimizer Scaling", sp)
             @test !occursin("_models.png", sp) && !occursin("_optimizers.png", sp)
             sp_links = [m.captures[1] for m in eachmatch(r"\]\((\.\./assets/plots/[^)]*\.png)\)", sp)]
-            @test length(sp_links) == (st === nothing ? 2 : 4)
+            @test length(sp_links) == 2
             @test all(l -> isfile(normpath(joinpath(sweep_root, "problems", l))), sp_links)
-            @test numbered_sections(sp) == (st === nothing ?
-                ["1. Error in the Solution and Iterations", "2. Raw Data", "3. Analysis & Key Takeaways"] :
-                ["1. Error in the Solution and Iterations", "2. Single-Threaded Results", "3. Raw Data", "4. Analysis & Key Takeaways"])
+            @test numbered_sections(sp) == ["1. Error in the Solution and Iterations", "2. Raw Data", "3. Analysis & Key Takeaways"]
+            @test !occursin("single_threaded", sp)
+            # Its takeaways are about accuracy, not time: a line per row, and none of the time summaries
+            @test occursin("what this sweep measures is accuracy", sp)
+            @test !occursin("Top Converged Optimizer", sp) && !occursin("Model Efficiency", sp) && !occursin("[^1]", sp)
+            @test all(n -> occursin("- **`$(n)`**", sp), unique(n for sr in sweep_err.size_results for n in keys(sr.optimizer_results)
+                                                               if sr.optimizer_results[n].status !== :skipped))
             @test occursin("no model-evaluation or runtime plot; the times are in the raw data tables", sp)
             @test isempty(page_checks(sp))
         end
         # A sweep whose table has no error in the solution links no plot, and says why
         sp_none = generate_problem_markdown(as_sweep(base_res), "rosenbrock_sparse"; single_threaded=as_sweep(base_res))
         @test !occursin(".png", sp_none)
-        @test count("carries an error in the solution, so it has no solution-error or iteration plot", sp_none) == 2
-        @test numbered_sections(sp_none)[1:2] == ["1. Error in the Solution and Iterations", "2. Single-Threaded Results"]
+        @test count("carries an error in the solution, so it has no solution-error or iteration plot", sp_none) == 1
+        @test numbered_sections(sp_none)[1:2] == ["1. Error in the Solution and Iterations", "2. Raw Data"]
         rm(sweep_root; recursive=true, force=true)
         rm(root; recursive=true, force=true)
     end
@@ -333,12 +343,17 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     mk(recs, errs, followed) = ProblemScalingBenchmarkResult("Multilateration", :small_dense, "Dimension d", Any[2, 3], SingleSizeBenchmarkResult[],
         Dict{Any, SB.CaseRecommendation}(recs), Dict{Any, String}(errs), Dict{Tuple{Any, String}, String}(followed))
     yes_both = mk([2 => r1, 3 => r1], [], [(2, "MadNLP") => "yes: a", (3, "MadNLP") => "yes: a", (2, "Ipopt") => "no: no counterpart: x",
-        (3, "Ipopt") => "no: no counterpart: x", (2, "NonlinearSolve (LM)") => "no: too small", (3, "NonlinearSolve (LM)") => "yes: b"])
-    @test follows_cell("MadNLP", [yes_both]) == "yes: linear solve"
+        (3, "Ipopt") => "no: no counterpart: x", (2, "NonlinearSolve") => "no: too small", (3, "NonlinearSolve") => "yes: b"])
+    @test follows_cell("MadNLP", [yes_both]) == "yes: a"
     @test follows_cell("Ipopt", [yes_both]) == "no: no counterpart: x"
-    @test follows_cell("NonlinearSolve (LM)", [yes_both]) == "partly: its default at 2 (too small)"
+    @test follows_cell("NonlinearSolve", [yes_both]) == "partly: b, and its default at 2 (too small)"
     @test follows_cell("SecondOrderOptimization", [yes_both]) == "yes: it runs the recommendation"
-    @test follows_cell("Optim (Newton)", [yes_both]) == "not recorded in this data file"
+    @test follows_cell("Optim", [yes_both]) == "not recorded in this data file"
+    @test follows_iterator_cell("MadNLP", [yes_both]) == "not recorded in this data file"
+    its = ProblemScalingBenchmarkResult("Multilateration", :small_dense, "Dimension d", Any[2, 3], SingleSizeBenchmarkResult[],
+        Dict{Any, SB.CaseRecommendation}(), Dict{Any, String}(), Dict{Tuple{Any, String}, String}(),
+        Dict{Tuple{Any, String}, String}((2, "Optim") => "yes: NewtonTrustRegion()", (3, "Optim") => "no: runs NewtonTrustRegion(): Optim has no Levenberg–Marquardt"))
+    @test follows_iterator_cell("Optim", [its]) == "partly: NewtonTrustRegion(), and another method at 3 (runs NewtonTrustRegion(): Optim has no Levenberg–Marquardt)"
     other = mk([2 => r2], [3 => "recommendoptimizer threw: X"], [])
     sec = recommendations_section(yes_both, other)
     @test occursin("## What the recommender returned", sec)
@@ -351,7 +366,7 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     # PG1: the table of rows and the recommendations are on the page of how the rows were run, not on the problem page
     pg = generate_problem_markdown(yes_both, "multilateration"; single_threaded=other)
     st = setup_page_markdown(yes_both, "multilateration"; single_threaded=other)
-    @test occursin("| Row | Model | Stopping criteria given | Follows the recommendation |", st)
+    @test occursin("| Row | Model | Stopping criteria given | Follows the recommended iterator | Follows the recommended linear solve |", st)
     @test occursin("| `Ipopt` | `JuMP` | ", st) && occursin(" | no: no counterpart: x |", st)
     @test occursin(sec, st)
     @test !occursin("| Row | Model |", pg) && !occursin(sec, pg)
@@ -418,4 +433,49 @@ holds_number(cell, n::Float64) = occursin(Regex("(?<![0-9.])\\Q$(n)\\E(?![0-9])"
     moved = base[1:first(deriv)] * section * "\n" * replace(base[first(deriv)+1:end], section => ""; count=1)
     @test occursin(THE_PROBLEM, moved) && findfirst(THE_PROBLEM, moved) < findfirst("\n**Derivatives:", moved)
     @test !isempty(check_header_order(split(moved, '\n')))
+end
+
+@testset "Speed scores: geometric mean of the time over the fastest time, for the rows ok at every size" begin
+    SB = SmoothOptimizerBenchmark
+    orr(t, st=:ok) = SB.OptimizerResult(Float64(t), 0, 0, 3, 1.0, 0.0, st === :ok, st, "", NaN)
+    size_res(sz, rows) = SB.SingleSizeBenchmarkResult("P", :general, sz, "Size", Dict{String, SB.ModelEvaluationResult}(), "M", rows)
+    res(tabs) = ProblemScalingBenchmarkResult("P", :general, "Size", [1, 2], [size_res(i, t) for (i, t) in enumerate(tabs)])
+    # A fastest at size 1, B at size 2 (A 2x slower there), C 1.05x B everywhere, D fastest at size 1 but not ok at size 2
+    mt = res([Dict("A" => orr(100), "B" => orr(200), "C" => orr(210), "D" => orr(50)),
+              Dict("A" => orr(200), "B" => orr(100), "C" => orr(105), "D" => orr(10, :timeout))])
+    sc = Dict(SB.speed_scores(mt))
+    @test !haskey(sc, "D")
+    @test sc["A"] ≈ sqrt(2 * 2) && sc["B"] ≈ sqrt(4 * 1) && sc["C"] ≈ sqrt(4.2 * 1.05)
+    s = speed_summary(mt, nothing)
+    @test occursin("**`A`** is fastest multi-threaded, with a speed score of **2.00**", s) ||
+          occursin("**`B`** is fastest multi-threaded, with a speed score of **2.00**", s)
+    @test occursin("(2.00)", s) && occursin("Within 10% of it", s)
+    # The single-threaded best is named when it is another row
+    st = res([Dict("A" => orr(100), "B" => orr(300)), Dict("A" => orr(100), "B" => orr(300))])
+    mt2 = res([Dict("A" => orr(300), "B" => orr(100)), Dict("A" => orr(300), "B" => orr(100))])
+    @test occursin("Single-threaded, **`A`** is fastest, with a score of **1.00**", speed_summary(mt2, st))
+    @test occursin("It is also fastest single-threaded", speed_summary(st, st))
+    @test occursin("No solver is `ok` at every", speed_summary(res([Dict("A" => orr(1, :timeout)), Dict("A" => orr(1))]), nothing))
+    # The overview page's table: a row per problem, a column per package, a hyphen where a package has no score
+    tab = speed_score_table([mt], [res([Dict("A" => orr(100), "D" => orr(100)), Dict("A" => orr(100), "D" => orr(100))])])
+    @test occursin("| Problem | A | B | C | D |", tab)
+    # (each cell single-threaded / multi-threaded, joined by no-break spaces)
+    # (the lowest of a row's scores at a thread count, and those within 10% of it, in bold)
+    @test occursin("| **1.0**\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.1** | **1.0**\u00a0/\u00a0- |", tab)
+    @test occursin("| -\u00a0/\u00a0**2.0** | -\u00a0/\u00a0**2.1** | - |\n", speed_score_table([mt]) * "\n")
+    wide = res([Dict("A" => orr(100), "B" => orr(115)), Dict("A" => orr(100), "B" => orr(115))])
+    @test occursin("| -\u00a0/\u00a0**1.0** | -\u00a0/\u00a01.2 |", speed_score_table([wide]))
+    # two significant figures, written plainly
+    @test SmoothOptimizerBenchmark.format_speed_score.([1.0, 1.04, 2.86, 9.96, 25.2, 729.3, 0.5]) ==
+          ["1.0", "1.0", "2.9", "10", "25", "730", "0.50"]
+    @test occursin("Values therefore indicate how many times slower that method", tab) && !occursin("[^1]", tab)
+    # A size-scaling page's runtime plot description refers to the speed score footnote
+    # The robust curve-fitting pages footnote every "(fudged)" in each section but the one that explains it
+    fmd = "# T\n\n- Model: `A (fudged)` and `B (fudged)`\n\n## How each row gets the robust cost\n\nwhy (fudged)\n\n## Rows\n\n| `C (fudged)` |\n"
+    ftd = footnote_fudged(fmd, "1", "#How-each-row-gets-the-robust-cost")
+    @test occursin("`A (fudged)`[^1] and `B (fudged)`[^1]\n", ftd) && occursin("why (fudged)\n", ftd) && occursin("| `C (fudged)`[^1] |", ftd)
+    @test occursin("\n[^1]: A fudged model rewrites each residual", ftd) && occursin("(#How-each-row-gets-the-robust-cost)", ftd)
+    @test footnote_fudged("# T\n\nno fudge\n", "1", "#x") == "# T\n\nno fudge\n"
+    named = ProblemScalingBenchmarkResult("Sparse Multi-dimensional Rosenbrock", :general, "Size", mt.sizes, mt.size_results)
+    @test occursin("speed score[^1]", generate_problem_markdown(named, "rosenbrock_sparse"))
 end

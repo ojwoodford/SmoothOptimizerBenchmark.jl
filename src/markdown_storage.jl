@@ -223,21 +223,27 @@ md_escape(s::AbstractString) = replace(s, r"([\\`*_\[\]<>])" => s"\\\1")
 rules_cell(r::CaseRecommendation) = join(string.(r.rules), ", ")
 
 """
-    append_recommendations(filepath, sizes, recommendations, errors)
+    append_recommendations(filepath, sizes, recommendations, errors; pinned_sizes=Set())
 
 Appends the section "Recommendations" (S2): one row per case, in the order of `sizes`, with the six settings of the case's
 `CaseRecommendation` (`recommendations`, size ⇒ recommendation), the rules that fired and the recommender's seconds; a case
 in `errors` (size ⇒ why) has no settings, and its rules cell says why. The SecondOrderOptimization row ran these settings
-(D1), and the recommender's time is in no row's time (D2). Internal.
+(D1), and the recommender's time is in no row's time (D2). The section says which cases' recommendations were pinned
+(`pinned_sizes`, from `data/pinned_recommendations.toml`) and which were asked during the run. Internal.
 """
-function append_recommendations(filepath::String, sizes, recommendations::AbstractDict, errors::AbstractDict)
+function append_recommendations(filepath::String, sizes, recommendations::AbstractDict, errors::AbstractDict;
+                                pinned_sizes=Set{Any}())
+    npinned = count(in(pinned_sizes), sizes)
+    source = npinned == 0 ? "asked of the recommender during this run" :
+        npinned == length(sizes) ? "pinned: computed before this run (`data/pinned_recommendations.toml`), not asked again" :
+        "pinned (computed before this run, `data/pinned_recommendations.toml`) at sizes $(join([string(sz) for sz in sizes if sz in pinned_sizes], ", ")), asked of the recommender during this run at the others"
     open(filepath, "a") do io
         println(io)
         println(io, "---")
         println(io)
         println(io, "## Recommendations")
         println(io)
-        println(io, "What NLLSModel's `recommendoptimizer` returned for each case, on the model the SecondOrderOptimization row runs on; that row ran exactly these settings. The recommender's time is not in any row's time.")
+        println(io, "What NLLSModel's `recommendoptimizer` returned for each case, on the model the SecondOrderOptimization row runs on; that row ran exactly these settings. The recommendations are $(source). The recommender's time is not in any row's time.")
         println(io)
         println(io, "| Size | Formulation | Reduction | Storage | Linear Solver | Iterator | Precision | Rules | Recommender Seconds |")
         println(io, "|:---|:---|:---|:---|:---|:---|:---|:---|---:|")
@@ -276,39 +282,51 @@ function read_recommendations(t)
 end
 
 """
-    append_followed(filepath, sizes, rows, followed)
+    append_followed(filepath, sizes, rows, followed, followed_iterators=Dict())
 
-Appends the section "Linear Solve Followed" (M1): for each size and each row of `rows` in `followed` ((size, row) ⇒
-`follow_cell`), what the row ran of the case's recommended linear solve. Internal.
+Appends the section "Recommendation Followed" (I1, M1): for each size and each row of `rows` in `followed` ((size, row)
+⇒ `follow_cell`), the method the row ran for the case's recommended iterator (`followed_iterators`, `follow_iterator_cell`)
+and what it ran of the recommended linear solve. Internal.
 """
-function append_followed(filepath::String, sizes, rows, followed::AbstractDict)
+function append_followed(filepath::String, sizes, rows, followed::AbstractDict, followed_iterators::AbstractDict=Dict{Tuple{Any, String}, String}())
     open(filepath, "a") do io
         println(io)
         println(io, "---")
         println(io)
-        println(io, "## Linear Solve Followed")
+        println(io, "## Recommendation Followed")
         println(io)
-        println(io, "What each row other than SecondOrderOptimization's ran of the case's recommended linear solve: the package's option where it offers one, else its default.")
+        println(io, "What each row other than SecondOrderOptimization's ran of the case's recommendation: its package's method for the recommended iterator where it has one, else its nearest, and the package's option for the recommended linear solve where it offers one, else its default.")
         println(io)
-        println(io, "| Size | Row | Linear Solve |")
-        println(io, "|:---|:---|:---|")
+        println(io, "| Size | Row | Iterator | Linear Solve |")
+        println(io, "|:---|:---|:---|:---|")
         for sz in sizes, row in rows
-            haskey(followed, (sz, row)) && println(io, "| $(sz) | $(row) | $(md_escape(table_message(followed[(sz, row)]; maxlen=240))) |")
+            haskey(followed, (sz, row)) || continue
+            it = get(followed_iterators, (sz, row), "not recorded")
+            println(io, "| $(sz) | $(row) | $(md_escape(table_message(it; maxlen=240))) | $(md_escape(table_message(followed[(sz, row)]; maxlen=240))) |")
         end
         flush(io)
     end
     return filepath
 end
 
-# The Linear Solve Followed table, read back: (size, row) ⇒ cell
+# The Recommendation Followed table, read back: ((size, row) ⇒ linear-solve cell, (size, row) ⇒ iterator cell); a file
+# written before the iterator was followed has a "Linear Solve Followed" table of three columns, and no iterator cells
 function read_followed(t)
     out = Dict{Tuple{Any, String}, String}()
+    its = Dict{Tuple{Any, String}, String}()
+    four = length(t.rows[1]) >= 4
     for row in t.rows[2:end]
         cells = [strip(extract_text(c)) for c in row]
         length(cells) < 3 && continue
-        out[(parse_size_val(cells[1]), String(cells[2]))] = String(cells[3])
+        key = (parse_size_val(cells[1]), String(cells[2]))
+        if four && length(cells) >= 4
+            its[key] = String(cells[3])
+            out[key] = String(cells[4])
+        else
+            out[key] = String(cells[3])
+        end
     end
-    return out
+    return out, its
 end
 
 """
@@ -460,7 +478,7 @@ function load_problem_markdown(filepath::String)::ProblemScalingBenchmarkResult
         size_results,
         recs,
         rec_errors,
-        followed_table === nothing ? Dict{Tuple{Any, String}, String}() : read_followed(followed_table)
+        (followed_table === nothing ? (Dict{Tuple{Any, String}, String}(), Dict{Tuple{Any, String}, String}()) : read_followed(followed_table))...
     )
 end
 

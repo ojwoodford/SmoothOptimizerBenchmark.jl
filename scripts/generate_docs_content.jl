@@ -92,7 +92,7 @@ const STOPPING_GIVEN = (
     "JSOSolvers" => ("`atol = gtol`, `rtol = 0`", "—", "—", ""),
     "LeastSquaresOptim" => ("`g_tol`", "`x_tol`", "`f_tol`", ""),
     "MadNLP" => ("`tol` (KKT residual)", "—", "—", ""),
-    "Manopt" => ("`StopWhenGradientNormLess`", "`StopWhenChangeLess`", "—", "Manopt 0.6.15's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given."),
+    "Manopt" => ("`StopWhenGradientNormLess`", "`StopWhenChangeLess`", "—", "Manopt 1.0.1's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given."),
     "NonlinearSolve" => ("—", "—", "—", "None of the three: its default termination mode tests the residual norm, and stalls of the residual and of the step against that same tolerance, so it runs on its own defaults."),
     "Optim" => ("`g_abstol`", "`x_abstol`", "`f_reltol`", ""),
     "SecondOrderOptimization" => ("`gtol`", "`dstep`", "`reldcost`", ""),
@@ -117,7 +117,7 @@ function pairing_table()
     return "| Package | Native model (the first that the problem has) |\n|:---|:---|\n" * join(rows, "\n")
 end
 
-# `single_threaded`: the same problems run with NLLSModel and BLAS on one thread, stored in `data/single_threaded/` and
+# `single_threaded`: the same problems run with Julia, NLLSModel and BLAS on one thread, stored in `data/single_threaded/` and
 # plotted in `assets/plots/single_threaded/`; each problem page shows them beside the multi-threaded results.
 # One trait per problem (`improvements.md` item 30): what each problem sweeps and what it holds fixed, with the
 # conditioning measured in the run that made it so (CN14). Not computed from the results: it describes the problems
@@ -143,6 +143,45 @@ Each problem shows how performance changes with one thing, its size (or, for the
 | Robust Procrustes on SO(d) | dimension ``d`` | random unit points, spread in every direction; one outlier in about ten | 1.43, 1.99, 1.72 (``d`` = 3, 8, 20) |
 """
 
+# The overview page's table of speed scores (maintainer, 2026-12-15): a row per size-scaling problem, a column per
+# package, each cell its single-threaded and multi-threaded scores (`speed_scores`), a hyphen for a missing one, the
+# lowest of a row's scores at a thread count and those within 10% of it in bold. Internal
+function speed_score_table(results, single_threaded=ProblemScalingBenchmarkResult[])
+    rs = filter(r -> !SmoothOptimizerBenchmark.is_conditioning_sweep(r), results)
+    # a row on a fudged model (robust curve fitting) is its package's row
+    pkg(n) = replace(n, " (fudged)" => "")
+    table_scores(r) = Dict(pkg(n) => sc for (n, sc) in SmoothOptimizerBenchmark.speed_scores(r))
+    mt = Dict(r.problem => table_scores(r) for r in rs)
+    st = Dict(r.problem => table_scores(r) for r in single_threaded)
+    pkgs = sort(unique(pkg(n) for r in rs for sr in r.size_results for n in keys(sr.optimizer_results)))
+    # underlined (strong, styled by docs/src/assets/custom.css): in each problem row and each table, the lowest score and those within 10% of it
+    near_best(scores, sc) = !isempty(scores) && sc <= 1.1 * minimum(values(scores))
+    one(scores, sc) = sc === nothing ? "-" :
+        (f = SmoothOptimizerBenchmark.format_speed_score(sc); near_best(scores, sc) ? "**$(f)**" : f)
+    # single-threaded first; no-break spaces keep the cell on one line
+    cell(prob, p) = (sts = get(st, prob, Dict{String, Float64}()); a = get(mt[prob], p, nothing); b = get(sts, p, nothing);
+                     a === nothing && b === nothing ? "-" : "$(one(sts, b))\u00a0/\u00a0$(one(mt[prob], a))")
+    rows = ["| [$(r.problem)](problems/$(problem_slug(r.problem)).md) | " *
+            join([cell(r.problem, p) for p in pkgs], " | ") * " |" for r in rs]
+    return """
+This table is the benchmark's headline result: it summarizes the whole benchmark in one place. For each problem that is
+run at a range of sizes, it shows how many times slower each package is than the fastest package on that problem,
+averaged over the sizes, both when run on a single thread and when run on several. The problem pages, their plots and
+raw data give the detail behind each score. The table is generated from the data files, with the plots and pages, every time they are regenerated.
+
+Each package's speed scores on each size-scaling problem, as *single-threaded / multi-threaded*, to two significant figures. A solver's speed score
+is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at
+every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
+fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
+run on the problem.
+Underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+sweeps, whose size is fixed, have no score.
+
+| Problem | $(join(pkgs, " | ")) |
+|:---|$(join(fill(":---:", length(pkgs)), "|"))|
+$(join(rows, "\n"))"""
+end
+
 function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; single_threaded::Vector{ProblemScalingBenchmarkResult}=ProblemScalingBenchmarkResult[], docs_dir=DEFAULT_DOCS_DIR)
     mkpath(joinpath(docs_dir, "problems"))
     mkpath(joinpath(docs_dir, "assets", "plots"))
@@ -162,6 +201,8 @@ function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; 
     end
     suite_table = join(suite_rows, "\n")
 
+    speed_table = speed_score_table(ordered_results, single_threaded)
+
     # 1. Generate index.md
     index_md = """
 # SmoothOptimizerBenchmark.jl
@@ -170,15 +211,21 @@ function generate_docs_markdown(results::Vector{ProblemScalingBenchmarkResult}; 
 
 - **`CaNNOLeS.jl`**: Constrained and nonlinear least-squares solver exploiting equality-constrained KKT structure.
 - **`Ipopt.jl`**: Primal-dual interior-point nonlinear programming solver via `NLPModelsIpopt`.
-- **`JSOSolvers.jl`**: Matrix-free / trust-region solvers `trunk` and `tron` via `NLPModels`.
+- **`JSOSolvers.jl`**: The matrix-free trust-region solver `trunk` via `NLPModels`.
 - **`LeastSquaresOptim.jl`**: Levenberg-Marquardt and Dogleg algorithms for nonlinear least squares.
 - **`MadNLP.jl`**: Pure-Julia filter line-search interior-point solver via `NLPModels`.
 - **`Manopt.jl`**: Riemannian Levenberg-Marquardt optimization on matrix manifolds (`Manifolds.jl`).
-- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion`).
-- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`) and Line-Search Newton (`Newton`).
+- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion` with dogleg steps).
+- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`), or Line-Search Newton (`Newton`) on a sparse Hessian.
 - **`SecondOrderOptimization.jl`**: Levenberg-Marquardt and Dogleg trust-region algorithms with zero-allocation static, dense, and sparse linear system solvers.
 
 What each package supports (variables, derivatives, robust kernels, constraints, steps, linear solvers), and how each model in the benchmark reaches each optimizer, is on the [Package Features](features.md) page. It explains why a package is absent from a problem's table.
+
+---
+
+## Speed Scores: the Headline Result
+
+$(speed_table)
 
 ---
 
@@ -194,7 +241,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 
 $(pairing_table())
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = $(DEFAULT_MAXITERS)` and `maxtime = $(DEFAULT_MAXTIME)s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. Each package has one row per problem. SecondOrderOptimization's runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returned for that case (iterator, linear solver, formulation, reduction, storage and precision), computed before the timing runs and pinned (`data/pinned_recommendations.toml`), so that every run times the same configurations. The other rows follow its iterator, running their package's matching method (a dogleg or other trust region, or Levenberg–Marquardt) or else its nearest, and its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ), and otherwise run their defaults; the [Package Features](features.md) page has the mapping, and each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 $(stopping_table())
@@ -209,10 +256,12 @@ $(stopping_table())
 Each problem has one derivative mode, which its NLLSModel and Standalone models follow, and which its page states. A problem is **automatic** when every cost depends on at most $(SmoothOptimizerBenchmark.AUTODIFF_MAX_INPUTS) scalar inputs at every size: each cost's Jacobian is then computed by NLLSModel's forward-mode automatic differentiation. Otherwise it is **analytic**, and each cost has a hand-written Jacobian. Either way the `Standalone` model fills its residuals and Jacobian by calling the same per-cost functions in a plain single-threaded loop, so their rows differ by how the linear system is assembled and how it is solved, not by how a cost is differentiated; bundle adjustment, whose two models are separate formulations, is exempt (**mixed**). A package's native model differentiates itself, as part of the package under test: JuMP its own expressions, exactly and with exact second derivatives, on every problem, the analytic ones included; `BundleAdjustmentModels` its own Jacobian; the `Manifolds` model its hand-written blocks.
 
 ### Multi-Threaded and Single-Threaded Tables
-Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
-file's header, BLAS at its own default; the **single-threaded** table runs NLLSModel and BLAS on one thread
-(`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`) and is stored separately, in `docs/src/data/single_threaded/`.
-Each problem page shows both.
+Every problem but the two conditioning sweeps is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
+file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
+(Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
+and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
+Each problem page shows both. The conditioning sweeps are run multi-threaded only: their pages show the error in the
+solution and the iterations, which do not depend on the thread count.
 
 ---
 
@@ -233,9 +282,31 @@ $(HOLDS_FIXED)
 
     # 2. Generate per-problem pages, and each problem's page of how its rows were run
     for res in ordered_results
-        st_idx = findfirst(r -> r.problem == res.problem, single_threaded)
+        # A conditioning sweep shows no times, so it has no single-threaded table (the run script runs none)
+        st_idx = SmoothOptimizerBenchmark.is_conditioning_sweep(res) ? nothing : findfirst(r -> r.problem == res.problem, single_threaded)
         write_problem_pages(res, problem_slug(res.problem); single_threaded = st_idx === nothing ? nothing : single_threaded[st_idx], docs_dir)
     end
+end
+
+# On the robust curve-fitting pages (maintainer, 2026-12-15): footnote `ref` on every "(fudged)" in each section but
+# the one that explains fudging, the footnote saying briefly why and linking to `link`, that section. Internal
+function footnote_fudged(md::AbstractString, ref::AbstractString, link::AbstractString)
+    explain = "## How each row gets the robust cost"
+    sections = split(md, r"(?m)^(?=## )")
+    used = false
+    out = map(sections) do sec
+        startswith(sec, explain) && return sec
+        occursin("(fudged)", sec) || return sec
+        used = true
+        return replace(sec, r"\(fudged\)`?" => m -> m * "[^$(ref)]")
+    end
+    used || return md
+    note = "[^$(ref)]: A fudged model rewrites each residual so that the sum of the residuals' squares is the robust cost, for solvers that do not support robust costs and assume the cost is a sum of squared residuals. See [How each row gets the robust cost]($(link)).\n"
+    body = join(out)
+    # listed before the page's other footnotes, so the footnotes are listed in number order
+    m = match(r"(?m)^\[\^[^\]]+\]:", body)
+    m === nothing && return rstrip(body) * "\n\n" * note
+    return body[1:prevind(body, m.offset)] * note * "\n" * body[m.offset:end]
 end
 
 # A problem's two pages (PG1): `problems/<slug>.md` and `setup/<slug>.md` under `docs_dir`, which link to each other.
@@ -243,8 +314,15 @@ end
 function write_problem_pages(res::ProblemScalingBenchmarkResult, slug::AbstractString; single_threaded=nothing, docs_dir=DEFAULT_DOCS_DIR)
     paths = (joinpath(docs_dir, "problems", "$(slug).md"), joinpath(docs_dir, "setup", "$(slug).md"))
     mkpath.(dirname.(paths))
-    write(paths[1], generate_problem_markdown(res, String(slug); single_threaded))
-    write(paths[2], setup_page_markdown(res, slug; single_threaded))
+    problem_md = generate_problem_markdown(res, String(slug); single_threaded)
+    setup_md = setup_page_markdown(res, slug; single_threaded)
+    if slug == "curve_fitting_robust"
+        # the fudged footnote comes first on the page, so it is [1] and the speed score's is [2]
+        problem_md = footnote_fudged(replace(problem_md, "[^1]" => "[^2]"), "1", "#How-each-row-gets-the-robust-cost")
+        setup_md = footnote_fudged(setup_md, "1", "../problems/$(slug).md#How-each-row-gets-the-robust-cost")
+    end
+    write(paths[1], problem_md)
+    write(paths[2], setup_md)
     return paths
 end
 
@@ -272,27 +350,28 @@ const UNBUILT_NOTES = Dict(
 
 The section of a problem's page of how its rows were run (PG1) that says which model each row runs on (the pairing, IND1) and which stopping criteria
 its package is given (IND5), from the problem's own definition at its smallest size, and how the SecondOrderOptimization
-row is configured (D1). The column "Follows the recommendation" is read from the data files of `tables` (the
-multi-threaded and single-threaded results; `follows_cell`).
+row is configured (D1). The columns "Follows the recommended iterator" and "Follows the recommended linear solve" are read
+from the data files of `tables` (the multi-threaded and single-threaded results; `follows_iterator_cell`, `follows_cell`).
 """
 function rows_section(problem_name::AbstractString, slug::AbstractString; tables=ProblemScalingBenchmarkResult[])
     prob = registered_problem(problem_name)
     models = prob.generate_models(first(prob.default_sizes))
     rows = map(prob.compatible_optimizers) do o
         m = SmoothOptimizerBenchmark.resolve_optimizer_model(o, models)
-        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_cell(o.name, tables)) |"
+        "| `$(o.name)` | `$(m.name)` | $(stopping_given(SmoothOptimizerBenchmark.row_package(o.name))) | $(follows_iterator_cell(o.name, tables)) | $(follows_cell(o.name, tables)) |"
     end
     every = SmoothOptimizerBenchmark.is_conditioning_sweep(prob) ? "condition number" : "size"
     soo_line = "The `SecondOrderOptimization` row runs, at each $(every), exactly what NLLSModel's `recommendoptimizer` " *
-        "returns for that case, on the model above, with the table's thread count; nothing is fixed in the problem's code."
+        "returned for that case, on the model above, with the table's thread count, computed before the timing runs and pinned " *
+        "(`data/pinned_recommendations.toml`); nothing is fixed in the problem's code."
     unbuilt = haskey(UNBUILT_NOTES, slug) ? "\n\n" * UNBUILT_NOTES[slug] : ""
     return """
 ## Which model each row runs on, and how it stops
 
 Each row runs on its package's native model, or on the `Standalone` model if its package has none here (see the [overview](../index.md)). The criteria are the benchmark's gradient, step and relative cost-change tolerances, as far as the package offers them; the overview's table says what each is called in each package.
 
-| Row | Model | Stopping criteria given | Follows the recommendation |
-|:---|:---|:---|:---|
+| Row | Model | Stopping criteria given | Follows the recommended iterator | Follows the recommended linear solve |
+|:---|:---|:---|:---|:---|
 $(join(rows, "\n"))
 
 $(soo_line)$(unbuilt)
@@ -302,19 +381,26 @@ $(soo_line)$(unbuilt)
 end
 
 
-# The column "Follows the recommendation" of a row (M2), from the data files' "Linear Solve Followed" sections: "yes: linear
-# solve" where the row followed at every size of every table, "no: <why>" where at none, else "partly", with the sizes at
+# The column "Follows the recommended linear solve" of a row (M2), from the data files' "Recommendation Followed" sections:
+# "yes" where the row followed at every size of every table, "no: <why>" where at none, else "partly", with the sizes at
 # which it ran its default and why. The SecondOrderOptimization row runs the recommendation itself
-function follows_cell(row::AbstractString, tables)
+follows_cell(row::AbstractString, tables) = follows_summary(row, tables, :followed, "its default")
+
+# The column "Follows the recommended iterator" of a row (I1), from the same sections: "yes: <method>" where the row ran
+# the recommended iterator at every size of every table, "no: runs <method>: <why>" where at none, else "partly"
+follows_iterator_cell(row::AbstractString, tables) = follows_summary(row, tables, :followed_iterators, "another method")
+
+function follows_summary(row::AbstractString, tables, field::Symbol, other::AbstractString)
     SmoothOptimizerBenchmark.row_package(row) == "SecondOrderOptimization" && return "yes: it runs the recommendation"
-    entries = [(t, sz, v) for t in tables for ((sz, r), v) in t.followed if r == row]
+    entries = [(t, sz, v) for t in tables for ((sz, r), v) in getfield(t, field) if r == row]
     isempty(entries) && return "not recorded in this data file"
     no = filter(e -> startswith(e[3], "no: "), entries)
-    isempty(no) && return "yes: linear solve"
+    yeses = unique(replace(e[3], r"^yes: " => "") for e in entries if startswith(e[3], "yes: "))
+    isempty(no) && return "yes: " * join(yeses, "; ")
     whys = unique(replace(e[3], r"^no: " => "") for e in no)
     length(no) == length(entries) && return "no: " * join(whys, "; ")
     at = join(unique(string(e[2]) for e in sort(no; by=e -> string(e[2]))), ", ")
-    return "partly: its default at $(at) ($(join(whys, "; ")))"
+    return "partly: $(join(yeses, "; ")), and $(other) at $(at) ($(join(whys, "; ")))"
 end
 
 # A recommendation in a few words, for a page
@@ -328,7 +414,7 @@ function recommendations_section(res::ProblemScalingBenchmarkResult, single_thre
     head = """
 ## What the recommender returned
 
-At each case, before any row runs, the harness asks NLLSModel's `recommendoptimizer` for a configuration, on the model the `SecondOrderOptimization` row runs on and with the table's thread count; that row runs exactly what it returns, and the other rows follow its linear solve where their package offers one (the column "Follows the recommendation" below). The benchmark chooses nothing itself. The recommender's own time, below, is not in any row's time. Its answer depends on timings it takes, so it can differ between the two tables and between runs: this is what each case ran.
+At each case the `SecondOrderOptimization` row runs the configuration NLLSModel's `recommendoptimizer` returned for it, on the model that row runs on and with the table's thread count; the other rows follow its iterator and its linear solve where their package offers them (the columns "Follows the recommended iterator" and "Follows the recommended linear solve" below). The benchmark chooses nothing itself. The recommender's answer depends on timings it takes, so it can differ between the two tables and between runs; the recommendations are therefore computed once, before the timing runs (`scripts/pin_recommendations.jl`), and pinned in `data/pinned_recommendations.toml`, so that every run times the same configurations. The recommender's own time, below, is from that computation and is not in any row's time. This is what each case ran.
 """
     has_any || return head * "\nThis data file was written before the recommendations were recorded.\n\n---\n"
     sizes = res.sizes
@@ -346,8 +432,9 @@ end
 
 # The section of docs/src/features.md that says which option each package's row runs to follow a recommended linear solve
 # (M1, M2), generated from `follow` on the smallest dense and sparse Rosenbrock models (M0's), between two markers
-const FOLLOWING_BEGIN = "<!-- following: generated by scripts/generate_docs_content.jl -->"
-const FOLLOWING_END = "<!-- following: end -->"
+# (in `@raw html` blocks: Documenter renders a bare HTML comment in Markdown as text)
+const FOLLOWING_BEGIN = "```@raw html\n<!-- following: generated by scripts/generate_docs_content.jl -->\n```"
+const FOLLOWING_END = "```@raw html\n<!-- following: end -->\n```"
 function following_section()
     SB = SmoothOptimizerBenchmark
     sa(p) = only(filter(m -> startswith(m.name, "Standalone"), p.generate_models(last(filter(n -> n > 16, p.default_sizes)))))
@@ -359,11 +446,20 @@ function following_section()
     for (label, f, l) in cases, (kind, m) in (("dense", dense), ("sparse", sparse))
         push!(rows, "| $(label), $(kind) | " * join([replace(SB.follow_cell(p, m, rec(f, l, Symbol(kind))), "|" => "/") for p in pkgs], " | ") * " |")
     end
+    irec(it) = SB.CaseRecommendation(:jacobian, :none, :dense, :qr, it, Float64, Symbol[], 0.0)
+    irows = String[]
+    for (label, it) in (("Dogleg (`:dogleg`)", :dogleg), ("Levenberg–Marquardt (`:levenbergmarquardt`)", :levenbergmarquardt)), (kind, m) in (("dense", dense), ("sparse", sparse))
+        push!(irows, "| $(label), $(kind) | " * join([replace(SB.follow_iterator_cell(p, m, irec(it)), "|" => "/") for p in pkgs], " | ") * " |")
+    end
     return """
 $(FOLLOWING_BEGIN)
 ## Following the recommendation
 
-On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returns for the case. Every other row follows the recommended linear solve where its package offers it as an option on the model the row is given, and otherwise runs its default; the iterator is not followed (each package has a row per method), and reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. This table is generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem's page of how its rows were run, linked from the foot of its problem page, says, row by row, whether it followed.
+On every problem the `SecondOrderOptimization` row runs what NLLSModel's `recommendoptimizer` returned for the case, computed before the timing runs and pinned (`data/pinned_recommendations.toml`). Every other package has one row, which follows the recommended iterator and the recommended linear solve where its package offers them as options on the model the row is given: for the iterator, the package's matching method, else its nearest; for the linear solve, the package's option, else its default. Reduction, storage and single precision have no counterpart in the other packages. A row that can follow, does, at every size: it is not chosen where it is faster. These tables are generated from the benchmark's own mapping, on a Jacobian above 16 unknowns (dense Rosenbrock's, and sparse Rosenbrock's); each problem's page of how its rows were run, linked from the foot of its problem page, says, row by row, whether it followed.
+
+| Recommended iterator | $(join(pkgs, " | ")) |
+|:---|$(join(fill(":---", length(pkgs)), "|"))|
+$(join(irows, "\n"))
 
 | Recommended linear solve | $(join(pkgs, " | ")) |
 |:---|$(join(fill(":---", length(pkgs)), "|"))|
@@ -389,12 +485,22 @@ const PROBLEM_NOTES = Dict(
 ## Bundle adjustment's rows
 
 - **`SecondOrderOptimization`** forms the Gauss–Newton system ``\mathbf{J}^T \mathbf{J}`` (`formulation = :hessian`), eliminates the points from it (`reduction = :eliminate`: the Schur complement), and factorizes the reduced camera system by sparse Cholesky; its iterator is Levenberg–Marquardt. The recommender chooses the Hessian path because ``\mathbf{J}`` is rank-deficient by the gauge (the scene's position, orientation and scale are free), which damping handles.
-- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
+- **`CaNNOLeS`** (`method = :Newton_noFHess`, on `BundleAdjustmentModels`; it has no trust region, and its `:LM` is not implemented in 0.8.0) is Gauss–Newton globalized by a regularized ``\mathbf{L}\mathbf{D}\mathbf{L}^T`` factorization of the augmented system and an Armijo backtracking line search.
 
 ---
 """,
     "curve_fitting_robust" => raw"""
 ## How each row gets the robust cost
+
+**Why some models are "fudged".** A robust cost replaces each residual's square ``\epsilon^2`` with a kernel
+``\rho(\epsilon^2)`` that grows more slowly for large residuals, so that outliers pull less on the fit. The cost,
+``\tfrac12\sum_i \rho(\epsilon_i^2)``, is then no longer the sum of squared residuals. A solver that does not support
+robust costs assumes that it is: it is given residuals and their Jacobian, and it minimizes half the sum of their
+squares. To give such a solver the robust cost, each residual is adjusted ("fudged") so that its square is that
+residual's kernel value, ``\tilde\epsilon^2 = \rho(\epsilon^2)``. The sum of the fudged residuals' squares is then
+exactly the robust cost, and the solver minimizes the right function, although the curvature it builds from the
+fudged Jacobian differs from that of a solver with a robust cost built in (the table below). The model names
+`JuMP (fudged)` and `Standalone (fudged)`, and the rows named "fudged", mark this.
 
 - **`SecondOrderOptimization`** runs the `NLLSModel (Static)` model, which declares the kernel.
 - **Every other row runs a rewritten ("fudged") model.** Each residual ``\epsilon`` is rewritten as ``\tilde\epsilon = \operatorname{sign}(\epsilon)\sqrt{\rho(\epsilon^2)}``, and its row of the Jacobian is scaled by ``\rho'(\epsilon^2)\,|\epsilon| / \sqrt{\rho(\epsilon^2)}``. Then ``\tfrac12\lVert\tilde{\boldsymbol{\epsilon}}\rVert^2`` is the robust cost exactly and ``\tilde{\mathbf{J}}^T \tilde{\boldsymbol{\epsilon}}`` its gradient.
@@ -855,6 +961,72 @@ The first plot shows each row's relative error in the solution, ``\\lVert \\math
 """
 end
 
+# A conditioning sweep's takeaways (its size is fixed, so they are about accuracy, not time): for each row, the largest
+# condition number up to which it solves every case (`ok`: converged, cost test passed and its error in the solution at
+# most SOLUTION_ERROR_MAX), its error in the solution and iterations at the largest condition number, and how its
+# iterations grow; then which rows solve every case. Internal
+function sweep_analysis(res::ProblemScalingBenchmarkResult)
+    sizes = res.sizes
+    rows = sort(unique(name for sr in res.size_results for name in keys(sr.optimizer_results)))
+    fmtk(k) = replace(@sprintf("%.0e", Float64(k)), "e+0" => "e", "e+" => "e")
+    fmte(e) = isnan(e) ? "not recorded" : @sprintf("%.1e", e)
+    lines = String[]
+    all_ok = String[]
+    for name in rows
+        rs = [(sr.size, sr.optimizer_results[name]) for sr in res.size_results if haskey(sr.optimizer_results, name)]
+        isempty(rs) && continue
+        all(r -> r[2].status === :skipped, rs) && continue
+        okmask = [r.status === :ok for (_, r) in rs]
+        first_bad = findfirst(!, okmask)
+        reach = first_bad === nothing ? "solves every case, up to κ = `$(fmtk(rs[end][1]))`" :
+            first_bad == 1 ? "fails from the first case (κ = `$(fmtk(rs[1][1]))`, `$(rs[1][2].status)`)" :
+            "solves every case up to κ = `$(fmtk(rs[first_bad - 1][1]))`, then `$(rs[first_bad][2].status)` at κ = `$(fmtk(rs[first_bad][1]))`"
+        first_bad === nothing && push!(all_ok, "`$(name)`")
+        later_ok = first_bad === nothing ? 0 : count(okmask[first_bad:end])
+        later = later_ok > 0 ? " ($(later_ok) of the $(length(okmask) - first_bad + 1) cases above it are `ok` again)" : ""
+        (k_last, r_last) = rs[end]
+        its = [r.iterations for (_, r) in rs if r.status === :ok]
+        itstr = isempty(its) ? "" : minimum(its) == maximum(its) ? "; $(minimum(its)) iterations where `ok`" :
+            "; $(minimum(its))–$(maximum(its)) iterations where `ok`"
+        push!(lines, "- **`$(name)`** $(reach)$(later). At κ = `$(fmtk(k_last))`: error in the solution $(fmte(r_last.solution_error))$(itstr).")
+    end
+    summary = isempty(all_ok) ? "No row solves every case." :
+        "$(join(all_ok, ", ")) solve$(length(all_ok) == 1 ? "s" : "") every case, up to κ = `$(fmtk(sizes[end]))`."
+    return """
+The problem's size is fixed and only its condition number κ changes, so what this sweep measures is accuracy: whether each
+row still finds the solution as the problem becomes ill-conditioned. A row is `ok` at a case when it reports convergence,
+its cost passes the cost test, and its relative error in the solution, `‖x − x*‖ / ‖x*‖`, is at most
+`$(SmoothOptimizerBenchmark.SOLUTION_ERROR_MAX)`; a row that claims convergence at a point further away is `wrong_solution`.
+Times are in the raw data tables.
+
+- **Summary**: $(summary)
+$(join(lines, "\n"))"""
+end
+
+# The takeaway line on speed (maintainer, 2026-12-15): the fastest multi-threaded row by speed score (`speed_scores`), the rows within 10%
+# of its score, and the fastest single-threaded row if that is another row. Internal
+function speed_summary(res::ProblemScalingBenchmarkResult, single_threaded)
+    fmt(x) = @sprintf("%.2f", x)
+    mt = SmoothOptimizerBenchmark.speed_scores(res)
+    isempty(mt) && return "No solver is `ok` at every $(lowercase(res.size_metric_name)) in the multi-threaded table, so none has a speed score."
+    best, best_score = mt[1]
+    near = [(n, sc) for (n, sc) in mt[2:end] if sc <= 1.1 * best_score]
+    line = "**`$(best)`** is fastest multi-threaded, with a speed score of **$(fmt(best_score))** ($(length(mt)) solver$(length(mt) == 1 ? " is" : "s are") `ok` at every size)."
+    line *= isempty(near) ? " No other solver is within 10% of it." :
+        " Within 10% of it: " * join(["`$(n)` ($(fmt(sc)))" for (n, sc) in near], ", ") * "."
+    if single_threaded !== nothing
+        st = SmoothOptimizerBenchmark.speed_scores(single_threaded)
+        if isempty(st)
+            line *= " No solver is `ok` at every size in the single-threaded table."
+        elseif st[1][1] != best
+            line *= " Single-threaded, **`$(st[1][1])`** is fastest, with a score of **$(fmt(st[1][2]))**."
+        else
+            line *= " It is also fastest single-threaded ($(fmt(st[1][2])))."
+        end
+    end
+    return line
+end
+
 function generate_problem_markdown(res::ProblemScalingBenchmarkResult, slug::String; single_threaded=nothing)
     target_model_name = isempty(res.size_results) ? "Standard" : first(res.size_results).target_model
     num_sizes = length(res.sizes)
@@ -890,6 +1062,8 @@ function generate_problem_markdown(res::ProblemScalingBenchmarkResult, slug::Str
     # A conditioning sweep (CS1) has no time plots, as `generate_all_plots` makes none for it: its page has the error in the
     # solution and the iterations in their place, and its sections are numbered without a gap
     sweep = SmoothOptimizerBenchmark.is_conditioning_sweep(res)
+    # Its plots show no times, so its single-threaded table would repeat them: it has none
+    sweep && (single_threaded = nothing)
 
     phase1_section = if has_phase1
         """
@@ -910,7 +1084,7 @@ This problem uses `$(target_model_name)` universally across all solvers via its 
     optimizer_section = """
 ## 2. Optimizer Evaluation Scaling
 
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/$(slug).md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
+The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/$(slug).md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted. The number at the right of a line is that solver's speed score[^1], for the solvers `ok` at every size.
 
 ![$(res.problem) Optimizer Scaling](../assets/plots/$(slug)_optimizers.png)
 $(SmoothOptimizerBenchmark.has_solution_errors(res) ? solution_error_section(res, slug, "../assets/plots", "") : "")
@@ -943,8 +1117,8 @@ The size is fixed, so this problem has no model-evaluation or runtime plot; the 
         """
 ## $(st_n). Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each $(every).$(sweep ? "" : " The numbers at the right of the runtime plot's lines are this table's speed scores[^1].")
 $(model_plot)$(optimizer_plot)$(st_error_plots)
 - [View Single-Threaded Raw Benchmark Results Data (Markdown Table)](../data/single_threaded/$(slug).md)
 
@@ -986,9 +1160,11 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## $(analysis_n). Analysis & Key Takeaways
 
-$(model_summary_line)
-- **Top Converged Optimizer**: $(opt_summary_str)
+$(sweep ? sweep_analysis(res) : """$(model_summary_line)
+- **Speed across sizes**[^1]: $(speed_summary(res, single_threaded))
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = $(DEFAULT_GTOL)`, `xtol = $(DEFAULT_XTOL)`, `ftol = $(DEFAULT_FTOL)`) within `$(DEFAULT_MAXITERS)` iterations and `$(DEFAULT_MAXTIME)s` are plotted.
+
+[^1]: A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means fastest at every size.""")
 """
 
     return md

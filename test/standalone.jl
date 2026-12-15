@@ -15,7 +15,7 @@ end
 SAN.ndeps(::SAQuad) = SAB.static(1)
 SAN.nres(::SAQuad) = SAB.static(1)
 SAN.varindices(c::SAQuad) = c.v
-SAN.getvars(c::SAQuad, vars::AbstractVector) = (vars[c.v]::Float64,)
+SAN.vartypes(::Type{SAQuad}) = Tuple{Float64}
 SAN.computeresidual(c::SAQuad, x) = c.a * x^2 - 1.0
 Base.eltype(::SAQuad) = Float64
 
@@ -26,7 +26,7 @@ end
 SAN.ndeps(::SAPair) = SAB.static(2)
 SAN.nres(::SAPair) = SAB.static(2)
 SAN.varindices(c::SAPair) = c.v
-SAN.getvars(c::SAPair, vars::AbstractVector) = (vars[c.v[1]]::Float64, vars[c.v[2]]::Float64)
+SAN.vartypes(::Type{SAPair}) = Tuple{Float64, Float64}
 SAN.computeresidual(::SAPair, x, y) = SAS.SVector(x * y, x - y^3)
 Base.eltype(::SAPair) = Float64
 
@@ -39,7 +39,7 @@ end
 SAN.ndeps(::SAExp) = SAB.static(1)
 SAN.nres(::SAExp) = SAB.static(1)
 SAN.varindices(c::SAExp) = c.v
-SAN.getvars(c::SAExp, vars::AbstractVector) = (vars[c.v]::SAS.SVector{2, Float64},)
+SAN.vartypes(::Type{SAExp}) = Tuple{SAS.SVector{2, Float64}}
 SAN.computeresidual(c::SAExp, p) = SAS.SVector(p[1] * exp(p[2] * c.t) - c.y)
 Base.eltype(::SAExp) = Float64
 
@@ -51,7 +51,7 @@ end
 SAN.ndeps(::SAExpRobust) = SAB.static(1)
 SAN.nres(::SAExpRobust) = SAB.static(1)
 SAN.varindices(::SAExpRobust) = 1
-SAN.getvars(::SAExpRobust, vars::AbstractVector) = (vars[1]::SAS.SVector{2, Float64},)
+SAN.vartypes(::Type{SAExpRobust}) = Tuple{SAS.SVector{2, Float64}}
 SAN.computeresidual(c::SAExpRobust, p) = SAS.SVector(p[1] * exp(p[2] * c.t) - c.y)
 SAN.robustkernel(::SAExpRobust) = SAN.Huber2oKernel(0.1)
 Base.eltype(::SAExpRobust) = Float64
@@ -67,7 +67,7 @@ SADyn(c::Vector{Float64}) = SADyn(c, zeros(length(c)), zeros(length(c), length(c
 SAN.ndeps(::SADyn) = SAB.static(1)
 SAN.nres(c::SADyn) = length(c.c)
 SAN.varindices(::SADyn) = 1
-SAN.getvars(::SADyn, vars::AbstractVector) = (vars[1]::Vector{Float64},)
+SAN.vartypes(::Type{SADyn}) = Tuple{Vector{Float64}}
 # (Loops, not broadcasts: on Julia 1.10 with --check-bounds=yes, as Pkg.test runs, `c.r .= x .^ 2 .- c.c` allocates 16
 # bytes per call, which the allocation tests below would charge to the Standalone model)
 function SAN.computeresidual(c::SADyn, x::Vector{Float64})

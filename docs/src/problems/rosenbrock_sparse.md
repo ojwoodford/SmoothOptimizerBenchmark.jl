@@ -54,7 +54,7 @@ The plot below shows the log-log scaling of **Pure Cost Evaluation** (dashed/dot
 
 ## 2. Optimizer Evaluation Scaling
 
-The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/rosenbrock_sparse.md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted.
+The plot below shows the log-log scaling of **Optimizer Runtime to Convergence** across all tested solvers, each on the model given on [how the rows were run](../setup/rosenbrock_sparse.md) (its package's native model, or the `Standalone` model). Only `ok` rows are plotted. The number at the right of a line is that solver's speed score[^1], for the solvers `ok` at every size.
 
 ![Sparse Multi-dimensional Rosenbrock Optimizer Scaling](../assets/plots/rosenbrock_sparse_optimizers.png)
 
@@ -62,8 +62,8 @@ The plot below shows the log-log scaling of **Optimizer Runtime to Convergence**
 
 ## 3. Single-Threaded Results
 
-The same benchmark with NLLSModel and BLAS on one thread (`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
-stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size.
+The same benchmark with Julia, NLLSModel and BLAS on one thread (Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`),
+stored separately from the multi-threaded table. Comparing the two shows what threading gains or costs at each size. The numbers at the right of the runtime plot's lines are this table's speed scores[^1].
 
 ![Sparse Multi-dimensional Rosenbrock Model Evaluation Scaling, 1 thread](../assets/plots/single_threaded/rosenbrock_sparse_models.png)
 
@@ -84,6 +84,8 @@ The full numeric benchmark measurements (cost, linear system assembly times, out
 
 ## 5. Analysis & Key Takeaways
 
-- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **810.96 μs** (64 B allocated).
-- **Top Converged Optimizer**: At Variables n = `75000` (10/12 solvers converged), **`SecondOrderOptimization`** is fastest at **82.27 ms** (5 iterations, final cost `0.00e+00`).
+- **Model Efficiency**: At Variables n = `75000`, **`NLLSModel`** achieves the fastest Cost + Linear System evaluation at **873.38 μs** (64 B allocated).
+- **Speed across sizes**[^1]: **`SecondOrderOptimization`** is fastest multi-threaded, with a speed score of **1.07** (7 solvers are `ok` at every size). Within 10% of it: `CaNNOLeS` (1.14). It is also fastest single-threaded (1.05).
 - **Convergence Filtering**: Only runs satisfying universal convergence tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) within `500` iterations and `30.0s` are plotted.
+
+[^1]: A solver's speed score is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means fastest at every size.

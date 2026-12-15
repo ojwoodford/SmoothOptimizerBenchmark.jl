@@ -362,9 +362,13 @@ function run_problem_benchmark(prob::ProblemDefinition, size; target_model_name=
     # Phase 2: Optimizers, each on the model the pairing gives it (`resolve_optimizer_model`), every row's costs evaluated by
     # the standard model's evaluator
     evaluator = point_evaluator(get_standard_optimizer_model(models))
-    # The case's recommendation (D1), after an untimed first call that compiles the recommender
-    case_recommendation(prob.compatible_optimizers, prob.generate_models(size))
-    recommendation, recommendation_error = case_recommendation(prob.compatible_optimizers, models)
+    # The case's recommendation: its pin, else the recommender's (D1), after an untimed first call that compiles it
+    recommendation = pinned_recommendation(prob.name, size)
+    recommendation_error = ""
+    if recommendation === nothing
+        case_recommendation(prob.compatible_optimizers, prob.generate_models(size))
+        recommendation, recommendation_error = case_recommendation(prob.compatible_optimizers, models)
+    end
     optimizer_results = run_optimizer_benchmarks(prob.compatible_optimizers, target_model; all_models=models, samples=samples, evaluator,
         reference=prob.reference_cost(size), reference_solution=prob.reference_solution(size), recommendation, recommendation_error)
 
@@ -476,18 +480,21 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         all_model_results[i] = m_results
     end
 
-    # The recommendation of every case (D1 to D3), before any row is warmed up or runs: the recommender is first called
-    # once, untimed, at the smallest size, so that its compilation is not in the first case's time
+    # The recommendation of every case, before any row is warmed up or runs: its pin (`pinned_recommendation`), else the
+    # recommender's (D1 to D3), which is first called once, untimed, at the smallest size, so that its compilation is not
+    # in the first case's time
     recommendations = Dict{Any, CaseRecommendation}()
     recommendation_errors = Dict{Any, String}()
-    case_recommendation(prob.compatible_optimizers, sample_models)
+    pinned_sizes = Set{Any}(sz for sz in sizes if pinned_recommendation(prob.name, sz) !== nothing)
+    length(pinned_sizes) < length(sizes) && case_recommendation(prob.compatible_optimizers, sample_models)
     for (i, sz) in enumerate(sizes)
-        rec, why = case_recommendation(prob.compatible_optimizers, all_models[i])
+        rec, why = sz in pinned_sizes ? (pinned_recommendation(prob.name, sz), "") :
+            case_recommendation(prob.compatible_optimizers, all_models[i])
         rec === nothing ? (recommendation_errors[sz] = why) : (recommendations[sz] = rec)
     end
 
     # The data file records what each case ran (S2), before the optimizer rows
-    append_recommendations(data_file, sizes, recommendations, recommendation_errors)
+    append_recommendations(data_file, sizes, recommendations, recommendation_errors; pinned_sizes)
 
     # Initialize optimizer section in the markdown file
     init_optimizer_section(data_file, winning_model_name)
@@ -501,13 +508,17 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
     # Decision 17: a row that times out at one size is recorded as timed out at every larger size, without running
     timed_out_at = Dict{String, Any}()
     followed = Dict{Tuple{Any, String}, String}()
+    followed_iterators = Dict{Tuple{Any, String}, String}()
     for (i, sz) in enumerate(sizes)
         models = all_models[i]
-        # What each other row follows of the case's recommendation (M1), for the data file
+        # What each other row follows of the case's recommendation (M1, I1), for the data file
         for opt in prob.compatible_optimizers
             row_package(opt.name) == RECOMMENDED_PACKAGE && continue
             m = resolve_optimizer_model(opt, models)
-            is_built(m) && (followed[(sz, opt.name)] = follow_cell(row_package(opt.name), m, get(recommendations, sz, nothing)))
+            is_built(m) || continue
+            rec = get(recommendations, sz, nothing)
+            followed[(sz, opt.name)] = follow_cell(row_package(opt.name), m, rec)
+            followed_iterators[(sz, opt.name)] = follow_iterator_cell(row_package(opt.name), m, rec)
         end
         m_results = all_model_results[i]
         target_idx = findfirst(m -> m.name == winning_model_name, models)
@@ -536,7 +547,7 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         push!(size_results, s_res)
     end
 
-    append_followed(data_file, sizes, [o.name for o in prob.compatible_optimizers], followed)
+    append_followed(data_file, sizes, [o.name for o in prob.compatible_optimizers], followed, followed_iterators)
 
     return ProblemScalingBenchmarkResult(
         prob.name,
@@ -546,7 +557,8 @@ function run_scaling_benchmark(prob::ProblemDefinition; sizes=prob.default_sizes
         size_results,
         recommendations,
         recommendation_errors,
-        followed
+        followed,
+        followed_iterators
     )
 end
 

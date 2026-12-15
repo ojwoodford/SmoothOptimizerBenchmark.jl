@@ -9,7 +9,7 @@ end
 NLLSModel.ndeps(::BenchChainLink) = static(2)
 NLLSModel.nres(::BenchChainLink) = static(3)
 NLLSModel.varindices(r::BenchChainLink) = r.varind
-NLLSModel.getvars(r::BenchChainLink, vars::AbstractVector) = (vars[r.varind[1]]::SVector{3, Float64}, vars[r.varind[2]]::SVector{3, Float64})
+NLLSModel.vartypes(::Type{BenchChainLink}) = Tuple{SVector{3, Float64}, SVector{3, Float64}}
 # The self-term 0.1·(a + sin a) has the one-signed derivative 0.1·(1 + cos a) ≥ 0, so its effect does not average out
 # along the chain and the chain's conditioning is the same at every length (CN5; with 0.1·sin a alone the damping length
 # was about 1600 poses, and cond(J) grew until then)
@@ -20,7 +20,7 @@ struct BenchChainAnchor <: AbstractResidual end
 NLLSModel.ndeps(::BenchChainAnchor) = static(1)
 NLLSModel.nres(::BenchChainAnchor) = static(3)
 NLLSModel.varindices(::BenchChainAnchor) = SVector(1)
-NLLSModel.getvars(::BenchChainAnchor, vars::AbstractVector) = (vars[1]::SVector{3, Float64},)
+NLLSModel.vartypes(::Type{BenchChainAnchor}) = Tuple{SVector{3, Float64}}
 NLLSModel.computeresidual(::BenchChainAnchor, a) = a
 Base.eltype(::BenchChainAnchor) = Float64
 
@@ -92,9 +92,9 @@ function build_jump_pose_chain(n_poses::Int, link_offsets::Vector{SVector{3, Flo
     links = [[(i, i + 1, link_offsets[i]) for i in 1:n_poses-1]; lcs]
     for (a, b, off) in links, k in 1:3
         xa, xb = x[3 * (a - 1) + k], x[3 * (b - 1) + k]
-        push!(F, @NLexpression(model, xb - xa - off[k] + 0.1 * (xa + sin(xa))))
+        push!(F, @expression(model, xb - xa - off[k] + 0.1 * (xa + sin(xa))))
     end
-    return MathOptNLSModel(model, F)
+    return jump_nls_model(model, F)
 end
 build_jump_pose_chain(n_poses::Int) = build_jump_pose_chain(n_poses, get_chain_measurements(n_poses)..., generate_chain_start_vars(n_poses))
 
@@ -151,8 +151,8 @@ function create_pose_chain_problem()
 
             return [m_jump, m_nlls, m_lso]   # alphabetical (IND8)
         end,
-        # The standard rows but Optim (NewtonTrustRegion), which needs a dense Hessian (a feature limit)
-        filter(o -> o.name != "Optim (NewtonTrustRegion)", get_standard_optimizers()),
+        # The standard rows; Optim's runs Newton, as its NewtonTrustRegion needs a dense Hessian (`follow_iterator`)
+        get_standard_optimizers(),
         "Poses N";
         # Derivatives (DM1): every cost has at most 6 inputs
         derivatives = :autodiff

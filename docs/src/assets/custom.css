@@ -1,0 +1,8 @@
+/* The overview page's speed-score table (its cells are centred): the near-best scores, marked strong in the markdown,
+   are shown underlined and not bold */
+td[style*="text-align: center"] strong {
+    font-weight: inherit;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 3px;
+}

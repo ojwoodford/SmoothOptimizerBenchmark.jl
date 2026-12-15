@@ -34,6 +34,12 @@ varwidth(v) = Int(dynamic(nvars(v)))
 # The variables a cost depends on, as a tuple of indices (`varindices` may be an Int, an SVector or a tuple)
 depindices(cost) = Tuple(NLLSModel.varindices(cost))
 
+# The variables a cost depends on, read from `vars` and asserted to the types its `vartypes` declares, as NLLSModel
+# hands them to `computeresidual` and `computeresjac`
+costvars(cost, vars::AbstractVector) = indexvars(vars, depindices(cost), NLLSModel.vartypes(typeof(cost)))
+@inline indexvars(vars, inds, ::Type{TT}) where TT <: Tuple =
+    ntuple(i -> @inbounds(vars[inds[i]])::fieldtype(TT, i), Val(fieldcount(TT)))
+
 # max_cost_inputs(costs::Tuple, vars0::AbstractVector) -> Int
 # The largest number of scalar inputs of any cost: the total `nvars` of the variables it depends on (DM1's rule, against
 # AUTODIFF_MAX_INPUTS)
@@ -86,7 +92,7 @@ function residuals_costs!(r, L::StandaloneLayout, costs::AbstractVector, rows::V
     vars = L.vars
     @inbounds for c in eachindex(costs)
         cost = costs[c]
-        res = NLLSModel.computeresidual(cost, NLLSModel.getvars(cost, vars)...)
+        res = NLLSModel.computeresidual(cost, costvars(cost, vars)...)
         r0 = rows[c] - 1
         if L.fudged
             r[r0 + 1] = fudged_residual(NLLSModel.robustkernel(cost), res[1])
@@ -145,7 +151,7 @@ function jacobian_costs!(J, pos, p, L::StandaloneLayout, costs::AbstractVector, 
     vars = L.vars
     @inbounds for c in eachindex(costs)
         cost = costs[c]
-        res, jac = NLLSModel.computeresjac(allunfixed(NLLSModel.ndeps(cost)), cost, NLLSModel.getvars(cost, vars)...)
+        res, jac = NLLSModel.computeresjac(allunfixed(NLLSModel.ndeps(cost)), cost, costvars(cost, vars)...)
         scale = L.fudged ? fudged_scale(NLLSModel.robustkernel(cost), res[1]) : 1.0
         r0 = rows[c] - 1
         M = Int(dynamic(NLLSModel.nres(cost)))

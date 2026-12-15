@@ -18,10 +18,7 @@ Base.eltype(::BALResidual) = Float64
 NLLSModel.ndeps(::BALResidual) = static(2)
 NLLSModel.nres(::BALResidual) = static(2)
 NLLSModel.varindices(r::BALResidual) = r.varind
-NLLSModel.getvars(r::BALResidual, vars::AbstractVector) = (
-    @inbounds(vars[r.varind[1]])::SVector{9, Float64},
-    @inbounds(vars[r.varind[2]])
-)
+NLLSModel.vartypes(::Type{BALResidual}) = Tuple{SVector{9, Float64}, BALPoint{Float64}}
 
 @inline function bal_project(cam::SVector{9, TC}, X::SVector{3, TX}) where {TC, TX}
     T = promote_type(TC, TX)
@@ -267,14 +264,8 @@ function create_bundle_adjustment_problem()
             m_bam = _make_bam_model_definition(bam_model)
             return [m_bam, m_nlls]   # alphabetical (IND8)
         end,
-        [
-            OptimizerDefinition("CaNNOLeS", (m; kwargs...) -> optimize_cannoles(m; kwargs...)),
-            OptimizerDefinition("Ipopt", (m; kwargs...) -> optimize_ipopt(m; kwargs...)),
-            OptimizerDefinition("JSOSolvers (tron)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:tron, kwargs...)),
-            OptimizerDefinition("JSOSolvers (trunk)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:trunk, kwargs...)),
-            OptimizerDefinition("MadNLP", (m; kwargs...) -> optimize_madnlp(m; kwargs...)),
-            soo_optimizer()
-        ],
+        # The standard rows of the packages that take an NLPModel (BundleAdjustmentModels' model) or NLLSModel's
+        filter(o -> o.name in ("CaNNOLeS", "Ipopt", "JSOSolvers", "MadNLP", "SecondOrderOptimization"), get_standard_optimizers()),
         "Cameras Ncam",
         # The synthetic problems' observations are generated without noise: zero residuals at the true scene (IT4). A BAL
         # dataset (a size given by name) has no known minimum

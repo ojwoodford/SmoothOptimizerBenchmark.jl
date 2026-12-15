@@ -15,8 +15,8 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         # Step 20: every row on the fudged model, pinned to what step 13 measured: :ok at the native LM cost, or the
         # measured failure (a stop without convergence, at the same minimum)
         # Measured on Julia 1.10 and 1.13 alike, with EXP_OUTLIER_SEED = 4245
-        measured_failures = n == 64 ? ("NonlinearSolve (TrustRegion, fudged)",) :
-            ("JSOSolvers (trunk)", "JSOSolvers (tron)", "NonlinearSolve (TrustRegion, fudged)")
+        # (with no recommendation, each row runs its method for a dogleg recommendation)
+        measured_failures = n == 64 ? ("NonlinearSolve (fudged)",) : ("JSOSolvers", "NonlinearSolve (fudged)")
         for o in filter(o -> o.name != "SecondOrderOptimization", prob.compatible_optimizers)   # all but the native row
             m_sa.reset!()
             r = o.optimize(m_sa)
@@ -40,9 +40,9 @@ isdefined(@__MODULE__, :SMOOTHBENCH_TEST_FIXTURES) || include("fixtures.jl")
         # the native LM cost, or the measured failure at 1024 points (trunk ends on not_desc, tron on small_step, at the
         # same minimum). Measured on Julia 1.10 and 1.13 alike, 2026-11-19
         m_jump = only(filter(m -> m.name == "JuMP (fudged)", models))
-        jump_failures = n == 64 ? () : ("JSOSolvers (trunk)", "JSOSolvers (tron)")
+        jump_failures = n == 64 ? () : ("JSOSolvers",)
         jump_rows = filter(o -> SmoothOptimizerBenchmark.resolve_optimizer_model(o, models) === m_jump, prob.compatible_optimizers)
-        @test sort([o.name for o in jump_rows]) == ["CaNNOLeS (fudged)", "Ipopt", "JSOSolvers (tron)", "JSOSolvers (trunk)", "MadNLP"]
+        @test sort([o.name for o in jump_rows]) == ["CaNNOLeS (fudged)", "Ipopt", "JSOSolvers", "MadNLP"]
         for o in jump_rows
             m_jump.reset!()
             r = o.optimize(m_jump)

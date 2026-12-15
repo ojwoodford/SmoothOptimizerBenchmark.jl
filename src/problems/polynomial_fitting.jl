@@ -88,7 +88,7 @@ PolyFitResidual(v::AbstractVector, y::Real) = PolyFitResidual(Vector{Float64}(v)
 NLLSModel.ndeps(::PolyFitResidual) = static(1)
 NLLSModel.nres(::PolyFitResidual) = 1
 NLLSModel.varindices(::PolyFitResidual) = 1
-NLLSModel.getvars(::PolyFitResidual, vars::AbstractVector) = (vars[1]::Vector{Float64},)
+NLLSModel.vartypes(::Type{PolyFitResidual}) = Tuple{Vector{Float64}}
 Base.eltype(::PolyFitResidual) = Float64
 # The prediction s = v·p
 function polyfit_prediction(res::PolyFitResidual, p::Vector{Float64})
@@ -204,9 +204,9 @@ function build_jump_polynomial_fitting(V::Matrix{Float64}, y::Vector{Float64})
     σ = POLYFIT_SCALE
     model = JuMP.Model()
     @variable(model, p[k = 1:n], start = 0.0)
-    @NLexpression(model, s[i = eachindex(y)], sum(V[i, k] * p[k] for k in 1:n))
-    F = [@NLexpression(model, s[i] + 0.1 * σ * sin(s[i] / σ) - y[i]) for i in eachindex(y)]
-    return MathOptNLSModel(model, F)
+    @expression(model, s[i = eachindex(y)], sum(V[i, k] * p[k] for k in 1:n))
+    F = [@expression(model, s[i] + 0.1 * σ * sin(s[i] / σ) - y[i]) for i in eachindex(y)]
+    return jump_nls_model(model, F)
 end
 
 # An optimizer definition whose rows also carry the excess cost over the reference minimum, at the point the row hands

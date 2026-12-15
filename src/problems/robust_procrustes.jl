@@ -41,7 +41,7 @@ Base.eltype(::ProcrustesOVIResidual) = Float64
 NLLSModel.ndeps(::ProcrustesOVIResidual) = static(1)
 NLLSModel.nres(res::ProcrustesOVIResidual) = length(res.a)
 NLLSModel.varindices(::ProcrustesOVIResidual) = 1
-NLLSModel.getvars(::ProcrustesOVIResidual, vars::AbstractVector) = (vars[1],)
+NLLSModel.vartypes(::Type{ProcrustesOVIResidual}) = Tuple{ManifoldVar}
 NLLSModel.computeresidual(res::ProcrustesOVIResidual, v::ManifoldVar) = res.a - v.point * res.b
 # Every model of this problem hands back the rotation as vec(R) (IT1)
 flat_point(v::ManifoldVar) = flat_point(v.point)
@@ -149,7 +149,7 @@ SpecializedProcrustesResidual{N}(A::SVector{N, Float64}, B::SVector{N, Float64})
 NLLSModel.ndeps(::SpecializedProcrustesResidual) = static(1)
 NLLSModel.nres(::SpecializedProcrustesResidual{N}) where N = static(N)
 NLLSModel.varindices(::SpecializedProcrustesResidual) = 1
-NLLSModel.getvars(::SpecializedProcrustesResidual, vars::AbstractVector) = (@inbounds(vars[1]),)
+NLLSModel.vartypes(::Type{<:SpecializedProcrustesResidual}) = Tuple{SpecializedRotation}
 @inline NLLSModel.computeresidual(res::SpecializedProcrustesResidual, var::SpecializedRotation) = res.A - var.R * res.B
 NLLSModel.robustkernel(::SpecializedProcrustesResidual) = procrustes_huber_kernel
 Base.eltype(::SpecializedProcrustesResidual) = Float64
@@ -410,13 +410,13 @@ function create_robust_procrustes_problem()
             return [m_manopt, m_ovi, m_spec]   # alphabetical (IND8)
         end,
         [
-            OptimizerDefinition("Manopt (LevenbergMarquardt)", (model_def; solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> begin
+            OptimizerDefinition("Manopt", (model_def; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, xtol=DEFAULT_XTOL, ftol=DEFAULT_FTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> begin
                 M, blocks, A, B, p0 = get_procrustes_manopt_components(model_def)
                 start_c = procrustes_robust_cost(A, B, p0)
                 actual_maxiters = (time_limit !== nothing && time_limit <= 1.0) ? min(maxiters, 5) : maxiters
                 actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
                 stop_time = Manopt.StopAfter(Dates.Millisecond(max(1, round(Int, actual_maxtime * 1000))))
-                # The gradient and the step (IND5). No cost-change criterion: Manopt 0.6.15's StopWhenCostChangeLess is an
+                # The gradient and the step (IND5). No cost-change criterion: Manopt 1.0.1's StopWhenCostChangeLess is an
                 # absolute change, and StopWhenRelativeAPosterioriCostChangeLessOrEqual scales the change by
                 # max(|f|, 1), so it is absolute below a cost of 1: on this problem (costs near 1e-6) it stopped Manopt
                 # 0.5 % above the minimum at d = 4 (measured 2026-11-19)

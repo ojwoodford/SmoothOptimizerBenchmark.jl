@@ -47,8 +47,7 @@ Base.eltype(::SparseConditioningInternalResidual) = Float64
 NLLSModel.ndeps(::SparseConditioningInternalResidual) = static(3)
 NLLSModel.nres(::SparseConditioningInternalResidual) = static(1)
 NLLSModel.varindices(r::SparseConditioningInternalResidual) = r.varind
-NLLSModel.getvars(r::SparseConditioningInternalResidual, vars::AbstractVector) =
-    (vars[r.varind[1]]::Float64, vars[r.varind[2]]::Float64, vars[r.varind[3]]::Float64)
+NLLSModel.vartypes(::Type{SparseConditioningInternalResidual}) = Tuple{Float64, Float64, Float64}
 NLLSModel.computeresidual(r::SparseConditioningInternalResidual, u_prev, u_curr, u_next) =
     r.scale * (r.alpha * (-u_prev + 2 * u_curr - u_next) + u_curr + 0.1 * sin(u_curr) - r.f)
 
@@ -64,7 +63,7 @@ Base.eltype(::SparseConditioningBoundaryResidual) = Float64
 NLLSModel.ndeps(::SparseConditioningBoundaryResidual) = static(2)
 NLLSModel.nres(::SparseConditioningBoundaryResidual) = static(1)
 NLLSModel.varindices(r::SparseConditioningBoundaryResidual) = r.varind
-NLLSModel.getvars(r::SparseConditioningBoundaryResidual, vars::AbstractVector) = (vars[r.varind[1]]::Float64, vars[r.varind[2]]::Float64)
+NLLSModel.vartypes(::Type{SparseConditioningBoundaryResidual}) = Tuple{Float64, Float64}
 function NLLSModel.computeresidual(r::SparseConditioningBoundaryResidual, u1, u2)
     u, lap = r.is_left ? (u1, 2 * u1 - u2) : (u2, -u1 + 2 * u2)
     return r.scale * (r.alpha * lap + u + 0.1 * sin(u) - r.f)
@@ -90,10 +89,10 @@ function build_jump_sparse_conditioning(κ::Real, n::Int=SPARSE_CONDITIONING_N)
     x0 = sparse_conditioning_startpoint(n)
     model = JuMP.Model()
     @variable(model, u[i = 1:n], start = x0[i])
-    F_left = @NLexpression(model, s * (α * (2 * u[1] - u[2]) + u[1] + 0.1 * sin(u[1]) - f[1]))
-    F_right = @NLexpression(model, s * (α * (-u[n-1] + 2 * u[n]) + u[n] + 0.1 * sin(u[n]) - f[n]))
-    F_mid = [@NLexpression(model, s * (α * (-u[i-1] + 2 * u[i] - u[i+1]) + u[i] + 0.1 * sin(u[i]) - f[i])) for i in 2:n-1]
-    return MathOptNLSModel(model, [F_left; F_right; F_mid])
+    F_left = @expression(model, s * (α * (2 * u[1] - u[2]) + u[1] + 0.1 * sin(u[1]) - f[1]))
+    F_right = @expression(model, s * (α * (-u[n-1] + 2 * u[n]) + u[n] + 0.1 * sin(u[n]) - f[n]))
+    F_mid = [@expression(model, s * (α * (-u[i-1] + 2 * u[i] - u[i+1]) + u[i] + 0.1 * sin(u[i]) - f[i])) for i in 2:n-1]
+    return jump_nls_model(model, [F_left; F_right; F_mid])
 end
 
 # `n` is the number of unknowns: SPARSE_CONDITIONING_N in the benchmark; the tests also build it smaller, where κ must

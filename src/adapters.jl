@@ -421,14 +421,10 @@ Invalidates any internal evaluation cache in NLP models (such as JuMP/ReverseAD-
 guaranteed to be fully recomputed rather than returning cached values.
 """
 function reset_nlp_cache!(nlp)
-    if hasproperty(nlp, :ceval) && hasproperty(nlp.ceval, :backend) && hasproperty(nlp.ceval.backend, :last_x)
-        fill!(nlp.ceval.backend.last_x, NaN)
-    end
-    if hasproperty(nlp, :Feval) && hasproperty(nlp.Feval, :backend) && hasproperty(nlp.Feval.backend, :last_x)
-        fill!(nlp.Feval.backend.last_x, NaN)
-    end
-    if hasproperty(nlp, :evaluator) && hasproperty(nlp.evaluator, :backend) && hasproperty(nlp.evaluator.backend, :last_x)
-        fill!(nlp.evaluator.backend.last_x, NaN)
+    # NLPModelsJuMP 0.15 wraps MOI's evaluator (`eval`, `Feval`) in `EvaluatorWithQuad` and `EvaluatorWithOracles`
+    # layers, each holding the next in `inner`: walk them down to the ReverseAD backend's `last_x`
+    for field in (:eval, :ceval, :Feval, :evaluator)
+        hasproperty(nlp, field) && reset_evaluator_cache!(getproperty(nlp, field))
     end
     if hasproperty(nlp, :cache_valid)
         nlp.cache_valid[] = false
@@ -439,6 +435,18 @@ function reset_nlp_cache!(nlp)
     return nlp
 end
 reset_nlp_cache!(m::ModelDefinition) = reset_nlp_cache!(m.model)
+
+function reset_evaluator_cache!(e)
+    for _ in 1:8
+        if hasproperty(e, :backend) && hasproperty(e.backend, :last_x)
+            fill!(e.backend.last_x, NaN)
+            return true
+        end
+        hasproperty(e, :inner) || return false
+        e = e.inner
+    end
+    return false
+end
 
 # -----------------------------------------------------------------------------
 # SecondOrderOptimization objectives
@@ -1095,45 +1103,16 @@ end
 const IPOPT_CONVERGED = (:first_order, :acceptable, :small_step)
 
 """
-    UnconstrainedHessView(nlp)
-
-Forwards an unconstrained `AbstractNLPModel` to MadNLP, routing the Lagrangian Hessian
-`hess_coord!(nlp, x, y, vals)` (always called by MadNLP) to the objective-only Hessian.
-Works around NLPModelsJuMP v0.13.6, whose `hess_coord!(::MathOptNLSModel, x, y, vals)`
-accesses a non-existent `nls.nnln` field whenever the residuals are nonlinear.
-"""
-struct UnconstrainedHessView{T, S, M <: AbstractNLPModel{T, S}} <: AbstractNLPModel{T, S}
-    inner::M
-    meta::NLPModels.NLPModelMeta{T, S}
-    counters::NLPModels.Counters
-end
-UnconstrainedHessView(nlp::AbstractNLPModel) = UnconstrainedHessView(nlp, nlp.meta, NLPModels.Counters())
-
-NLPModels.obj(v::UnconstrainedHessView, x::AbstractVector) = NLPModels.obj(v.inner, x)
-NLPModels.grad!(v::UnconstrainedHessView, x::AbstractVector, g::AbstractVector) = NLPModels.grad!(v.inner, x, g)
-NLPModels.cons!(v::UnconstrainedHessView, x::AbstractVector, c::AbstractVector) = c
-NLPModels.jac_structure!(v::UnconstrainedHessView, rows::AbstractVector{<:Integer}, cols::AbstractVector{<:Integer}) = (rows, cols)
-NLPModels.jac_coord!(v::UnconstrainedHessView, x::AbstractVector, vals::AbstractVector) = vals
-NLPModels.hess_structure!(v::UnconstrainedHessView, rows::AbstractVector{<:Integer}, cols::AbstractVector{<:Integer}) =
-    NLPModels.hess_structure!(v.inner, rows, cols)
-NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, vals::AbstractVector; obj_weight::Real=one(eltype(x))) =
-    NLPModels.hess_coord!(v.inner, x, vals; obj_weight=Float64(obj_weight))
-NLPModels.hess_coord!(v::UnconstrainedHessView, x::AbstractVector, y::AbstractVector, vals::AbstractVector; obj_weight::Real=one(eltype(x))) =
-    NLPModels.hess_coord!(v.inner, x, vals; obj_weight=Float64(obj_weight))
-
-"""
     optimize_madnlp(model; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
 Optimizes a model using `MadNLP.jl`, with `blas_num_threads` the BLAS count in force (MadNLP's default, 1, would set BLAS
 to one thread for the rest of the process). With a `recommendation`, its linear solve where MadNLP offers it
-(`followed_option`: LAPACK's Cholesky or Bunch-Kaufman for a dense system, CHOLMOD's Cholesky for a sparse one), else
+(`followed_option`: LAPACK's Cholesky or Bunch-Kaufman for a dense system, CHOLMOD's Cholesky or LDLSolver's LDLᵀ for a
+sparse one), else
 MadNLP's default.
 """
 function optimize_madnlp(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...)
     nlp = as_nlpmodel(target)
-    if nlp isa NLPModelsJuMP.MathOptNLSModel && nlp.meta.ncon == 0
-        nlp = UnconstrainedHessView(nlp)
-    end
     NLPModels.reset!(nlp)
     start_c = NLPModels.obj(nlp, nlp.meta.x0)
     actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
@@ -1253,15 +1232,15 @@ end
 """
     optimize_cannoles(model; solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, time_limit=nothing, kwargs...) -> OptimizerResult
 
-Optimizes a model using `CaNNOLeS.jl`.
+Optimizes a model using `CaNNOLeS.jl`, with its `method` (`:Newton_noFHess`, its regularized Gauss–Newton method; its `:LM` is not implemented in 0.8.0).
 """
-function optimize_cannoles(target; recommendation=nothing, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, linsolve=:ldlfactorizations, time_limit=nothing, kwargs...)
+function optimize_cannoles(target; recommendation=nothing, method=:Newton_noFHess, solution=nothing, gtol=DEFAULT_GTOL, maxiters=DEFAULT_MAXITERS, maxtime=DEFAULT_MAXTIME, linsolve=:ldlfactorizations, time_limit=nothing, kwargs...)
     m = target isa ModelDefinition ? target.model : target
     nls = as_nlsmodel(m)
     NLPModels.reset!(nls)
     start_c = NLPModels.obj(nls, nls.meta.x0)
     actual_maxtime = time_limit !== nothing ? Float64(time_limit) : maxtime
-    cannoles_method = :Newton_noFHess
+    cannoles_method = method
 
     t_start = time_ns()
     timed = @timed CaNNOLeS.cannoles(nls; method=cannoles_method, linsolve=linsolve, atol=gtol, rtol=0.0, max_iter=maxiters, max_time=actual_maxtime, kwargs...)
@@ -1294,24 +1273,31 @@ function soo_optimizer()
 end
 
 """
+    followed_row(package, optimize) -> OptimizerDefinition
+
+A package's one row, named by the package: `optimize(model, method; kwargs...)` with the method that follows the case's
+recommended iterator (`follow_iterator`, I1). Internal.
+"""
+followed_row(package::AbstractString, optimize) = OptimizerDefinition(package, (m; recommendation=nothing, kwargs...) ->
+    optimize(m, follow_iterator(package, m, recommendation).method; recommendation, kwargs...))
+
+"""
     get_standard_optimizers() -> Vector{OptimizerDefinition}
 
-The standard rows: the problem's SecondOrderOptimization row ([`soo_optimizer`](@ref)) and one or two rows of each other
-package, configured with the benchmark's common stopping criteria, in alphabetical order (IND8).
+The standard rows: one row per package, named by it, in alphabetical order (IND8). The SecondOrderOptimization row
+([`soo_optimizer`](@ref)) runs the case's recommendation; each other row runs the method of its package that follows the
+recommended iterator, and the recommended linear solve where its package offers it (`follow_iterator`, `follow`), with the
+benchmark's common stopping criteria.
 """
 function get_standard_optimizers()
     return OptimizerDefinition[
-        OptimizerDefinition("CaNNOLeS", (m; kwargs...) -> optimize_cannoles(m; kwargs...)),
+        followed_row("CaNNOLeS", (m, method; kwargs...) -> optimize_cannoles(m; method, kwargs...)),
         OptimizerDefinition("Ipopt", (m; kwargs...) -> optimize_ipopt(m; kwargs...)),
-        OptimizerDefinition("JSOSolvers (tron)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:tron, kwargs...)),
-        OptimizerDefinition("JSOSolvers (trunk)", (m; kwargs...) -> optimize_jsosolvers(m; solver=:trunk, kwargs...)),
-        OptimizerDefinition("LeastSquaresOptim (Dogleg)", (m; kwargs...) -> optimize_least_squares(m; method=:dogleg, kwargs...)),
-        OptimizerDefinition("LeastSquaresOptim (LM)", (m; kwargs...) -> optimize_least_squares(m; method=:lm, kwargs...)),
+        followed_row("JSOSolvers", (m, method; kwargs...) -> optimize_jsosolvers(m; solver=method, kwargs...)),
+        followed_row("LeastSquaresOptim", (m, method; kwargs...) -> optimize_least_squares(m; method, kwargs...)),
         OptimizerDefinition("MadNLP", (m; kwargs...) -> optimize_madnlp(m; kwargs...)),
-        OptimizerDefinition("NonlinearSolve (LM)", (m; kwargs...) -> optimize_nonlinearsolve(m; method=:lm, kwargs...)),
-        OptimizerDefinition("NonlinearSolve (TrustRegion)", (m; kwargs...) -> optimize_nonlinearsolve(m; method=:trust_region, kwargs...)),
-        OptimizerDefinition("Optim (Newton)", (m; kwargs...) -> optimize_optim(m; method=:newton, kwargs...)),
-        OptimizerDefinition("Optim (NewtonTrustRegion)", (m; kwargs...) -> optimize_optim(m; method=:newton_trust_region, kwargs...)),
+        followed_row("NonlinearSolve", (m, method; kwargs...) -> optimize_nonlinearsolve(m; method, kwargs...)),
+        followed_row("Optim", (m, method; kwargs...) -> optimize_optim(m; method, kwargs...)),
         soo_optimizer()
     ]
 end

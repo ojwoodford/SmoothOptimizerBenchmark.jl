@@ -4,15 +4,46 @@
 
 - **`CaNNOLeS.jl`**: Constrained and nonlinear least-squares solver exploiting equality-constrained KKT structure.
 - **`Ipopt.jl`**: Primal-dual interior-point nonlinear programming solver via `NLPModelsIpopt`.
-- **`JSOSolvers.jl`**: Matrix-free / trust-region solvers `trunk` and `tron` via `NLPModels`.
+- **`JSOSolvers.jl`**: The matrix-free trust-region solver `trunk` via `NLPModels`.
 - **`LeastSquaresOptim.jl`**: Levenberg-Marquardt and Dogleg algorithms for nonlinear least squares.
 - **`MadNLP.jl`**: Pure-Julia filter line-search interior-point solver via `NLPModels`.
 - **`Manopt.jl`**: Riemannian Levenberg-Marquardt optimization on matrix manifolds (`Manifolds.jl`).
-- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion`).
-- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`) and Line-Search Newton (`Newton`).
+- **`NonlinearSolve.jl`**: SciML nonlinear least-squares solvers (`LevenbergMarquardt`, `TrustRegion` with dogleg steps).
+- **`Optim.jl`**: Trust-Region Newton (`NewtonTrustRegion`), or Line-Search Newton (`Newton`) on a sparse Hessian.
 - **`SecondOrderOptimization.jl`**: Levenberg-Marquardt and Dogleg trust-region algorithms with zero-allocation static, dense, and sparse linear system solvers.
 
 What each package supports (variables, derivatives, robust kernels, constraints, steps, linear solvers), and how each model in the benchmark reaches each optimizer, is on the [Package Features](features.md) page. It explains why a package is absent from a problem's table.
+
+---
+
+## Speed Scores: the Headline Result
+
+This table is the benchmark's headline result: it summarizes the whole benchmark in one place. For each problem that is
+run at a range of sizes, it shows how many times slower each package is than the fastest package on that problem,
+averaged over the sizes, both when run on a single thread and when run on several. The problem pages, their plots and
+raw data give the detail behind each score. The table is generated from the data files, with the plots and pages, every time they are regenerated.
+
+Each package's speed scores on each size-scaling problem, as *single-threaded / multi-threaded*, to two significant figures. A solver's speed score
+is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at
+every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
+fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
+run on the problem.
+Underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+sweeps, whose size is fixed, have no score.
+
+| Problem | CaNNOLeS | Ipopt | JSOSolvers | LeastSquaresOptim | MadNLP | Manopt | NonlinearSolve | Optim | SecondOrderOptimization |
+|:---|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|:---:|
+| [Sparse Multi-dimensional Rosenbrock](problems/rosenbrock_sparse.md) | 1.2 / **1.1** | 10 / 25 | - | 1.4 / 1.4 | 3.5 / 3.3 | - | 3.5 / 3.2 | 1.4 / 1.4 | **1.0** / **1.1** |
+| [Exponential Curve Fitting](problems/curve_fitting.md) | 39 / 83 | 220 / 730 | - | 2.3 / 4.8 | - | - | - | 2.4 / 5.2 | **1.0** / **1.0** |
+| [Robust Exponential Curve Fitting](problems/curve_fitting_robust.md) | 74 / 150 | 330 / 750 | - | 2.0 / 4.0 | - | - | - | 2.2 / 4.4 | **1.0** / **1.0** |
+| [Ill-Conditioned Polynomial Fitting](problems/polynomial_fitting.md) | - | - | - | **1.2** / **1.4** | - | - | - | - | **1.3** / 2.8 |
+| [Dense Multi-dimensional Rosenbrock](problems/rosenbrock_dense.md) | 2.7 / 2.7 | 64 / 64 | - | 1.2 / 1.2 | 34 / 34 | - | 4.3 / 4.5 | 3.7 / 3.7 | **1.0** / **1.0** |
+| [Multilateration](problems/multilateration.md) | 19 / 19 | 230 / 220 | 30 / 29 | 2.1 / 2.1 | 87 / 85 | - | - | 7.3 / 7.3 | **1.0** / **1.0** |
+| [Dense Affine Alignment](problems/affine_alignment.md) | - | - | - | **1.2** / **1.1** | - | - | 2.8 / 2.3 | 3.7 / 4.4 | **1.2** / 2.5 |
+| [Nonlinear 3D Pose Chain](problems/pose_chain.md) | 2.5 / 2.2 | 6.7 / 14 | 44 / 40 | 3.1 / 2.8 | 2.2 / 1.9 | - | 17 / 15 | 1.9 / 1.7 | **1.0** / **1.0** |
+| [1D ODE Boundary Value Problem](problems/ode_bvp.md) | 2.3 / 2.1 | 7.8 / 11 | - | 37 / 36 | 3.0 / 3.0 | - | 5.8 / 5.7 | 1.5 / 1.4 | **1.0** / **1.0** |
+| [Sparse Bundle Adjustment](problems/bundle_adjustment.md) | 7.3 / 7.4 | 4.7 / 4.0 | - | - | 5.6 / 3.1 | - | - | - | **1.0** / **1.1** |
+| [Robust Procrustes on SO(d)](problems/robust_procrustes.md) | - | - | - | - | - | 6.6 / 6.4 | - | - | **1.0** / **1.2** |
 
 ---
 
@@ -38,7 +69,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 | Optim | none: the Standalone model |
 | SecondOrderOptimization | `NLLSModel (Specialized)`, `NLLSModel (Static)`, `NLLSModel (Sparse)`, `NLLSModel` |
 
-   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = 500` and `maxtime = 30.0s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. SecondOrderOptimization has one row per problem, which runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returns for that case (iterator, linear solver, formulation, reduction, storage and precision): the harness asks the recommender before any row runs, outside every row's timed region. The other rows follow its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ; the [Package Features](features.md) page has the mapping), and otherwise run their defaults; each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
+   So each row measures a package end to end on its own model, with the stopping criteria below, `maxiters = 500` and `maxtime = 30.0s`. Each problem page links, at its foot, to a page of how its rows were run: what the recommender returned at each case, and a table of the rows with the model each runs on, its stopping criteria and whether it follows the recommendation. Each package has one row per problem. SecondOrderOptimization's runs, at each size (or condition number), exactly what NLLSModel's `recommendoptimizer` returned for that case (iterator, linear solver, formulation, reduction, storage and precision), computed before the timing runs and pinned (`data/pinned_recommendations.toml`), so that every run times the same configurations. The other rows follow its iterator, running their package's matching method (a dogleg or other trust region, or Levenberg–Marquardt) or else its nearest, and its linear solve where their package offers it as an option on the model it is given (QR of the Jacobian, Cholesky, LDLᵀ), and otherwise run their defaults; the [Package Features](features.md) page has the mapping, and each problem's page of how its rows were run says which rows follow. The benchmark chooses no configuration itself, and the recommender's own time is reported beside the rows, not inside them.
    - **Stopping criteria.** Every optimizer is given the benchmark's gradient, step and relative cost-change tolerances (`gtol = 1.0e-8`, `xtol = 1.0e-8`, `ftol = 1.0e-8`) wherever it offers that criterion; where it does not, it runs with what it has. The definitions differ between packages (norms, absolute or relative):
 
 | Package | Gradient (`gtol`) | Step (`xtol`) | Relative cost change (`ftol`) | Note |
@@ -48,7 +79,7 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 | JSOSolvers | `atol = gtol`, `rtol = 0` | — | — |  |
 | LeastSquaresOptim | `g_tol` | `x_tol` | `f_tol` |  |
 | MadNLP | `tol` (KKT residual) | — | — |  |
-| Manopt | `StopWhenGradientNormLess` | `StopWhenChangeLess` | — | Manopt 0.6.15's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given. |
+| Manopt | `StopWhenGradientNormLess` | `StopWhenChangeLess` | — | Manopt 1.0.1's cost-change criteria are absolute below a cost of 1 (`StopWhenCostChangeLess`, `StopWhenRelativeAPosterioriCostChangeLessOrEqual`), so neither is given. |
 | NonlinearSolve | — | — | — | None of the three: its default termination mode tests the residual norm, and stalls of the residual and of the step against that same tolerance, so it runs on its own defaults. |
 | Optim | `g_abstol` | `x_abstol` | `f_reltol` |  |
 | SecondOrderOptimization | `gtol` | `dstep` | `reldcost` |  |
@@ -63,10 +94,12 @@ To separate modeling overhead from solver algorithm efficiency, every problem is
 Each problem has one derivative mode, which its NLLSModel and Standalone models follow, and which its page states. A problem is **automatic** when every cost depends on at most 8 scalar inputs at every size: each cost's Jacobian is then computed by NLLSModel's forward-mode automatic differentiation. Otherwise it is **analytic**, and each cost has a hand-written Jacobian. Either way the `Standalone` model fills its residuals and Jacobian by calling the same per-cost functions in a plain single-threaded loop, so their rows differ by how the linear system is assembled and how it is solved, not by how a cost is differentiated; bundle adjustment, whose two models are separate formulations, is exempt (**mixed**). A package's native model differentiates itself, as part of the package under test: JuMP its own expressions, exactly and with exact second derivatives, on every problem, the analytic ones included; `BundleAdjustmentModels` its own Jacobian; the `Manifolds` model its hand-written blocks.
 
 ### Multi-Threaded and Single-Threaded Tables
-Every problem is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
-file's header, BLAS at its own default; the **single-threaded** table runs NLLSModel and BLAS on one thread
-(`set_benchmark_threads!(numthreads = 1, blas_threads = 1)`) and is stored separately, in `docs/src/data/single_threaded/`.
-Each problem page shows both.
+Every problem but the two conditioning sweeps is run twice. The **multi-threaded** table runs Julia, NLLSModel and BLAS on the thread counts in its data
+file's header, BLAS at its own default; the **single-threaded** table runs Julia, NLLSModel and BLAS on one thread
+(Julia started with `-t 1`, and `set_benchmark_threads!(numthreads = 1, blas_threads = 1)`), so no package can thread,
+and is stored separately, in `docs/src/data/single_threaded/`. Each problem's table is run in its own Julia process.
+Each problem page shows both. The conditioning sweeps are run multi-threaded only: their pages show the error in the
+solution and the iterations, which do not depend on the thread count.
 
 ---
 
