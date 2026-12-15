@@ -173,7 +173,7 @@ Each package's speed scores on each size-scaling problem, as *single-threaded / 
 is the geometric mean, over all sizes, of its time over the fastest `ok` time at that size, for the solvers `ok` at
 every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
 fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
-run on the problem. On robust curve fitting, a package is scored on the fudged model, where it has one.
+run on the problem.
 In bold and underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
 sweeps, whose size is fixed, have no score.
 
