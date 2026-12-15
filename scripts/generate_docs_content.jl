@@ -154,7 +154,7 @@ function speed_score_table(results, single_threaded=ProblemScalingBenchmarkResul
     mt = Dict(r.problem => table_scores(r) for r in rs)
     st = Dict(r.problem => table_scores(r) for r in single_threaded)
     pkgs = sort(unique(pkg(n) for r in rs for sr in r.size_results for n in keys(sr.optimizer_results)))
-    # bold: in each problem's row and each table, the lowest score and those within 10% of it
+    # underlined (strong, styled by docs/src/assets/custom.css): in each problem row and each table, the lowest score and those within 10% of it
     near_best(scores, sc) = !isempty(scores) && sc <= 1.1 * minimum(values(scores))
     one(scores, sc) = sc === nothing ? "-" :
         (f = SmoothOptimizerBenchmark.format_speed_score(sc); near_best(scores, sc) ? "**$(f)**" : f)
@@ -174,7 +174,7 @@ is the geometric mean, over all sizes, of its time over the fastest `ok` time at
 every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
 fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
 run on the problem.
-In bold and underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+Underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
 sweeps, whose size is fixed, have no score.
 
 | Problem | $(join(pkgs, " | ")) |
@@ -288,13 +288,41 @@ $(HOLDS_FIXED)
     end
 end
 
+# On the robust curve-fitting pages (maintainer, 2026-12-15): footnote `ref` on every "(fudged)" in each section but
+# the one that explains fudging, the footnote saying briefly why and linking to `link`, that section. Internal
+function footnote_fudged(md::AbstractString, ref::AbstractString, link::AbstractString)
+    explain = "## How each row gets the robust cost"
+    sections = split(md, r"(?m)^(?=## )")
+    used = false
+    out = map(sections) do sec
+        startswith(sec, explain) && return sec
+        occursin("(fudged)", sec) || return sec
+        used = true
+        return replace(sec, r"\(fudged\)`?" => m -> m * "[^$(ref)]")
+    end
+    used || return md
+    note = "[^$(ref)]: A fudged model rewrites each residual so that the sum of the residuals' squares is the robust cost, for solvers that do not support robust costs and assume the cost is a sum of squared residuals. See [How each row gets the robust cost]($(link)).\n"
+    body = join(out)
+    # listed before the page's other footnotes, so the footnotes are listed in number order
+    m = match(r"(?m)^\[\^[^\]]+\]:", body)
+    m === nothing && return rstrip(body) * "\n\n" * note
+    return body[1:prevind(body, m.offset)] * note * "\n" * body[m.offset:end]
+end
+
 # A problem's two pages (PG1): `problems/<slug>.md` and `setup/<slug>.md` under `docs_dir`, which link to each other.
 # Returns their paths
 function write_problem_pages(res::ProblemScalingBenchmarkResult, slug::AbstractString; single_threaded=nothing, docs_dir=DEFAULT_DOCS_DIR)
     paths = (joinpath(docs_dir, "problems", "$(slug).md"), joinpath(docs_dir, "setup", "$(slug).md"))
     mkpath.(dirname.(paths))
-    write(paths[1], generate_problem_markdown(res, String(slug); single_threaded))
-    write(paths[2], setup_page_markdown(res, slug; single_threaded))
+    problem_md = generate_problem_markdown(res, String(slug); single_threaded)
+    setup_md = setup_page_markdown(res, slug; single_threaded)
+    if slug == "curve_fitting_robust"
+        # the fudged footnote comes first on the page, so it is [1] and the speed score's is [2]
+        problem_md = footnote_fudged(replace(problem_md, "[^1]" => "[^2]"), "1", "#How-each-row-gets-the-robust-cost")
+        setup_md = footnote_fudged(setup_md, "1", "../problems/$(slug).md#How-each-row-gets-the-robust-cost")
+    end
+    write(paths[1], problem_md)
+    write(paths[2], setup_md)
     return paths
 end
 
@@ -463,6 +491,16 @@ const PROBLEM_NOTES = Dict(
 """,
     "curve_fitting_robust" => raw"""
 ## How each row gets the robust cost
+
+**Why some models are "fudged".** A robust cost replaces each residual's square ``\epsilon^2`` with a kernel
+``\rho(\epsilon^2)`` that grows more slowly for large residuals, so that outliers pull less on the fit. The cost,
+``\tfrac12\sum_i \rho(\epsilon_i^2)``, is then no longer the sum of squared residuals. A solver that does not support
+robust costs assumes that it is: it is given residuals and their Jacobian, and it minimizes half the sum of their
+squares. To give such a solver the robust cost, each residual is adjusted ("fudged") so that its square is that
+residual's kernel value, ``\tilde\epsilon^2 = \rho(\epsilon^2)``. The sum of the fudged residuals' squares is then
+exactly the robust cost, and the solver minimizes the right function, although the curvature it builds from the
+fudged Jacobian differs from that of a solver with a robust cost built in (the table below). The model names
+`JuMP (fudged)` and `Standalone (fudged)`, and the rows named "fudged", mark this.
 
 - **`SecondOrderOptimization`** runs the `NLLSModel (Static)` model, which declares the kernel.
 - **Every other row runs a rewritten ("fudged") model.** Each residual ``\epsilon`` is rewritten as ``\tilde\epsilon = \operatorname{sign}(\epsilon)\sqrt{\rho(\epsilon^2)}``, and its row of the Jacobian is scaled by ``\rho'(\epsilon^2)\,|\epsilon| / \sqrt{\rho(\epsilon^2)}``. Then ``\tfrac12\lVert\tilde{\boldsymbol{\epsilon}}\rVert^2`` is the robust cost exactly and ``\tilde{\mathbf{J}}^T \tilde{\boldsymbol{\epsilon}}`` its gradient.

@@ -1,7 +1,7 @@
-/* The overview page's speed-score table (its cells are centred): the theme's bold is too light to stand out in a
-   table cell, so the near-best scores are also underlined and heavier */
+/* The overview page's speed-score table (its cells are centred): the near-best scores, marked strong in the markdown,
+   are shown underlined and not bold */
 td[style*="text-align: center"] strong {
-    font-weight: 800;
+    font-weight: inherit;
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 3px;

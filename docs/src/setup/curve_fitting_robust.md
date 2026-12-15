@@ -32,15 +32,17 @@ Each row runs on its package's native model, or on the `Standalone` model if its
 
 | Row | Model | Stopping criteria given | Follows the recommended iterator | Follows the recommended linear solve |
 |:---|:---|:---|:---|:---|
-| `CaNNOLeS (fudged)` | `JuMP (fudged)` | gradient | no: runs method = :Newton_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
-| `Ipopt` | `JuMP (fudged)` | gradient, step | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
-| `JSOSolvers` | `JuMP (fudged)` | gradient | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
-| `LeastSquaresOptim (fudged)` | `Standalone (fudged)` | gradient, step, relative cost change | yes: Dogleg() | yes: LeastSquaresOptim.Cholesky() |
-| `MadNLP` | `JuMP (fudged)` | gradient | no: MadNLP is an interior-point method with a line search, its one method | yes: linear_solver = LapackCPUSolver, lapack_algorithm = CHOLESKY |
-| `NonlinearSolve (fudged)` | `Standalone (fudged)` | its own defaults | yes: TrustRegion() (dogleg steps) | no: a small dense problem (16 unknowns or fewer) runs NonlinearSolve's Simple solvers, which take no linear solver |
-| `Optim` | `Standalone (fudged)` | gradient, step, relative cost change | yes: NewtonTrustRegion() | no: no counterpart: Optim's Newton methods have no linear-solver option |
+| `CaNNOLeS (fudged)`[^1] | `JuMP (fudged)`[^1] | gradient | no: runs method = :Newton_noFHess: CaNNOLeS has no trust-region method | no: no counterpart: CaNNOLeS offers LDLᵀ only (its default; HSL's MA57 is not installed), and no QR |
+| `Ipopt` | `JuMP (fudged)`[^1] | gradient, step | no: Ipopt is an interior-point method with a line search, its one method | no: no counterpart: Ipopt runs its bundled MUMPS only |
+| `JSOSolvers` | `JuMP (fudged)`[^1] | gradient | yes: trunk (truncated conjugate-gradient steps) | no: no counterpart: trunk and tron are matrix-free |
+| `LeastSquaresOptim (fudged)`[^1] | `Standalone (fudged)`[^1] | gradient, step, relative cost change | yes: Dogleg() | yes: LeastSquaresOptim.Cholesky() |
+| `MadNLP` | `JuMP (fudged)`[^1] | gradient | no: MadNLP is an interior-point method with a line search, its one method | yes: linear_solver = LapackCPUSolver, lapack_algorithm = CHOLESKY |
+| `NonlinearSolve (fudged)`[^1] | `Standalone (fudged)`[^1] | its own defaults | yes: TrustRegion() (dogleg steps) | no: a small dense problem (16 unknowns or fewer) runs NonlinearSolve's Simple solvers, which take no linear solver |
+| `Optim` | `Standalone (fudged)`[^1] | gradient, step, relative cost change | yes: NewtonTrustRegion() | no: no counterpart: Optim's Newton methods have no linear-solver option |
 | `SecondOrderOptimization` | `NLLSModel (Static)` | gradient, step, relative cost change | yes: it runs the recommendation | yes: it runs the recommendation |
 
 The `SecondOrderOptimization` row runs, at each size, exactly what NLLSModel's `recommendoptimizer` returned for that case, on the model above, with the table's thread count, computed before the timing runs and pinned (`data/pinned_recommendations.toml`); nothing is fixed in the problem's code.
 
 ---
+
+[^1]: A fudged model rewrites each residual so that the sum of the residuals' squares is the robust cost, for solvers that do not support robust costs and assume the cost is a sum of squared residuals. See [How each row gets the robust cost](../problems/curve_fitting_robust.md#How-each-row-gets-the-robust-cost).

@@ -28,7 +28,7 @@ is the geometric mean, over all sizes, of its time over the fastest `ok` time at
 every size. Values therefore indicate how many times slower that method is than the fastest, and a value of 1 means
 fastest at every size. A hyphen marks a missing score: the package does not converge (`ok`) at every size, or it does not
 run on the problem.
-In bold and underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
+Underlined, for each problem and each thread count: the lowest score and those within 10% of it. The conditioning
 sweeps, whose size is fixed, have no score.
 
 | Problem | CaNNOLeS | Ipopt | JSOSolvers | LeastSquaresOptim | MadNLP | Manopt | NonlinearSolve | Optim | SecondOrderOptimization |

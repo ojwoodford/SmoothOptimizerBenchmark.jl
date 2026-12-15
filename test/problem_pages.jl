@@ -470,6 +470,12 @@ end
           ["1.0", "1.0", "2.9", "10", "25", "730", "0.50"]
     @test occursin("Values therefore indicate how many times slower that method", tab) && !occursin("[^1]", tab)
     # A size-scaling page's runtime plot description refers to the speed score footnote
+    # The robust curve-fitting pages footnote every "(fudged)" in each section but the one that explains it
+    fmd = "# T\n\n- Model: `A (fudged)` and `B (fudged)`\n\n## How each row gets the robust cost\n\nwhy (fudged)\n\n## Rows\n\n| `C (fudged)` |\n"
+    ftd = footnote_fudged(fmd, "1", "#How-each-row-gets-the-robust-cost")
+    @test occursin("`A (fudged)`[^1] and `B (fudged)`[^1]\n", ftd) && occursin("why (fudged)\n", ftd) && occursin("| `C (fudged)`[^1] |", ftd)
+    @test occursin("\n[^1]: A fudged model rewrites each residual", ftd) && occursin("(#How-each-row-gets-the-robust-cost)", ftd)
+    @test footnote_fudged("# T\n\nno fudge\n", "1", "#x") == "# T\n\nno fudge\n"
     named = ProblemScalingBenchmarkResult("Sparse Multi-dimensional Rosenbrock", :general, "Size", mt.sizes, mt.size_results)
     @test occursin("speed score[^1]", generate_problem_markdown(named, "rosenbrock_sparse"))
 end
