@@ -57,6 +57,7 @@ Plots = "1.41.10"
 SecondOrderOptimization = "0.3.1"
 Static = "1.4.6"
 StaticArrays = "1.9.26"
+TOML = "1"
 
 [extras]
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
